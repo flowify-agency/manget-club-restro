@@ -107,6 +107,48 @@ export default function MagnetCorner() {
       }, 0)
 
       tl.to(ring, { opacity: 0, ease: 'none', duration: 0.5 }, 0)
+
+      // --- Features Section Timeline ---
+      // Container is 300vh. Starts when top of features-section hits bottom of viewport.
+      // Ends when bottom of features-section hits bottom of viewport.
+      // Total scroll distance is 300vh, perfectly split into 3 x 100vh chunks.
+      const featuresTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '#features-section',
+          start: 'top bottom',
+          end: 'bottom bottom',
+          scrub: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            // Add to progress so the 3D rotation continues seamlessly
+            scrollProgressRef.current = 1 + self.progress * 3
+          },
+        },
+      })
+
+      // Chunk 1: Feature 1 (Day/Night) -> Magnet moves Left
+      // Model goes to 25% of screen width
+      featuresTl.to(el, {
+        x: () => window.innerWidth * 0.25 - 250 - 16, // 250 is half width, 16 is initial left offset
+        ease: 'power1.inOut',
+        duration: 1,
+      })
+
+      // Chunk 2: Feature 2 (Heart of Patna) -> Magnet moves Right
+      // Model goes to 75% of screen width
+      featuresTl.to(el, {
+        x: () => window.innerWidth * 0.75 - 250 - 16,
+        ease: 'power1.inOut',
+        duration: 1,
+      })
+
+      // Chunk 3: Feature 3 (Parties) -> Magnet moves Left
+      // Model goes back to 25% of screen width
+      featuresTl.to(el, {
+        x: () => window.innerWidth * 0.25 - 250 - 16,
+        ease: 'power1.inOut',
+        duration: 1,
+      })
     })
 
     return () => ctx.revert()

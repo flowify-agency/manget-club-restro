@@ -2,6 +2,7 @@ import ClickSpark from './components/ClickSpark'
 import MagnetCorner from './components/MagnetCorner'
 import HeroSection from './components/HeroSection'
 import WhatIsMagnetSection from './components/WhatIsMagnetSection'
+import FeaturesSection from './components/FeaturesSection'
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
         <main>
           <HeroSection />
           <WhatIsMagnetSection />
+          <FeaturesSection />
         </main>
       </ClickSpark>
 

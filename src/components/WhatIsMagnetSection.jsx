@@ -1,19 +1,31 @@
 import { useRef, useEffect } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import OrbitImages from './OrbitImages'
 
 gsap.registerPlugin(ScrollTrigger)
+
+const orbitImages = [
+  "https://picsum.photos/300/300?grayscale&random=1",
+  "https://picsum.photos/300/300?grayscale&random=2",
+  "https://picsum.photos/300/300?grayscale&random=3",
+  "https://picsum.photos/300/300?grayscale&random=4",
+  "https://picsum.photos/300/300?grayscale&random=5",
+  "https://picsum.photos/300/300?grayscale&random=6",
+];
 
 export default function WhatIsMagnetSection() {
   const containerRef = useRef(null)
   const headingRef = useRef(null)
   const descRef = useRef(null)
+  const orbitRef = useRef(null)
 
   useEffect(() => {
     const container = containerRef.current
     const heading = headingRef.current
     const desc = descRef.current
-    if (!container || !heading || !desc) return
+    const orbit = orbitRef.current
+    if (!container || !heading || !desc || !orbit) return
 
     // Heading: fly in from top-left → center
     const tl = gsap.timeline({
@@ -41,6 +53,13 @@ export default function WhatIsMagnetSection() {
         ease: 'power2.inOut',
         duration: 1,
       },
+      0
+    )
+
+    tl.fromTo(
+      orbit,
+      { opacity: 0, scale: 0.5 },
+      { opacity: 1, scale: 1, ease: 'power2.inOut', duration: 1 },
       0
     )
 
@@ -76,6 +95,27 @@ export default function WhatIsMagnetSection() {
       {/* Decorative Background Elements */}
       <div className="absolute inset-0 z-0 bg-linear-to-b from-transparent via-void-surface to-void pointer-events-none" />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gold/5 rounded-full blur-[100px] pointer-events-none z-0" />
+
+      {/* Orbiting Images */}
+      <div 
+        ref={orbitRef}
+        className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none"
+        style={{ opacity: 0 }}
+      >
+        <OrbitImages
+          images={orbitImages}
+          shape="ellipse"
+          radiusX={600}
+          radiusY={300}
+          rotation={-12}
+          duration={35}
+          itemSize={220}
+          showPath={true}
+          pathColor="rgba(255, 255, 255, 0.08)"
+          responsive={true}
+          className="w-full max-w-[1200px]"
+        />
+      </div>
 
       {/* Heading Container */}
       <div

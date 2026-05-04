@@ -141,9 +141,9 @@ export default function HeroSection() {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.2, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="font-heading font-black tracking-tighter uppercase leading-none inline-block"
+            className=" londrina-shadow-regular  tracking-tighter uppercase leading-none inline-block"
           >
-            <span className="block text-5xl sm:text-7xl md:text-8xl lg:text-[10rem] text-gold-gradient" style={{ fontFamily: "'Syncopate', sans-serif", letterSpacing: "-0.05em" }}>
+            <span className="block text-5xl londrina-shadow-regular sm:text-7xl md:text-8xl lg:text-[10rem] text-gold-gradient" >
               MAGNET
             </span>
           </motion.h1>

@@ -11,6 +11,16 @@ gsap.registerPlugin(ScrollTrigger)
 function MagnetModel({ scrollProgressRef }) {
   const meshRef = useRef()
   const { scene } = useGLTF('/magnet_model.glb')
+  const targetSpeedRef = useRef(0.5)
+  const currentSpeedRef = useRef(0.5)
+
+  useEffect(() => {
+    const handleSpeed = (e) => {
+      targetSpeedRef.current = e.detail.speed;
+    };
+    window.addEventListener('magnet-speed', handleSpeed);
+    return () => window.removeEventListener('magnet-speed', handleSpeed);
+  }, []);
 
   const clonedScene = useMemo(() => {
     const clone = scene.clone()
@@ -25,7 +35,10 @@ function MagnetModel({ scrollProgressRef }) {
   useFrame((state, delta) => {
     if (!meshRef.current) return
     const progress = scrollProgressRef.current
-    meshRef.current.rotation.y += delta * 0.5
+    
+    currentSpeedRef.current += (targetSpeedRef.current - currentSpeedRef.current) * 0.1;
+    
+    meshRef.current.rotation.y += delta * currentSpeedRef.current;
     meshRef.current.rotation.x = Math.sin(progress * Math.PI * 2) * 0.4
     meshRef.current.rotation.z = Math.cos(progress * Math.PI) * 0.2
     meshRef.current.position.y = Math.sin(state.clock.elapsedTime * 1.2) * 0.05
@@ -73,85 +86,129 @@ function SyncCanvasSize() {
 export default function MagnetCorner() {
   const containerRef = useRef(null)
   const ringRef = useRef(null)
+  const hoverMoverRef = useRef(null)
   const scrollProgressRef = useRef(0)
+
+  useEffect(() => {
+    const handleOffset = (e) => {
+      if (hoverMoverRef.current) {
+        gsap.to(hoverMoverRef.current, {
+          x: e.detail.x || 0,
+          duration: 0.6,
+          ease: 'power3.out'
+        });
+      }
+    };
+    window.addEventListener('magnet-offset', handleOffset);
+    return () => window.removeEventListener('magnet-offset', handleOffset);
+  }, []);
 
   useEffect(() => {
     const el = containerRef.current
     const ring = ringRef.current
     if (!el || !ring) return
 
-    const ctx = gsap.context(() => {
-      gsap.set(el, { width: 80, height: 80, x: 0, y: 0 })
-      gsap.set(ring, { opacity: 1 })
+    let ctx;
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '#what-is-magnet',
-          start: 'top bottom',
-          end: 'center center',
-          scrub: 1,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            scrollProgressRef.current = self.progress
+    const initScrollTriggers = () => {
+      const whatIsMagnet = document.querySelector('#what-is-magnet');
+      const featuresSection = document.querySelector('#features-section');
+
+      if (!whatIsMagnet || !featuresSection) {
+        requestAnimationFrame(initScrollTriggers);
+        return;
+      }
+
+      ctx = gsap.context(() => {
+        gsap.set(el, { width: 80, height: 80, x: 0, y: 0 })
+        gsap.set(ring, { opacity: 1 })
+
+        const getTargetSize = () => window.innerWidth < 768 ? 300 : 500;
+        const getFeatureX = (percent) => {
+          return window.innerWidth * percent - getTargetSize() / 2 - 16;
+        };
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: '#what-is-magnet',
+            start: 'top bottom',
+            end: 'center center',
+            scrub: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              scrollProgressRef.current = self.progress
+            },
           },
-        },
-      })
+        })
 
-      tl.to(el, {
-        width: 500,
-        height: 500,
-        x: () => window.innerWidth / 2 - 250 - 16,
-        y: () => window.innerHeight / 2 - 250 - 16,
-        ease: 'none',
-        duration: 1,
-      }, 0)
+        tl.to(el, {
+          width: () => getTargetSize(),
+          height: () => getTargetSize(),
+          x: () => window.innerWidth / 2 - getTargetSize() / 2 - 16,
+          y: () => window.innerHeight / 2 - getTargetSize() / 2 - 16,
+          ease: 'none',
+          duration: 1,
+        }, 0)
 
-      tl.to(ring, { opacity: 0, ease: 'none', duration: 0.5 }, 0)
+        tl.to(ring, { opacity: 0, ease: 'none', duration: 0.5 }, 0)
 
-      // --- Features Section Timeline ---
-      // Container is 300vh. Starts when top of features-section hits bottom of viewport.
-      // Ends when bottom of features-section hits bottom of viewport.
-      // Total scroll distance is 300vh, perfectly split into 3 x 100vh chunks.
-      const featuresTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '#features-section',
-          start: 'top bottom',
-          end: 'bottom bottom',
-          scrub: 1,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            // Add to progress so the 3D rotation continues seamlessly
-            scrollProgressRef.current = 1 + self.progress * 3
+        // --- Features Section Timeline ---
+        const featuresTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: '#features-section',
+            start: 'top bottom',
+            end: 'bottom bottom',
+            scrub: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              // Add to progress so the 3D rotation continues seamlessly
+              scrollProgressRef.current = 1 + self.progress * 4
+            },
           },
-        },
+        })
+
+        // Chunk 1: Feature 1 (Day/Night) -> Magnet moves Left
+        featuresTl.to(el, {
+          x: () => getFeatureX(0.25),
+          ease: 'power1.inOut',
+          duration: 1,
+        })
+
+        // Chunk 2: Feature 2 (Heart of Patna) -> Magnet moves Right
+        featuresTl.to(el, {
+          x: () => getFeatureX(0.75),
+          ease: 'power1.inOut',
+          duration: 1,
+        })
+
+        // Chunk 3: Feature 3 (Parties) -> Magnet moves Left
+        featuresTl.to(el, {
+          x: () => getFeatureX(0.25),
+          ease: 'power1.inOut',
+          duration: 1,
+        })
+
+        // Chunk 4: Feature 4 (Decision) -> Magnet moves to Center Top and gets small
+        featuresTl.to(el, {
+          x: () => window.innerWidth / 2 - 150 / 2 - 16,
+          y: () => 40,
+          width: 150,
+          height: 150,
+          ease: 'power1.inOut',
+          duration: 1,
+        })
       })
 
-      // Chunk 1: Feature 1 (Day/Night) -> Magnet moves Left
-      // Model goes to 25% of screen width
-      featuresTl.to(el, {
-        x: () => window.innerWidth * 0.25 - 250 - 16, // 250 is half width, 16 is initial left offset
-        ease: 'power1.inOut',
-        duration: 1,
-      })
+      // Refresh ScrollTrigger to ensure correct calculations after DOM paints
+      setTimeout(() => ScrollTrigger.refresh(), 100);
+      setTimeout(() => ScrollTrigger.refresh(), 1000);
+    };
 
-      // Chunk 2: Feature 2 (Heart of Patna) -> Magnet moves Right
-      // Model goes to 75% of screen width
-      featuresTl.to(el, {
-        x: () => window.innerWidth * 0.75 - 250 - 16,
-        ease: 'power1.inOut',
-        duration: 1,
-      })
+    initScrollTriggers();
 
-      // Chunk 3: Feature 3 (Parties) -> Magnet moves Left
-      // Model goes back to 25% of screen width
-      featuresTl.to(el, {
-        x: () => window.innerWidth * 0.25 - 250 - 16,
-        ease: 'power1.inOut',
-        duration: 1,
-      })
-    })
-
-    return () => ctx.revert()
+    return () => {
+      if (ctx) ctx.revert();
+    };
   }, [])
 
   return (
@@ -178,23 +235,25 @@ export default function MagnetCorner() {
         }}
       />
 
-      <Canvas
-        camera={{ position: [0, 0, 3.5], fov: 40 }}
-        dpr={[1, Math.min(window.devicePixelRatio, 2)]}
-        gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
-        style={{ background: 'transparent' }}
-        resize={{ scroll: false, debounce: { scroll: 0, resize: 0 } }}
-      >
-        <SyncCanvasSize />
-        <ambientLight intensity={0.5} />
-        <pointLight position={[3, 3, 3]} intensity={2} color="#D72638" />
-        <pointLight position={[-2, -2, 2]} intensity={1} color="#9B59F0" />
-        <Suspense fallback={null}>
-          <MagnetModel scrollProgressRef={scrollProgressRef} />
-          <Environment preset="city" />
-          <Preload all />
-        </Suspense>
-      </Canvas>
+      <div ref={hoverMoverRef} className="absolute inset-0 w-full h-full pointer-events-none">
+        <Canvas
+          camera={{ position: [0, 0, 3.5], fov: 40 }}
+          dpr={[1, Math.min(window.devicePixelRatio, 2)]}
+          gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
+          style={{ background: 'transparent' }}
+          resize={{ scroll: false, debounce: { scroll: 0, resize: 0 } }}
+        >
+          <SyncCanvasSize />
+          <ambientLight intensity={0.5} />
+          <pointLight position={[3, 3, 3]} intensity={2} color="#D72638" />
+          <pointLight position={[-2, -2, 2]} intensity={1} color="#9B59F0" />
+          <Suspense fallback={null}>
+            <MagnetModel scrollProgressRef={scrollProgressRef} />
+            <Environment preset="city" />
+            <Preload all />
+          </Suspense>
+        </Canvas>
+      </div>
     </div>
   )
 }

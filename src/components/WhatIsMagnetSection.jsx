@@ -140,7 +140,7 @@ export default function WhatIsMagnetSection() {
         style={{ opacity: 0 }}
       >
         <p className="text-text-secondary font-body max-w-lg px-6 md:px-0 text-sm md:text-base">
-          A gravitational anomaly in the heart of the city. We blur the lines between high-end dining and visceral nightlife.
+          The ultimate destination where premium dining meets the most exciting nightlife in the city. Experience the best of both worlds under one roof.
         </p>
       </div>
     </section>

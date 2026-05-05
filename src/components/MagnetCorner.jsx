@@ -113,8 +113,9 @@ export default function MagnetCorner() {
     const initScrollTriggers = () => {
       const whatIsMagnet = document.querySelector('#what-is-magnet');
       const featuresSection = document.querySelector('#features-section');
+      const footerNode = document.querySelector('footer');
 
-      if (!whatIsMagnet || !featuresSection) {
+      if (!whatIsMagnet || !featuresSection || !footerNode) {
         requestAnimationFrame(initScrollTriggers);
         return;
       }
@@ -168,11 +169,20 @@ export default function MagnetCorner() {
         })
 
         // Chunk 1: Feature 1 (Day/Night) -> Magnet moves Left
-        featuresTl.to(el, {
-          x: () => getFeatureX(0.25),
-          ease: 'power1.inOut',
-          duration: 1,
-        })
+        featuresTl.fromTo(el,
+          {
+            x: () => window.innerWidth / 2 - getTargetSize() / 2 - 16,
+            y: () => window.innerHeight / 2 - getTargetSize() / 2 - 16,
+            width: () => getTargetSize(),
+            height: () => getTargetSize(),
+          },
+          {
+            x: () => getFeatureX(0.25),
+            ease: 'power1.inOut',
+            duration: 1,
+            immediateRender: false
+          }
+        )
 
         // Chunk 2: Feature 2 (Heart of Patna) -> Magnet moves Right
         featuresTl.to(el, {
@@ -197,6 +207,27 @@ export default function MagnetCorner() {
           ease: 'power1.inOut',
           duration: 1,
         })
+
+        // Chunk 5: Footer -> Magnet scrolls up with the page using marginTop to avoid conflict with y
+        if (footerNode) {
+          const footerTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: footerNode,
+              start: 'top bottom',
+              end: 'bottom bottom',
+              scrub: true, // perfectly stick to the page scroll
+              invalidateOnRefresh: true,
+            }
+          });
+          footerTl.fromTo(el,
+            { marginTop: 0 },
+            {
+              marginTop: () => -footerNode.offsetHeight,
+              ease: 'none',
+              immediateRender: false
+            }
+          );
+        }
       })
 
       // Refresh ScrollTrigger to ensure correct calculations after DOM paints

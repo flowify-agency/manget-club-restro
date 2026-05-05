@@ -3,6 +3,7 @@ import MagnetCorner from './components/MagnetCorner'
 import HeroSection from './components/HeroSection'
 import WhatIsMagnetSection from './components/WhatIsMagnetSection'
 import FeaturesSection from './components/FeaturesSection'
+import Footer from './components/Footer'
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
           <WhatIsMagnetSection />
           <FeaturesSection />
         </main>
+        <Footer />
       </ClickSpark>
 
     </div>

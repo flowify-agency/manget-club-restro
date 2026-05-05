@@ -130,7 +130,7 @@ export default function HeroSection() {
         >
           <span className="inline-flex items-center gap-3 text-text-muted text-xs sm:text-sm tracking-[0.4em] uppercase font-heading">
             <span className="w-8 h-px bg-gold/40" />
-            Where gravity doesn't apply
+            An experience like no other
             <span className="w-8 h-px bg-gold/40" />
           </span>
         </motion.div>
@@ -157,7 +157,7 @@ export default function HeroSection() {
           className="mt-4 text-text-secondary text-base sm:text-lg md:text-xl font-light tracking-wide max-w-xl"
           style={{ fontFamily: 'var(--font-display)' }}
         >
-          Club & Restro — Fine Dining by Day, Electric Nights After Dark
+          Premium dining by day. The best party in town by night.
         </motion.p>
 
         {/* CTA */}

@@ -27,7 +27,7 @@ export default function App() {
 
   return (
     <>
-      <LoadingScreen onLoadingComplete={() => setIsLoading(false)} />
+      {/* <LoadingScreen onLoadingComplete={() => setIsLoading(false)} /> */}
       
       {!isLoading && (
         <div className="relative min-h-screen bg-void w-full overflow-x-hidden">

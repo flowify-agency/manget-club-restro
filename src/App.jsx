@@ -29,7 +29,7 @@ export default function App() {
     <>
       {/* <LoadingScreen onLoadingComplete={() => setIsLoading(false)} /> */}
       
-      {!isLoading && (
+     
         <div className="relative min-h-screen bg-void w-full overflow-x-hidden">
           <ClickSpark
             sparkColor="#D72638"
@@ -68,7 +68,7 @@ export default function App() {
           </ClickSpark>
 
         </div>
-      )}
+    
     </>
   )
 }

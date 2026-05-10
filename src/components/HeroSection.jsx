@@ -42,45 +42,11 @@ export default function HeroSection() {
         <div className="absolute inset-0 z-0 mobile-glow" />
       )} */}
       {/* Left side video — faded edges */}
-      <div
-        className="absolute top-0 left-0 w-[50%] h-full z-[1] pointer-events-none"
-        style={{
-          WebkitMaskImage: 'linear-gradient(to right, black 0%, rgba(0,0,0,0.8) 50%, transparent 95%)',
-          maskImage: 'linear-gradient(to right, black 0%, rgba(0,0,0,0.8) 50%, transparent 95%)',
-        }}
-      >
-        <video
-          src="/videos/video-left.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="w-full h-full object-cover"
-        />
-      </div>
-
-      {/* Right side video — faded edges */}
-      <div
-        className="absolute top-0 right-0 w-[50%] h-full z-[1] pointer-events-none"
-        style={{
-          WebkitMaskImage: 'linear-gradient(to left, black 0%, rgba(0,0,0,0.8) 50%, transparent 95%)',
-          maskImage: 'linear-gradient(to left, black 0%, rgba(0,0,0,0.8) 50%, transparent 95%)',
-        }}
-      >
-        <video
-          src="/videos/video-right.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="w-full h-full object-cover"
-        />
-      </div>
 
       {/* Dark gradient overlays */}
       <div className="absolute inset-0 z-[2] bg-gradient-to-b from-void/20 via-transparent to-void pointer-events-none" />
       <div className="absolute inset-0 z-[2] bg-gradient-to-r from-void/30 via-transparent to-void/30 pointer-events-none" />
-      
+
       {/* Central seam black fade so videos merge perfectly */}
       <div className="absolute left-1/2 top-0 bottom-0 w-[40%] md:w-[30%] -translate-x-1/2 z-[2] bg-gradient-to-r from-transparent via-void to-transparent pointer-events-none" />
 
@@ -148,19 +114,6 @@ export default function HeroSection() {
             </span>
           </motion.h1>
         </Magnet>
-
-        {/* Subtitle */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.9 }}
-          className="mt-4 text-text-secondary text-base sm:text-lg md:text-xl font-light tracking-wide max-w-xl"
-          style={{ fontFamily: 'var(--font-display)' }}
-        >
-          Premium dining by day. The best party in town by night.
-        </motion.p>
-
-        {/* CTA */}
 
 
         {/* Scroll indicator */}

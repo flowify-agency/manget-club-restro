@@ -129,7 +129,7 @@ export default function WhatIsMagnetSection() {
           className="text-5xl md:text-7xl lg:text-8xl font-black uppercase text-gold-gradient tracking-tighter leading-[1.1] md:leading-[0.9]"
           style={{ fontFamily: "'Syncopate', sans-serif" }}
         >
-          What is<br />Magnet?
+          About Us<br />Magnet?
         </h2>
       </div>
 
@@ -140,7 +140,7 @@ export default function WhatIsMagnetSection() {
         style={{ opacity: 0 }}
       >
         <p className="text-text-secondary font-body max-w-lg px-6 md:px-0 text-sm md:text-base">
-          The ultimate destination where premium dining meets the most exciting nightlife in the city. Experience the best of both worlds under one roof.
+          
         </p>
       </div>
     </section>

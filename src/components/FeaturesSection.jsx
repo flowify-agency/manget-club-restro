@@ -91,10 +91,15 @@ export default function FeaturesSection() {
         className="relative z-10 h-screen w-full flex items-center justify-end pointer-events-none"
       >
         {/* Background Image with Opacity */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-20 pointer-events-none z-0"
-          style={{ backgroundImage: "url('/imgs/party.svg')" }}
-        />
+    <video
+  autoPlay
+  loop
+  muted
+  playsInline
+  className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none z-0"
+>
+  <source src="/videos/video-left.mp4" type="video/mp4" />
+</video>
 
         {/* Top & Bottom Fade Gradients for smooth merging */}
         <div className="absolute top-0 left-0 right-0 h-40 bg-linear-to-b from-void to-transparent z-10 pointer-events-none" />
@@ -103,14 +108,15 @@ export default function FeaturesSection() {
         <div className="relative z-20 w-full max-w-2xl feature-content text-right pr-6 md:pr-24 pointer-events-auto">
           <div style={{ fontFamily: "'Syncopate', sans-serif" }}>
             <BlurText 
-              text="THE DESTINATION" 
+              text="Patna’s Only Club That Matters" 
               delay={200} 
               direction="bottom"
-              className="mt-6 text-5xl md:text-7xl text-white bitcount-grid-double-heading ml-auto max-w-lg justify-end" 
+              className="mt-6 text-5xl md:text-4xl text-white  londrina-shadow-regular ml-auto max-w-lg justify-end" 
             />
           </div>
           <BlurText 
-            text="Watch the space transform from a relaxing daytime lounge into an exciting nightclub. Our vibe matches your energy, giving you the perfect experience at any time of day."
+            text="From laid-back evenings to Patna’s biggest nightlife experience — every Saturday & Sunday, 6 PM to 11 PM.
+"
             delay={40}
             direction="bottom"
             className="mt-6 text-lg md:text-xl arimo-700 text-text-secondary font-body ml-auto max-w-lg justify-end"
@@ -122,7 +128,7 @@ export default function FeaturesSection() {
       <div 
         id="feature-2" 
         className="relative z-10 h-screen w-full flex items-center justify-start bg-cover bg-center bg-no-repeat pointer-events-auto"
-        style={{ backgroundImage: "url('/imgs/dark-map-boring-rd.png')" }}
+        style={{ backgroundImage: "url('/imgs/dark-map-boring-rd.webp')" }}
       >
         {/* Top & Bottom Fade Gradients for smooth merging */}
         <div className="absolute top-0 left-0 right-0 h-40 bg-linear-to-b from-void to-transparent z-0" />
@@ -138,7 +144,8 @@ export default function FeaturesSection() {
             />
           </div>
           <BlurText 
-            text="Located right in the center of Patna. Easy to reach, but feels like a completely different world. The perfect place to escape the everyday hustle and enjoy something special."
+            text="     Located in the heart of Patna — easily reachable    from every corner of the city.
+                                         G.V 𝘔𝘢𝘭𝘭, 𝘉𝘰𝘳𝘪𝘯𝘨 𝘙𝘰𝘢𝘥, 𝘗𝘢𝘵𝘯𝘢"
             delay={40}
             direction="bottom"
             className="mt-6 text-lg md:text-xl arimo-700 text-text-secondary font-body ml-auto max-w-lg justify-end"
@@ -164,14 +171,14 @@ export default function FeaturesSection() {
         <div className="relative z-20 w-full max-w-2xl feature-content text-right pr-6 md:pr-24 pointer-events-auto">
           <div>
             <BlurText 
-              text="BEST DINING" 
+              text="Patna’s Finest Dining" 
               delay={200} 
               direction="bottom"
-              className="text-5xl  text-white md:text-7xl font-medium pixelify-sans-regular  uppercase tracking-tighter m-0 " 
+              className="text-5xl  text-white md:text-7xl font-medium londrina-shadow-regular  uppercase tracking-tighter m-0 " 
             />
           </div>
           <BlurText 
-            text="Step into a place where great taste meets beautiful presentation. Our chefs bring you the best global flavors with a modern twist, making every meal an unforgettable experience."
+            text="Enjoy aesthetic all-day dining, great music, and a premium club vibe — all at affordable prices with unmatched comfort and ambiance."
             delay={40}
             direction="bottom"
             className="mt-6 text-lg justify-start md:text-xl text-text-secondary arimo-700 ml-auto max-w-lg "

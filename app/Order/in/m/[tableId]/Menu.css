@@ -1,0 +1,198 @@
+/* ─── Menu Page Styles ─── */
+
+.menu-page-wrapper {
+  min-height: 100vh;
+  background-color: var(--color-void);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  position: relative;
+  overflow-x: hidden;
+  padding-bottom: 8rem;
+}
+
+/* ─── Background Effects ─── */
+.menu-bg-effects {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.menu-bg-gradient {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(215, 38, 56, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(155, 89, 240, 0.04) 0%, transparent 50%);
+}
+
+.menu-bg-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.02;
+  background-image:
+    linear-gradient(rgba(215, 38, 56, 0.3) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(215, 38, 56, 0.3) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* ─── Header ─── */
+.menu-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(5, 5, 5, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.menu-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  gap: 1rem;
+  border-bottom: 1px solid rgba(215, 38, 56, 0.15);
+}
+
+.menu-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-brand-logo {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(215, 38, 56, 0.3);
+}
+
+.menu-brand-name {
+  font-size: 1.5rem;
+  letter-spacing: 0.05em;
+  color: var(--color-gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-search-toggle {
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.menu-search-toggle:hover {
+  border-color: var(--color-gold);
+  background: rgba(215, 38, 56, 0.05);
+}
+
+.menu-search-toggle:active {
+  transform: scale(0.95);
+}
+
+/* ─── Search Bar ─── */
+.menu-search-bar {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  padding: 0 1.5rem;
+}
+
+.menu-search-bar.active {
+  max-height: 10rem;
+  opacity: 1;
+  padding: 1rem 1.5rem 1.5rem;
+}
+
+.menu-search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.menu-search-icon {
+  position: absolute;
+  left: 1rem;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.menu-search-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0;
+  padding: 0.875rem 3rem;
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+.menu-search-input:focus {
+  border-color: var(--color-gold);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.menu-search-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.menu-search-clear {
+  position: absolute;
+  right: 1rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 50%;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.menu-search-clear:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.menu-search-clear:active {
+  transform: scale(0.9);
+}
+
+.menu-search-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  letter-spacing: 0.05em;
+}
+
+.menu-search-category {
+  padding: 0.25rem 0.75rem;
+  background: rgba(215, 38, 56, 0.1);
+  border: 1px solid rgba(215, 38, 56, 0.2);
+  color: var(--color-gold);
+  font-weight: 600;
+}

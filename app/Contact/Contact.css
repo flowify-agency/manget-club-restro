@@ -1,0 +1,428 @@
+/* ─── Contact Page ─── */
+
+.contact-page {
+  min-height: 100vh;
+  background-color: var(--color-void);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ─── Hero ─── */
+.contact-hero {
+  position: relative;
+  min-height: 72vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8rem 2rem 4rem;
+  overflow: hidden;
+}
+
+.contact-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.15;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.contact-hero-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  background-image:
+    linear-gradient(rgba(215, 38, 56, 0.4) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(215, 38, 56, 0.4) 1px, transparent 1px);
+  background-size: 80px 80px;
+  pointer-events: none;
+}
+
+.contact-hero-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 30%, rgba(215, 38, 56, 0.09) 0%, transparent 55%),
+    radial-gradient(ellipse at 70% 70%, rgba(82, 39, 255, 0.06) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+.contact-hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.contact-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-heading);
+  font-size: clamp(0.65rem, 1.4vw, 0.9rem);
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow-line {
+  display: inline-block;
+  width: 36px;
+  height: 1px;
+  background: rgba(215, 38, 56, 0.45);
+}
+
+.contact-hero-title {
+  font-size: clamp(4rem, 14vw, 10rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.5rem;
+}
+
+.contact-hero-sub {
+  font-family: var(--font-heading);
+  font-size: clamp(0.75rem, 1.6vw, 1rem);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* ─── Content Layout ─── */
+.contact-content {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 3rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem 6rem;
+}
+
+/* ─── Info Cards ─── */
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.info-card {
+  display: flex;
+  gap: 1.25rem;
+  padding: 1.75rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: border-color 0.35s ease, background 0.35s ease;
+}
+
+.info-card:hover {
+  border-color: rgba(215, 38, 56, 0.3);
+  background: rgba(215, 38, 56, 0.03);
+}
+
+.info-card-icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(215, 38, 56, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-gold);
+  background: rgba(215, 38, 56, 0.05);
+}
+
+.info-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.info-card-label {
+  font-family: var(--font-heading);
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.info-card-value {
+  font-size: 0.95rem;
+  color: var(--color-text-primary);
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.info-card-phone {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  transition: color 0.2s;
+}
+
+.info-card-phone:hover {
+  color: var(--color-gold);
+}
+
+.info-card-link {
+  font-size: 0.78rem;
+  font-family: var(--font-heading);
+  letter-spacing: 0.1em;
+  color: var(--color-gold);
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.info-card-link:hover {
+  opacity: 0.7;
+}
+
+.info-card-sub {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+/* ─── WhatsApp Form Card ─── */
+.contact-form-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-form-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  height: 100%;
+}
+
+.form-card-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.whatsapp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #25D366;
+  background: rgba(37, 211, 102, 0.08);
+  border: 1px solid rgba(37, 211, 102, 0.2);
+  padding: 6px 14px;
+  width: fit-content;
+}
+
+.form-card-sub {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  margin-top: 0.25rem;
+}
+
+/* ─── Quick Message Pills ─── */
+.quick-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.quick-label {
+  font-family: var(--font-heading);
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.quick-pill {
+  font-size: 0.78rem;
+  font-family: var(--font-body);
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-align: left;
+  line-height: 1.4;
+}
+
+.quick-pill:hover {
+  border-color: rgba(215, 38, 56, 0.4);
+  color: var(--color-text-primary);
+  background: rgba(215, 38, 56, 0.05);
+}
+
+/* ─── Textarea ─── */
+.message-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.message-input {
+  width: 100%;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.3s ease, background 0.3s ease;
+  min-height: 120px;
+  border-radius: 0;
+}
+
+.message-input:focus {
+  border-color: rgba(215, 38, 56, 0.5);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.message-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.message-hint {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-heading);
+  letter-spacing: 0.1em;
+  align-self: flex-end;
+}
+
+/* ─── Send Button ─── */
+.send-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 18px;
+  background: #25D366;
+  color: #fff;
+  border: none;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.send-btn:hover:not(:disabled) {
+  background: #1fb355;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 30px rgba(37, 211, 102, 0.25);
+}
+
+.send-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.send-btn.sent {
+  background: rgba(37, 211, 102, 0.15);
+  border: 1px solid rgba(37, 211, 102, 0.3);
+  color: #25D366;
+}
+
+.send-note {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* ─── Map Strip ─── */
+.contact-map {
+  position: relative;
+  height: 360px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  filter: invert(100%) hue-rotate(180deg) brightness(85%) contrast(105%);
+}
+
+.map-overlay {
+  position: absolute;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 10;
+  filter: invert(100%) hue-rotate(180deg); /* Revert the map's filter so the button looks normal */
+}
+
+.map-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: var(--color-void);
+  border: 1px solid rgba(215, 38, 56, 0.4);
+  color: var(--color-text-primary);
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  filter: invert(0); /* reset */
+}
+
+.map-open-btn:hover {
+  background: var(--color-gold);
+  color: #fff;
+  border-color: var(--color-gold);
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 900px) {
+  .contact-content {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 0 1.5rem 4rem;
+  }
+
+  .contact-hero {
+    min-height: 55vh;
+    padding: 8rem 1.5rem 3rem;
+  }
+
+  .contact-map {
+    height: 260px;
+  }
+
+  .contact-form-card {
+    padding: 1.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .quick-pills {
+    flex-direction: column;
+  }
+
+  .quick-pill {
+    width: 100%;
+  }
+}

@@ -11,8 +11,9 @@ import {
   Bookmark, Clock, Heart, Edit3
 } from "lucide-react";
 import MenuItemImage from "@/app/components/MenuItemImage";
-
-  // Fetch restaurant data for branding
+import { motion } from "motion/react";
+import Magnet from "@/app/components/Magnet";
+// Fetch restaurant data for branding
 
 // Tip options
 const tipOptions = [
@@ -36,30 +37,12 @@ const customizationOptions = [
 
 
 
-// CartItem Component - separate to avoid hooks in map
+// CartItem Component
 function CartItem({ item, index, removingItemId, updateQuantity, removeFromCart, openItemEdit, handleSaveForLater }) {
-  const imageRef = useRef(null);
-  const [parallaxY, setParallaxY] = useState(0);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (imageRef.current) {
-        const rect = imageRef.current.getBoundingClientRect();
-        const scrollProgress = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
-        const parallax = scrollProgress * 20 - 10;
-        setParallaxY(parallax);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   return (
     <div
       key={item.menuItemId}
-      className={`bg-[--card] border border-[--border] rounded-2xl p-3 ${removingItemId === item.menuItemId
+      className={`bg-zinc-50 border border-zinc-100 rounded-2xl p-4 ${removingItemId === item.menuItemId
           ? 'animate-slide-out-left'
           : 'animate-slide-up'
         }`}
@@ -68,95 +51,55 @@ function CartItem({ item, index, removingItemId, updateQuantity, removeFromCart,
         animationFillMode: 'forwards'
       }}
     >
-      <div className="flex gap-3">
-        {/* Image */}
-        <div
-          ref={imageRef}
-          className="w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 bg-[--bg-elevated]"
-        >
-          <div
-            style={{
-              transform: `translateY(${parallaxY}px)`,
-              transition: 'transform 0.1s ease-out',
-              width: '100%',
-              height: '100%'
-            }}
-          >
-            <MenuItemImage storageId={item.image} alt={item.name} className="w-full h-full object-cover" />
-          </div>
-        </div>
-
-        {/* Details */}
-        <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
-          <div>
-            <h3 className="font-medium text-[--text-primary] text-sm line-clamp-1">{item.name}</h3>
-            <div className="text-[--primary] font-semibold text-sm mt-0.5 flex items-baseline gap-0.5">
-              <span>₹</span>
-              <OdometerNumber value={item.price.toString()} />
-            </div>
-            {/* Show item note if exists */}
+      <div className="flex items-center justify-between gap-4">
+        {/* Details - Left Side */}
+        <div className="flex-1 min-w-0">
+          <h3 className="font-medium text-black text-sm truncate">{item.name}</h3>
+          <div className="flex flex-col gap-0.5 mt-1">
             {item.itemNote && (
-              <p className="text-[--text-dim] text-[10px] mt-1 line-clamp-1">📝 {item.itemNote}</p>
+              <p className="text-zinc-500 text-[10px] line-clamp-1">📝 {item.itemNote}</p>
             )}
-            {/* Show customizations if exists */}
             {item.customizations?.length > 0 && (
-              <p className="text-[--text-dim] text-[10px] mt-0.5">
+              <p className="text-zinc-400 text-[10px]">
                 {item.customizations.map(c => customizationOptions.find(o => o.id === c)?.label).filter(Boolean).join(', ')}
               </p>
             )}
           </div>
-
-          {/* Quantity & Actions */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1 bg-[--bg-elevated] rounded-lg p-0.5">
-              <button
-                onClick={() => updateQuantity(item.menuItemId, item.quantity - 1)}
-                className="w-7 h-7 rounded-md flex items-center justify-center hover:bg-[--card] active:scale-95 transition-all"
-              >
-                <Minus size={14} className="text-[--text-muted]" />
-              </button>
-              <span className="w-6 text-center text-sm font-bold text-[--text-primary] flex items-center justify-center">
-                <OdometerNumber value={item.quantity.toString()} />
-              </span>
-              <button
-                onClick={() => updateQuantity(item.menuItemId, item.quantity + 1)}
-                className="w-7 h-7 rounded-md flex items-center justify-center hover:bg-[--card] active:scale-95 transition-all"
-              >
-                <Plus size={14} className="text-[--primary]" />
-              </button>
-            </div>
-            <div className="flex items-center gap-1">
-              {/* Edit/Customize button */}
-              <button
-                onClick={() => openItemEdit(item)}
-                className="w-8 h-8 rounded-lg bg-[--bg-elevated] text-[--text-muted] flex items-center justify-center hover:bg-[--primary]/10 hover:text-[--primary] active:scale-95 transition-all"
-              >
-                <Edit3 size={14} />
-              </button>
-              {/* Save for later */}
-              <button
-                onClick={() => handleSaveForLater(item)}
-                className="w-8 h-8 rounded-lg bg-[--bg-elevated] text-[--text-muted] flex items-center justify-center hover:bg-amber-500/10 hover:text-amber-400 active:scale-95 transition-all"
-              >
-                <Bookmark size={14} />
-              </button>
-              {/* Delete */}
-              <button
-                onClick={() => removeFromCart(item.menuItemId)}
-                className="w-8 h-8 rounded-lg bg-red-500/10 text-red-400 flex items-center justify-center hover:bg-red-500/20 active:scale-95 transition-all"
-              >
-                <Trash2 size={14} />
-              </button>
-            </div>
-          </div>
         </div>
 
-        {/* Item Total */}
-        <div className="text-right py-0.5">
-          <div className="text-[--text-primary] font-bold text-sm flex items-baseline gap-0.5 justify-end">
-            <span>₹</span>
-            <OdometerNumber value={(item.price * item.quantity).toFixed(0)} />
+        {/* Actions & Price - Right Side */}
+        <div className="flex items-center gap-4 shrink-0">
+          <div className="flex items-center gap-2 bg-white rounded-full px-2 py-1 border border-zinc-100 shadow-sm">
+            <button
+              onClick={() => updateQuantity(item.menuItemId, item.quantity - 1)}
+              className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-zinc-50 active:scale-95 transition-all"
+            >
+              <Minus size={12} className="text-zinc-400" />
+            </button>
+            <span className="text-xs font-bold text-black min-w-[12px] text-center">
+              <OdometerNumber value={item.quantity.toString()} />
+            </span>
+            <button
+              onClick={() => updateQuantity(item.menuItemId, item.quantity + 1)}
+              className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-zinc-50 active:scale-95 transition-all"
+            >
+              <Plus size={12} className="text-black" />
+            </button>
           </div>
+
+          <div className="text-right min-w-[60px]">
+            <div className="text-black font-bold text-sm flex items-baseline justify-end gap-0.5">
+              <span>₹</span>
+              <OdometerNumber value={(item.price * item.quantity).toFixed(0)} />
+            </div>
+          </div>
+
+          <button
+            onClick={() => removeFromCart(item.menuItemId)}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-300 hover:text-red-500 hover:bg-red-50 active:scale-90 transition-all"
+          >
+            <Trash2 size={16} />
+          </button>
         </div>
       </div>
     </div>
@@ -164,28 +107,10 @@ function CartItem({ item, index, removingItemId, updateQuantity, removeFromCart,
 }
 // SavedItem Component
 function SavedItem({ item, index, addingToCartId, handleMoveToCart, removeFromSaved }) {
-  const imageRef = useRef(null);
-  const [parallaxY, setParallaxY] = useState(0);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (imageRef.current) {
-        const rect = imageRef.current.getBoundingClientRect();
-        const scrollProgress = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
-        const parallax = scrollProgress * 20 - 10;
-        setParallaxY(parallax);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   return (
     <div
       key={item.menuItemId}
-      className={`bg-[--card] border border-[--border] rounded-xl p-3 flex items-center gap-3 ${addingToCartId === item.menuItemId
+      className={`bg-zinc-50 border border-zinc-100 rounded-xl p-3 flex items-center justify-between gap-4 ${addingToCartId === item.menuItemId
           ? 'animate-slide-out-left'
           : 'animate-scale-in'
         }`}
@@ -194,40 +119,27 @@ function SavedItem({ item, index, addingToCartId, handleMoveToCart, removeFromSa
         animationFillMode: 'forwards'
       }}
     >
-      <div
-        ref={imageRef}
-        className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-[--bg-elevated]"
-      >
-        <div
-          style={{
-            transform: `translateY(${parallaxY}px)`,
-            transition: 'transform 0.1s ease-out',
-            width: '100%',
-            height: '100%'
-          }}
-        >
-          <MenuItemImage storageId={item.image} alt={item.name} className="w-full h-full object-cover" />
-        </div>
-      </div>
       <div className="flex-1 min-w-0">
-        <h4 className="text-sm text-[--text-primary] line-clamp-1">{item.name}</h4>
-        <div className="text-xs text-[--primary] flex items-baseline gap-0.5">
+        <h4 className="text-sm font-medium text-black truncate">{item.name}</h4>
+        <div className="text-xs text-zinc-500 mt-0.5 flex items-baseline gap-0.5">
           <span>₹</span>
           <OdometerNumber value={item.price.toString()} />
         </div>
       </div>
-      <button
-        onClick={() => handleMoveToCart(item)}
-        className="px-3 py-1.5 bg-[--primary]/10 text-[--primary] rounded-lg text-xs font-medium hover:bg-[--primary]/20 active:scale-95 transition-all"
-      >
-        Add to Cart
-      </button>
-      <button
-        onClick={() => removeFromSaved(item.menuItemId)}
-        className="text-[--text-dim] hover:text-red-400"
-      >
-        <X size={16} />
-      </button>
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => handleMoveToCart(item)}
+          className="px-4 py-2 bg-black text-white rounded-full text-[10px] font-bold uppercase tracking-wider active:scale-95 transition-all"
+        >
+          Add
+        </button>
+        <button
+          onClick={() => removeFromSaved(item.menuItemId)}
+          className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-300 hover:text-red-500 active:scale-90 transition-all"
+        >
+          <X size={16} />
+        </button>
+      </div>
     </div>
   );
 }
@@ -349,6 +261,16 @@ export default function CartPage() {
   const [locationStatus, setLocationStatus] = useState('idle'); // idle, checking, verified, denied, too_far
   const [locationError, setLocationError] = useState('');
   const [userDistance, setUserDistance] = useState(null);
+  const [isLocationBlockVisible, setIsLocationBlockVisible] = useState(true);
+
+  useEffect(() => {
+    if (locationStatus === 'verified') {
+      const timer = setTimeout(() => {
+        setIsLocationBlockVisible(false);
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [locationStatus]);
 
   // Phone number for order
   const [orderPhone, setOrderPhone] = useState("");
@@ -425,16 +347,19 @@ export default function CartPage() {
 
   // Load stored phone on mount
   useEffect(() => {
-    if (storedPhone) {
-      setOrderPhone(storedPhone.replace('+91', ''));
+    if (typeof window !== 'undefined') {
+      const storedPhone = localStorage.getItem('customerPhone');
+      if (storedPhone) {
+        setOrderPhone(storedPhone.replace('+91', ''));
+      }
     }
-  }, [storedPhone]);
+  }, []);
 
   // Preload payment method SVGs (SVGs are lightweight, so just mark as loaded)
   useEffect(() => {
     setImagesLoaded(true);
   }, []);
-  
+
   const subtotal = cartTotal + customizationTotal;
   const finalTotal = subtotal + tipAmount;
 
@@ -575,18 +500,18 @@ export default function CartPage() {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_yourkeyhere",
         amount: Math.round(finalTotal * 100),
         currency: "INR",
-        name: "OrderZap",
-        description: `Order - Table ${tableId}`,
-        image: "https://orderzap-in.vercel.app/assets/logos/s-logo-sq.webp",
+        name: "Magnet Club & Restro",
+        description: `Table ${tableId} • ${cartCount} items`,
+        image: "/of_logo.jpg",
         handler: async function (response) {
           // Payment successful - now run animation and create order
           runOrderAnimation(phoneForDeposit, `Payment: ${response.razorpay_payment_id}`);
         },
         prefill: {
-          contact: phoneToCheck?.replace('+', '') || '',
+          contact: customerPhone?.replace('+', '') || '',
         },
         theme: {
-          color: "#ff2530",
+          color: "#000000",
         },
         modal: {
           ondismiss: function () {
@@ -631,7 +556,8 @@ export default function CartPage() {
       paymentMethod,
       notes: orderNotes,
       customerPhone: phoneForDeposit,
-    }).then((orderId) => {
+    }).then((id) => {
+      orderId = id;
       clearCart();
     }).catch((err) => {
       orderError = err;
@@ -713,6 +639,57 @@ export default function CartPage() {
     }
   }, [couponApplied, depositBalance]);
 
+
+
+  // Helper to calculate distance between two coordinates in meters
+  const calculateDistance = (lat1, lon1, lat2, lon2) => {
+    const R = 6371e3; // Earth's radius in meters
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = 
+      Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+      Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return Math.round(R * c);
+  };
+
+  // Helper to check location permission and distance
+  const checkLocationPermission = async (target) => {
+    return new Promise((resolve, reject) => {
+      if (typeof window === 'undefined' || !navigator.geolocation) {
+        return resolve({ allowed: false, distance: Infinity, requiredRadius: target.radius });
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const userLat = position.coords.latitude;
+          const userLng = position.coords.longitude;
+          
+          const distance = calculateDistance(userLat, userLng, target.lat, target.lng);
+          const isAllowed = distance <= target.radius;
+          
+          resolve({
+            allowed: isAllowed,
+            distance: distance,
+            requiredRadius: target.radius
+          });
+        },
+        (error) => {
+          console.warn("Geolocation error:", error);
+          // If user denies location, we should reject/not allow
+          resolve({ 
+            allowed: false, 
+            distance: Infinity, 
+            requiredRadius: target.radius,
+            error: error.message 
+          });
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+      );
+    });
+  };
+
   const handleRemoveCoupon = () => {
     setCouponApplied(false);
     setCouponPhone("");
@@ -724,29 +701,21 @@ export default function CartPage() {
     setLocationError('');
 
     try {
-      // Get restaurant location from database
-      console.log('Restaurant data:', restaurant);
-      console.log('Restaurant location:', restaurant?.location);
-      
-      if (!restaurant?.location) {
-        setLocationStatus('denied');
-        setLocationError('Restaurant location not configured. Please contact the restaurant staff.');
-        return false;
-      }
-
-      // Use a larger radius for now (500m) - can be made configurable later
+      // Hardcoded restaurant location for Magnet Club & Restro
       const restaurantLocation = {
-        lat: restaurant.location.latitude,
-        lng: restaurant.location.longitude,
-        radius: 100, // 500 meters radius (increased from 100m)
-        name: restaurant.name
+        // lat: 25.612666,
+        // lng: 85.1159464,
+        lat: 25.625860,
+        lng: 85.113950,
+        radius: 100, // 100 meters radius
+        name: "Magnet Club & Restro"
       };
 
       console.log('Checking location with:', restaurantLocation);
 
       const result = await checkLocationPermission(restaurantLocation);
       console.log('Location check result:', result);
-      
+
       setUserDistance(result.distance);
 
       if (result.allowed) {
@@ -754,19 +723,17 @@ export default function CartPage() {
         return true;
       } else {
         setLocationStatus('too_far');
-        setLocationError(`You're ${result.distance}m away. Please be within ${result.requiredRadius}m of the restaurant to order.`);
+        if (result.distance === Infinity) {
+          setLocationError('Could not access your location. Please ensure GPS is enabled and permissions are granted.');
+        } else {
+          setLocationError(`You're ${result.distance}m away. Please be within ${result.requiredRadius}m of the restaurant to order.`);
+        }
         return false;
       }
     } catch (error) {
       console.error('Location verification error:', error);
       setLocationStatus('denied');
-      if (error.code === 1) { // PERMISSION_DENIED
-        setLocationError('Please allow location access to place your order. This ensures you are at the restaurant.');
-      } else if (error.code === 'NO_RESTAURANT_LOCATION') {
-        setLocationError(error.message);
-      } else {
-        setLocationError(error.message || 'Could not verify your location. Please try again.');
-      }
+      setLocationError('Please allow location access to place your order. This ensures you are at the restaurant.');
       return false;
     }
   };
@@ -794,8 +761,12 @@ export default function CartPage() {
       return;
     }
 
-    if (cart.length === 0 || !paymentMethod || !sessionId) {
-      // console.log("Early return - missing data");
+    if (locationStatus !== 'verified') {
+      const isVerified = await verifyLocation();
+      if (!isVerified) return;
+    }
+
+    if (cart.length === 0 || !paymentMethod || !cartId) {
       return;
     }
 
@@ -954,40 +925,40 @@ export default function CartPage() {
   // Show loading while branding loads
   if (brandingLoading || !imagesLoaded) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[--bg]">
-        <div className="loader mb-4" />
-        <p className="text-[--text-dim] text-xs">Loading...</p>
+      <div className="min-h-dvh bg-white flex flex-col items-center justify-center text-black font-sans">
+        <div className="w-6 h-6 border-t border-black rounded-full animate-spin mb-4"></div>
+        <div className="text-[10px] tracking-[0.2em] uppercase text-zinc-400 font-light">Loading</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[--bg] pb-36">
+    <div className="min-h-screen bg-white text-black font-sans pb-36">
       {/* Razorpay Script */}
       <Script src="https://checkout.razorpay.com/v1/checkout.js" />
 
       {/* Header */}
-      <header className="sticky top-0 z-30 glass">
-        {/* Top row */}
-        <div className="px-2 py-1 flex items-center justify-between gap-3" style={{ backgroundColor: 'var(--primary, #ff2530)' }}>
-          <div className="flex-1 px-2 min-w-0 flex items-center gap-3">
-            <img
-              src="/of_logo-modified.png"
-              className="h-12 rounded-full"
-              alt="Brand Logo"
-            />
-            <span className="text-white font-jersey-25 text-2xl tracking-wide truncate">
-              {brandName}
-            </span>
-          </div>
-
-          <Link href={`/Order/in/m/${tableId}`} className="w-12 h-12 flex items-center justify-center transition-all active:scale-95 flex-shrink-0">
-            <ArrowLeft size={24} className="text-white" />
-          </Link>
+      <header className="shrink-0 z-40 bg-white/90 backdrop-blur-md px-6 py-4 flex items-center justify-between border-b border-zinc-100 sticky top-0">
+        <div className="flex flex-col">
+          <Magnet padding={50} magnetStrength={2}>
+            <Link href="/">
+              <motion.h1
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 1.2, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                className="londrina-shadow-regular tracking-tighter uppercase leading-none inline-block cursor-pointer"
+              >
+                <span className="block text-4xl text-gold-gradient">
+                  MANGET
+                </span>
+              </motion.h1>
+            </Link>
+          </Magnet>
         </div>
-      </header>
-
-      <div className="max-w-lg mx-auto px-4 py-4">
+        <Link href={`/Order/in/m/${tableId}`} className="w-10 h-10 rounded-full border border-zinc-100 flex items-center justify-center active:scale-95 transition-all bg-zinc-50">
+          <ArrowLeft size={18} className="text-black" />
+        </Link>
+      </header>      <div className="max-w-lg mx-auto px-4 py-4">
         {/* Deposit Banner - show if has credit AND cart has items */}
         {(cart?.length || 0) > 0 && depositBalance > 0 && (
           <div className="bg-[--card] border border-[--border] rounded-2xl p-4 mb-4 animate-slide-down" style={{ animationFillMode: 'forwards' }}>
@@ -1122,59 +1093,21 @@ export default function CartPage() {
           ) : null}
         </div>
 
-        {/* Saved for Later */}
-        {savedItems?.length > 0 ? (
-          <div className="mt-4 mb-4">
-            <p className="text-[10px] tracking-[0.2em]  text-[--text-dim] mb-3 uppercase font-medium flex items-center gap-2">
-              <Bookmark size={12} />
-              <span className="flex items-baseline gap-1">
-                <span>Saved for Later (</span>
-                <OdometerNumber value={savedItems.length.toString()} />
-                <span>)</span>
-              </span>
-            </p>
-            <div className="space-y-2">
-              {savedItems.map((item, index) => (
-                <SavedItem
-                  key={item.menuItemId}
-                  item={item}
-                  index={index}
-                  addingToCartId={addingToCartId}
-                  handleMoveToCart={handleMoveToCart}
-                  removeFromSaved={removeFromSaved}
-                />
-              ))}
-            </div>
-          </div>
-        ) : (cart?.length || 0) > 0 && (
-          <div className="mt-4 mb-4">
-            <p className="text-[10px] tracking-[0.2em] text-[--text-dim] mb-3 uppercase font-medium flex items-center gap-2">
-              <Bookmark size={12} />
-              Saved for Later
-            </p>
-            <div className="bg-[--card] border border-dashed border-[--border] rounded-xl p-6 text-center">
-              <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-[--bg-elevated] flex items-center justify-center">
-                <Bookmark size={18} className="text-[--text-muted]" />
-              </div>
-              <p className="text-[--text-muted] text-xs">No saved items yet</p>
-              <p className="text-[--text-dim] text-[10px] mt-1">Tap bookmark icon to save items for later</p>
-            </div>
-          </div>
-        )}
+   
 
         {/* Special Instructions */}
         <div className="mt-4">
           <button
             onClick={() => setShowNotes(!showNotes)}
-            className="w-full flex items-center justify-between p-4 bg-[--card] border border-[--border] rounded-xl transition-all duration-300"
+            className="w-full flex items-center justify-between p-4 bg-zinc-50 border border-zinc-100 rounded-xl transition-all duration-300"
           >
             <div className="flex items-center gap-3">
-              <MessageSquare size={18} className={`transition-colors duration-300 ${showNotes ? 'text-[--primary]' : 'text-[--text-muted]'}`} />
-              <span className="text-sm text-[--text-muted]">
+              <MessageSquare size={18} className={`transition-colors duration-300 ${showNotes ? 'text-black' : 'text-zinc-500'}`} />
+              <span className="text-sm text-zinc-500">
                 {notes ? notes.slice(0, 30) + (notes.length > 30 ? '...' : '') : 'Add special instructions'}
               </span>
             </div>
-            <ChevronRight size={18} className={`text-[--text-dim] transition-transform duration-300 ease-out ${showNotes ? 'rotate-90' : ''}`} />
+            <ChevronRight size={18} className={`text-zinc-400 transition-transform duration-300 ease-out ${showNotes ? 'rotate-90' : ''}`} />
           </button>
           <div className={`grid transition-all duration-300 ease-out ${showNotes ? 'grid-rows-[1fr] mt-2 opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
             <div className="overflow-hidden">
@@ -1182,129 +1115,203 @@ export default function CartPage() {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Allergies, spice level, special requests..."
-                className="w-full bg-[--card] border border-[--border] rounded-xl p-4 text-sm resize-none outline-none transition-all duration-300 text-[--text-primary] placeholder:text-[--text-dim]"
+                className="w-full bg-zinc-50 border border-zinc-100 rounded-xl p-4 text-sm resize-none outline-none transition-all duration-300 text-black placeholder:text-zinc-400"
                 rows={3}
               />
             </div>
           </div>
         </div>
 
-        {/* Phone Number */}
-        <div className="mt-6">
-          <p className="text-[10px] tracking-[0.2em] text-[--text-dim] mb-3 uppercase font-medium">Your Phone Number</p>
-          <div className="flex items-center bg-[--card] border border-[--border] rounded-xl overflow-hidden">
-            <span className="px-4 py-3 text-[--text-muted] text-sm border-r border-[--border]">+91</span>
-            <input
-              type="tel"
-              value={orderPhone}
-              onChange={(e) => {
-                setOrderPhone(e.target.value.replace(/\D/g, '').slice(0, 10));
-                setPhoneError('');
-              }}
-              placeholder="10 digit number"
-              maxLength={10}
-              className="flex-1 bg-transparent px-4 py-3 text-sm outline-none text-[--text-primary] placeholder:text-[--text-dim]"
-            />
-          </div>
-          {phoneError && <p className="text-red-400 text-xs mt-2">{phoneError}</p>}
-        </div>
-
-        {/* Payment Method */}
-        <div className="mt-6">
-          <p className="text-[10px] tracking-[0.2em] text-[--text-dim] mb-3 uppercase font-medium">How would you like to pay?</p>
-          <div className="grid grid-cols-3 gap-2">
-            {paymentOptions.map((option) => {
-              const isSelected = paymentMethod === option.id;
-              return (
-                <button
-                  key={option.id}
-                  onClick={() => {
-                    if (navigator.vibrate) {
-                      navigator.vibrate(50);
-                    }
-                    setPaymentMethod(option.id);
-                  }}
-                  className={`flex flex-col items-center p-4 rounded-xl transition-all active:scale-95 ${
-                    isSelected ? 'bg-[--primary]/10 border-2 border-[--primary]' : 'bg-[--card] border border-[--border]'
-                  }`}
-                >
-                  <div className="w-16 h-16 mb-2 flex items-center justify-center relative">
-                    <img
-                      src={option.svg}
-                      alt={option.label}
-                      className="w-full h-full object-contain"
-                      style={isSelected ? {
-                        WebkitMaskImage: `url(${option.svg})`,
-                        maskImage: `url(${option.svg})`,
-                        WebkitMaskSize: 'contain',
-                        maskSize: 'contain',
-                        WebkitMaskRepeat: 'no-repeat',
-                        maskRepeat: 'no-repeat',
-                        WebkitMaskPosition: 'center',
-                        maskPosition: 'center',
-                        backgroundColor: 'var(--primary)',
-                      } : {
-                        opacity: 0.6
-                      }}
-                    />
-                  </div>
-                  <span className={`text-xs font-medium ${isSelected ? 'text-[--primary]' : 'text-[--text-muted]'}`}>
-                    {option.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Tip Option */}
-        {(cart?.length || 0) > 0 && (
-          <div className="mt-6" ref={tipSectionRef}>
-            <p className="text-[10px] tracking-[0.2em] text-[--text-dim] mb-3 uppercase font-medium flex items-center gap-2">
-              <Heart size={12} />
-              Add a tip for the staff
+        {/* Location Verification - Mandatory Step */}
+        <div className={`grid transition-all duration-700 ease-in-out ${isLocationBlockVisible ? 'grid-rows-[1fr] opacity-100 mt-8 mb-4' : 'grid-rows-[0fr] opacity-0 mt-0 mb-0'}`}>
+          <div className="overflow-hidden">
+            <p className="text-[10px] tracking-[0.2em] text-zinc-400 mb-3 uppercase font-medium flex items-center gap-2">
+              <MapPin size={12} />
+              Step 1: Verify Location
             </p>
-            <div className="flex gap-2 justify-center flex-wrap items-center">
-              {tipOptions.map((tip, index) => (
-                <button
-                  key={tip.id}
-                  onClick={() => {
-                    setSelectedTip(tip.id);
-                    setTipError(false);
-                    if (tip.id !== 'custom') setCustomTipAmount('');
-                  }}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 active:scale-95 ${tip.id === 'custom'
-                      ? selectedTip === 'custom'
-                        ? 'text-[--primary]'
-                        : 'text-[--text-muted] hover:text-[--text-primary]'
-                      : selectedTip === tip.id
-                        ? 'bg-[--primary] text-white scale-105 shadow-lg'
-                        : 'bg-[--card] border border-[--border] text-[--text-muted] hover:text-[--text-primary]'
-                    }`}
-                >
-                  {tip.label}
-                </button>
-              ))}
-            </div>
-            {tipError && (
-              <p className="text-red-400 text-xs mt-2 text-center animate-scale-in">Please select a tip option or choose "+ Custom" with ₹0</p>
-            )}
-            <div className={`grid transition-all duration-300 ease-out ${selectedTip === 'custom' ? 'grid-rows-[1fr] mt-3 opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
-              <div className="overflow-hidden">
-                <div className="flex items-center bg-[--card] border border-[--border] rounded-xl overflow-hidden">
-                  <span className="px-4 py-3 text-[--text-muted] text-sm border-r border-[--border]">₹</span>
-                  <input
-                    type="number"
-                    value={customTipAmount}
-                    onChange={(e) => setCustomTipAmount(e.target.value.replace(/\D/g, ''))}
-                    placeholder="Enter amount"
-                    className="flex-1 bg-transparent px-4 py-3 text-sm outline-none text-[--text-primary] placeholder:text-[--text-dim]"
-                  />
-                </div>
+            
+            <div className={`p-6 rounded-2xl border transition-all duration-500 ${
+              locationStatus === 'verified' 
+                ? 'bg-emerald-50 border-emerald-100 text-emerald-900' 
+                : 'bg-zinc-50 border-zinc-100'
+            }`}>
+              <div className="flex flex-col items-center text-center">
+                {locationStatus === 'verified' ? (
+                  <>
+                    <div className="w-12 h-12 rounded-full bg-emerald-500 flex items-center justify-center mb-3 animate-scale-in">
+                      <Check size={24} className="text-white" />
+                    </div>
+                    <h4 className="font-bold text-sm">Location Confirmed</h4>
+                    <p className="text-[10px] mt-1 opacity-70">You are at Magnet Club & Restro</p>
+                  </>
+                ) : (
+                  <>
+                    <div className="w-12 h-12 rounded-full bg-black flex items-center justify-center mb-3">
+                      <MapPin size={24} className="text-white" />
+                    </div>
+                    <h4 className="font-bold text-sm text-black">Are you at the restaurant?</h4>
+                    <p className="text-[10px] text-zinc-500 mt-1 mb-4 max-w-[200px]">
+                      We need to confirm your location to process your order.
+                    </p>
+                    <button
+                      onClick={verifyLocation}
+                      disabled={locationStatus === 'checking'}
+                      className={`w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all active:scale-95 flex items-center justify-center gap-2 ${
+                        locationStatus === 'checking' 
+                          ? 'bg-zinc-200 text-zinc-400 cursor-not-allowed' 
+                          : 'bg-black text-white hover:bg-zinc-800 shadow-lg'
+                      }`}
+                    >
+                      {locationStatus === 'checking' ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-zinc-400 border-t-transparent rounded-full animate-spin" />
+                          Verifying...
+                        </>
+                      ) : (
+                        'Confirm My Location'
+                      )}
+                    </button>
+                    {locationError && (
+                      <p className="text-red-500 text-[10px] mt-3 animate-shake">{locationError}</p>
+                    )}
+                  </>
+                )}
               </div>
             </div>
           </div>
-        )}
+        </div>
+
+        {/* Checkout Section - Only visible after location verification */}
+        <div className={`transition-all duration-700 ease-in-out origin-top ${
+          locationStatus === 'verified' 
+            ? 'opacity-100 scale-100' 
+            : 'opacity-30 scale-95 pointer-events-none blur-[2px]'
+        }`}>
+          <p className="text-[10px] tracking-[0.2em] text-zinc-400 mb-6 uppercase font-medium flex items-center gap-2">
+            <Check size={12} />
+            Step 2: Order Details
+          </p>
+
+          {/* Phone Number */}
+          <div className="mt-6">
+            <p className="text-[10px] tracking-[0.2em] text-zinc-400 mb-3 uppercase font-medium">Your Phone Number</p>
+            <div className="flex items-center bg-zinc-50 border border-zinc-100 rounded-xl overflow-hidden">
+              <span className="px-4 py-3 text-zinc-500 text-sm border-r border-zinc-100">+91</span>
+              <input
+                type="tel"
+                value={orderPhone}
+                onChange={(e) => {
+                  setOrderPhone(e.target.value.replace(/\D/g, '').slice(0, 10));
+                  setPhoneError('');
+                }}
+                placeholder="10 digit number"
+                maxLength={10}
+                className="flex-1 bg-transparent px-4 py-3 text-sm outline-none text-black placeholder:text-zinc-400"
+              />
+            </div>
+            {phoneError && <p className="text-red-400 text-xs mt-2">{phoneError}</p>}
+          </div>
+
+          {/* Payment Method */}
+          <div className="mt-6">
+            <p className="text-[10px] tracking-[0.2em] text-zinc-400 mb-3 uppercase font-medium">How would you like to pay?</p>
+            <div className="grid grid-cols-3 gap-2">
+              {paymentOptions.map((option) => {
+                const isSelected = paymentMethod === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    onClick={() => {
+                      if (navigator.vibrate) {
+                        navigator.vibrate(50);
+                      }
+                      setPaymentMethod(option.id);
+                    }}
+                    className={`flex flex-col items-center p-4 rounded-xl transition-all active:scale-95 ${isSelected ? 'bg-black text-white scale-105 shadow-xl border-2 border-black' : 'bg-zinc-50 border border-zinc-100 text-zinc-500'
+                      }`}
+                  >
+                    <div className="w-16 h-16 mb-2 flex items-center justify-center relative">
+                      {isSelected ? (
+                        <div
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            backgroundColor: '#fff',
+                            WebkitMaskImage: `url(${option.svg})`,
+                            maskImage: `url(${option.svg})`,
+                            WebkitMaskSize: 'contain',
+                            maskSize: 'contain',
+                            WebkitMaskRepeat: 'no-repeat',
+                            WebkitMaskPosition: 'center',
+                            maskPosition: 'center',
+                          }}
+                        />
+                      ) : (
+                        <img
+                          src={option.svg}
+                          alt={option.label}
+                          className="w-full h-full object-contain opacity-60"
+                        />
+                      )}
+                    </div>
+                    <span className={`text-xs font-medium ${isSelected ? 'text-white' : 'text-zinc-500'}`}>
+                      {option.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Tip Option */}
+          {(cart?.length || 0) > 0 && (
+            <div className="mt-6" ref={tipSectionRef}>
+              <p className="text-[10px] tracking-[0.2em] text-zinc-400 mb-3 uppercase font-medium flex items-center gap-2">
+                <Heart size={12} />
+                Add a tip for the staff
+              </p>
+              <div className="flex gap-2 justify-center flex-wrap items-center">
+                {tipOptions.map((tip, index) => (
+                  <button
+                    key={tip.id}
+                    onClick={() => {
+                      setSelectedTip(tip.id);
+                      setTipError(false);
+                      if (tip.id !== 'custom') setCustomTipAmount('');
+                    }}
+                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 active:scale-95 ${tip.id === 'custom'
+                        ? selectedTip === 'custom'
+                          ? 'text-black font-bold underline decoration-2 underline-offset-4'
+                          : 'text-zinc-900 hover:text-black'
+                        : selectedTip === tip.id
+                          ? 'bg-black text-white scale-105 shadow-lg'
+                          : 'bg-zinc-50 border border-zinc-100 text-zinc-900 hover:bg-zinc-100 hover:text-black'
+                      }`}
+                  >
+                    {tip.label}
+                  </button>
+                ))}
+              </div>
+              {tipError && (
+                <p className="text-red-400 text-xs mt-2 text-center animate-scale-in">Please select a tip option or choose "+ Custom" with ₹0</p>
+              )}
+              <div className={`grid transition-all duration-300 ease-out ${selectedTip === 'custom' ? 'grid-rows-[1fr] mt-3 opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+                <div className="overflow-hidden">
+                  <div className="flex items-center bg-zinc-50 border border-zinc-100 rounded-xl overflow-hidden">
+                    <span className="px-4 py-3 text-zinc-500 text-sm border-r border-zinc-100">₹</span>
+                    <input
+                      type="number"
+                      value={customTipAmount}
+                      onChange={(e) => setCustomTipAmount(e.target.value.replace(/\D/g, ''))}
+                      placeholder="Enter amount"
+                      className="flex-1 bg-transparent px-4 py-3 text-sm outline-none text-black placeholder:text-zinc-400"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Item Edit Modal */}
@@ -1318,31 +1325,31 @@ export default function CartPage() {
           >
             <div className="w-10 h-1 rounded-full bg-[--border] mx-auto mb-5" />
 
-            <h3 className="text-[--text-primary] font-semibold text-lg mb-4">Customize Item</h3>
+            <h3 className="text-black font-semibold text-lg mb-4">Customize Item</h3>
 
             {/* Item Note */}
             <div className="mb-4">
-              <p className="text-xs text-[--text-muted] mb-2">Special instructions for this item</p>
+              <p className="text-xs text-zinc-500 mb-2">Special instructions for this item</p>
               <textarea
                 value={editingItemNote}
                 onChange={(e) => setEditingItemNote(e.target.value)}
                 placeholder="No onions, extra spicy, etc..."
-                className="w-full bg-[--bg-elevated] border border-[--border] rounded-xl p-3 text-sm resize-none outline-none transition-all duration-300 text-[--text-primary] placeholder:text-[--text-dim]"
+                className="w-full bg-[--bg-elevated] border border-[--border] rounded-xl p-3 text-sm resize-none outline-none transition-all duration-300 text-black placeholder:text-[--text-dim]"
                 rows={2}
               />
             </div>
 
             {/* Customizations */}
             <div className="mb-6">
-              <p className="text-xs text-[--text-muted] mb-2">Customizations</p>
+              <p className="text-xs text-zinc-500 mb-2">Customizations</p>
               <div className="flex flex-wrap gap-2">
                 {customizationOptions.map((cust, index) => (
                   <button
                     key={cust.id}
                     onClick={() => toggleCustomization(cust.id)}
                     className={`px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 active:scale-95 ${editingCustomizations.includes(cust.id)
-                        ? 'bg-[--primary] text-white scale-105'
-                        : 'bg-[--bg-elevated] border border-[--border] text-[--text-muted] hover:text-[--text-primary]'
+                      ? 'bg-[--primary] text-white scale-105'
+                      : 'bg-[--bg-elevated] border border-[--border] text-zinc-500 hover:text-black'
                       }`}
                   >
                     {cust.label}
@@ -1363,7 +1370,7 @@ export default function CartPage() {
       )}
 
       {/* Bottom Summary */}
-      <div className="fixed bottom-0 left-0 right-0 bg-[--bg] border-t border-[--border]">
+      <div className="fixed bottom-0 z- left-0 right-0 bg-white border-t border-zinc-100">
         <div className="max-w-lg mx-auto px-4 py-3">
           {/* Compact Bill Summary - Clickable */}
           <button
@@ -1371,7 +1378,7 @@ export default function CartPage() {
             className="w-full flex items-center justify-between mb-3 text-sm"
           >
             <div className="flex items-center gap-3">
-              <span className="text-[--text-muted] flex items-baseline gap-1">
+              <span className="text-zinc-500 flex items-baseline gap-1">
                 <OdometerNumber value={cartCount.toString()} />
                 <span>items</span>
               </span>
@@ -1402,10 +1409,10 @@ export default function CartPage() {
             className={`grid transition-all duration-300 ease-out ${showBillDetails ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
           >
             <div className="overflow-hidden">
-              <div className="bg-[--card] border border-[--border] rounded-xl p-3 mb-3 text-sm animate-fade-in">
+              <div className="bg-[--card] border border-zinc-100 rounded-xl p-3 mb-3 text-sm animate-fade-in">
                 <div className="space-y-2">
                   {(cart || []).map(item => (
-                    <div key={item.menuItemId} className="flex justify-between text-[--text-muted]">
+                    <div key={item.menuItemId} className="flex justify-between text-zinc-500">
                       <span className="flex items-baseline gap-1">
                         <span>{item.name} ×</span>
                         <OdometerNumber value={item.quantity.toString()} />
@@ -1416,15 +1423,15 @@ export default function CartPage() {
                       </span>
                     </div>
                   ))}
-                  <div className="border-t border-[--border] pt-2 flex justify-between">
-                    <span className="text-[--text-muted]">Subtotal</span>
-                    <span className="text-[--text-primary] font-medium flex items-baseline gap-0.5">
+                  <div className="border-t border-zinc-100 pt-2 flex justify-between">
+                    <span className="text-zinc-500">Subtotal</span>
+                    <span className="text-black font-medium flex items-baseline gap-0.5">
                       <span>₹</span>
                       <OdometerNumber value={(cartTotal || 0).toFixed(0)} />
                     </span>
                   </div>
                   {customizationTotal > 0 && (
-                    <div className="flex justify-between text-[--text-muted]">
+                    <div className="flex justify-between text-zinc-500">
                       <span>Customizations</span>
                       <span className="flex items-baseline gap-0.5">
                         <span>₹</span>
@@ -1468,10 +1475,10 @@ export default function CartPage() {
             onClick={startOrderAnimation}
             disabled={orderAnimationStage !== 'idle' || !paymentMethod || locationStatus === 'checking' || (cart?.length || 0) === 0}
             className={`w-full py-4 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 ${orderAnimationStage !== 'idle' || !paymentMethod || locationStatus === 'checking' || (cart?.length || 0) === 0
-                ? "bg-[--border] text-[--text-dim] cursor-not-allowed"
-                : locationStatus === 'denied' || locationStatus === 'too_far'
-                  ? "bg-red-500/20 text-red-400 border border-red-500/30"
-                  : "btn-primary"
+              ? "bg-zinc-100 text-zinc-400 cursor-not-allowed"
+              : locationStatus === 'denied' || locationStatus === 'too_far'
+                ? "bg-red-50 text-red-500 border border-red-100"
+                : "bg-black text-white hover:bg-zinc-900 shadow-lg active:scale-[0.98]"
               }`}
           >
             {orderAnimationStage === 'loading' ? (

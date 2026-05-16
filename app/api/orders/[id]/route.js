@@ -5,7 +5,8 @@ import { NextResponse } from 'next/server';
 export async function GET(req, { params }) {
   await dbConnect();
   try {
-    const order = await Order.findById(params.id);
+    const { id } = await params;
+    const order = await Order.findById(id);
     if (!order) {
       return NextResponse.json({ success: false, error: 'Order not found' }, { status: 404 });
     }
@@ -18,8 +19,9 @@ export async function GET(req, { params }) {
 export async function PATCH(req, { params }) {
   await dbConnect();
   try {
+    const { id } = await params;
     const body = await req.json();
-    const order = await Order.findByIdAndUpdate(params.id, body, { new: true });
+    const order = await Order.findByIdAndUpdate(id, body, { new: true });
     if (!order) {
       return NextResponse.json({ success: false, error: 'Order not found' }, { status: 404 });
     }

@@ -2,8 +2,12 @@
 
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import { useCart } from "@/lib/cart";
+import { motion } from "motion/react";
+import Magnet from "@/app/components/Magnet";
 import AnimatedList from "@/app/components/AnimatedList";
+import { Search, X } from "lucide-react";
 
 export default function MobileMenuPage() {
   const { tableId } = useParams();
@@ -13,6 +17,7 @@ export default function MobileMenuPage() {
   const [menuItems, setMenuItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState("All");
+  const [searchTerm, setSearchTerm] = useState("");
 
   const listRef = useRef(null);
 
@@ -77,8 +82,21 @@ export default function MobileMenuPage() {
   // Flatten items for AnimatedList
   const flatItems = useMemo(() => {
     const flattened = [];
+    const lowerSearch = searchTerm.toLowerCase().trim();
+
     Object.entries(categoriesMap).forEach(([category, items]) => {
+      // 1. Filter items by category first if needed
       if (activeCategory !== "All" && activeCategory !== category) return;
+
+      // 2. Filter items by search term and availability
+      const filteredItems = items.filter(item => 
+        item.isAvailable !== false && (
+          item.name.toLowerCase().includes(lowerSearch) || 
+          (item.description && item.description.toLowerCase().includes(lowerSearch))
+        )
+      );
+
+      if (filteredItems.length === 0) return;
 
       flattened.push({
         type: 'category',
@@ -86,7 +104,7 @@ export default function MobileMenuPage() {
         id: `cat-${category}`
       });
 
-      items.forEach(item => {
+      filteredItems.forEach(item => {
         flattened.push({
           type: 'item',
           data: item,
@@ -94,8 +112,15 @@ export default function MobileMenuPage() {
         });
       });
     });
+    
+    // Add spacer to scroll past sticky bottom bars
+    flattened.push({
+      type: 'spacer',
+      id: 'bottom-spacer'
+    });
+
     return flattened;
-  }, [categoriesMap, activeCategory]);
+  }, [categoriesMap, activeCategory, searchTerm]);
 
   const scrollToCategory = (category) => {
     setActiveCategory(category);
@@ -108,28 +133,74 @@ export default function MobileMenuPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[100dvh] bg-[#000000] flex flex-col items-center justify-center text-white">
-        <div className="w-6 h-6 border-t border-red-600 rounded-full animate-spin mb-4"></div>
-        <div className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 font-light">Loading</div>
+      <div className="min-h-[100dvh] bg-white flex flex-col items-center justify-center text-black">
+        <div className="w-6 h-6 border-t border-black rounded-full animate-spin mb-4"></div>
+        <div className="text-[10px] tracking-[0.2em] uppercase text-zinc-400 font-light">Loading</div>
       </div>
     );
   }
 
   return (
-    <div className="h-[100dvh] bg-[#000000] text-zinc-200 font-sans max-w-md mx-auto selection:bg-red-900/30 flex flex-col overflow-hidden relative">
+    <div className="h-[100dvh] bg-white text-black font-sans max-w-md mx-auto selection:bg-zinc-100 flex flex-col overflow-hidden relative">
 
       {/* Navbar */}
-      <header className="shrink-0 z-40 bg-[#000000]/90 backdrop-blur-md px-6 py-5 flex items-center justify-between border-b border-white/5">
+      <header className="shrink-0 z-40 bg-white/90 backdrop-blur-md px-6 py-4 flex items-center justify-between border-b border-zinc-100">
         <div className="flex flex-col">
-          <span className="text-lg font-medium tracking-[0.15em] text-white">MAGNET</span>
+          <Magnet padding={50} magnetStrength={2}>
+            <Link href="/">
+              <motion.h1
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 1.2, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                className="londrina-shadow-regular tracking-tighter uppercase leading-none inline-block cursor-pointer"
+              >
+                <span className="block text-4xl text-gold-gradient" >
+                  MANGET
+                </span>
+              </motion.h1>
+            </Link>
+          </Magnet>
         </div>
-        <div className="text-[10px] tracking-[0.2em] uppercase text-zinc-500 border border-zinc-800 px-3 py-1 rounded-full">
-          Table {tableId}
-        </div>
+        <Magnet padding={50} magnetStrength={2}>
+            <motion.h1
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1.2, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="londrina-shadow-regular tracking-tighter uppercase leading-none inline-block"
+            >
+              <span className="block text-4xl text-gold-gradient" >
+                Menu
+              </span>
+            </motion.h1>
+          </Magnet>
       </header>
 
+      {/* Search Bar */}
+      <div className="px-6 py-3 bg-white/50 backdrop-blur-md border-b border-zinc-100 shrink-0">
+        <div className="relative group">
+          <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <Search size={14} className="text-zinc-300 group-focus-within:text-black transition-colors" />
+          </div>
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search our menu..."
+            className="block w-full pl-10 pr-10 py-3.5 bg-zinc-50 border border-zinc-100 rounded-2xl text-[11px] font-bold uppercase tracking-widest placeholder:text-zinc-300 placeholder:font-medium focus:outline-none focus:bg-white focus:border-zinc-200 transition-all"
+          />
+          {searchTerm && (
+            <button 
+              onClick={() => setSearchTerm("")}
+              className="absolute inset-y-0 right-0 pr-4 flex items-center"
+            >
+              <X size={14} className="text-zinc-400 hover:text-black transition-colors" />
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* Menu Content (AnimatedList container) */}
-      <div className="flex-1 relative overflow-hidden bg-[#000000]">
+      <div className="flex-1 relative overflow-hidden bg-white">
         <AnimatedList
           items={flatItems}
           listRef={listRef}
@@ -140,9 +211,9 @@ export default function MobileMenuPage() {
             if (item.type === 'category') {
               return (
                 <div className="px-6 pt-6 pb-2">
-                  <h2 className="text-[19px] tracking-[0.25em] uppercase text-red-600 font-extrabold flex items-center gap-4">
-                  --  {item.title}
-                    <div className="h-px bg-white/5 flex-1"></div>
+                  <h2 className="text-[19px] tracking-[0.25em] uppercase text-black font-extrabold flex items-center gap-4">
+                    {item.title}
+                    <div className="h-px bg-zinc-100 flex-1"></div>
                   </h2>
                 </div>
               );
@@ -156,39 +227,39 @@ export default function MobileMenuPage() {
                 <div    onClick={(e) => handleAdd(e, data)} className="px-6 py-3 flex justify-between items-start gap-6">
                   {/* Text info */}
                   <div className="flex-1">
-                    <h3 className="text-sm font-medium tracking-wide text-zinc-100 mb-1.5 leading-snug">
+                    <h3 className="text-sm font-medium tracking-wide text-zinc-900 mb-1.5 leading-snug">
                       {data.name}
                     </h3>
-                    <p className="text-[11px] leading-relaxed text-zinc-500 font-light">
+                    <p className="text-[11px] leading-relaxed text-zinc-400 font-light">
                       {data.description}
                     </p>
                   </div>
 
                   {/* Price & Add */}
                   <div className="flex flex-col items-end shrink-0 pt-0.5">
-                    <span className="text-xs tracking-widest text-zinc-300 font-medium mb-3">
+                    <span className="text-xs tracking-widest text-zinc-900 font-medium mb-3">
                       ₹{data.price}
                     </span>
 
                     {qty === 0 ? (
                       <button
                         onClick={(e) => handleAdd(e, data)}
-                        className="text-[10px] uppercase tracking-[0.2em] font-semibold text-zinc-400 hover:text-white px-3 py-1.5 border border-zinc-800 rounded-full active:bg-zinc-900 transition-colors"
+                        className="text-[10px] uppercase tracking-[0.2em] font-semibold text-zinc-500 hover:text-black px-3 py-1.5 border border-zinc-200 rounded-full active:bg-zinc-50 transition-colors"
                       >
                         Add
                       </button>
                     ) : (
-                      <div className="flex items-center gap-3 bg-zinc-900/50 rounded-full px-2 py-1 border border-red-900/30">
+                      <div className="flex items-center gap-3 bg-zinc-50 rounded-full px-2 py-1 border border-zinc-200">
                         <button
                           onClick={(e) => handleUpdate(e, data._id, qty - 1)}
-                          className="w-5 h-5 flex items-center justify-center text-zinc-400 active:text-white"
+                          className="w-5 h-5 flex items-center justify-center text-zinc-500 active:text-black"
                         >
                           <span className="block w-2.5 h-[1px] bg-current"></span>
                         </button>
-                        <span className="text-[11px] font-medium w-3 text-center text-white">{qty}</span>
+                        <span className="text-[11px] font-medium w-3 text-center text-black">{qty}</span>
                         <button
                           onClick={(e) => handleUpdate(e, data._id, qty + 1)}
-                          className="w-5 h-5 flex items-center justify-center text-zinc-400 active:text-white relative"
+                          className="w-5 h-5 flex items-center justify-center text-zinc-500 active:text-black relative"
                         >
                           <span className="block w-2.5 h-[1px] bg-current absolute"></span>
                           <span className="block h-2.5 w-[1px] bg-current absolute"></span>
@@ -199,12 +270,13 @@ export default function MobileMenuPage() {
                 </div>
               );
             }
+            if (item.type === 'spacer') {
+              return <div className="h-40" />;
+            }
+
             return null;
           }}
         />
-
-        {/* Padding equivalent for scrolling past the bottom bar */}
-        <div className="h-40 pointer-events-none"></div>
       </div>
 
       {/* Bottom Sticky Elements */}
@@ -215,10 +287,10 @@ export default function MobileMenuPage() {
           <div className="px-4 pb-4 pointer-events-auto animate-in slide-in-from-bottom-5 fade-in duration-300">
             <button
               onClick={() => router.push(`/Order/in/m/${tableId}/c/${tableId}`)}
-              className="w-full bg-red-700 text-white rounded-full p-4 flex items-center justify-between shadow-[0_4px_20px_rgba(185,28,28,0.2)] active:scale-[0.98] transition-transform"
+              className="w-full bg-black text-white rounded-full p-4 flex items-center justify-between shadow-xl active:scale-[0.98] transition-transform"
             >
               <div className="flex items-center gap-3">
-                <div className="bg-black/20 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold">
+                <div className="bg-white/20 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold">
                   {cartCount}
                 </div>
                 <div className="text-xs font-medium tracking-wider">
@@ -234,29 +306,33 @@ export default function MobileMenuPage() {
         )}
 
         {/* Categories Bar */}
-        <div className="bg-[#050505]/95 backdrop-blur-xl border-t border-white/5 pointer-events-auto">
-          <div className="overflow-x-auto hide-scrollbar flex items-center gap-2 px-6 py-4">
-            {allCategories.map((cat) => {
-              const isActive = activeCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  onClick={() => scrollToCategory(cat)}
-                  className={`
-                    whitespace-nowrap px-4 py-2 rounded-full text-[10px] uppercase tracking-[0.15em] transition-all
-                    ${isActive
-                      ? 'bg-zinc-100 text-black font-semibold'
-                      : 'bg-zinc-900 text-zinc-400 border border-white/5 active:bg-zinc-800'}
-                  `}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-          {/* Safe area padding for iPhones */}
-          <div className="h-safe-area-bottom"></div>
-        </div>
+   <div className="relative border-t border-zinc-100 bg-white/95 backdrop-blur-xl pointer-events-auto">
+  {/* Right-edge fade indicator for horizontal scrolling overflow */}
+  <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-white to-transparent pointer-events-none z-10" />
+
+  <div className="overflow-x-auto hide-scrollbar flex items-center gap-2.5 px-6 py-4">
+    {allCategories.map((cat) => {
+      const isActive = activeCategory === cat;
+      return (
+        <button
+          key={cat}
+          onClick={() => scrollToCategory(cat)}
+          className={`
+            whitespace-nowrap px-4 py-2 rounded-full text-xs uppercase tracking-wider font-medium transition-all duration-200 snap-chars
+            ${isActive
+              ? 'bg-black text-white shadow-sm scale-105'
+              : 'bg-zinc-50 text-zinc-500 border border-zinc-100 hover:text-black hover:bg-zinc-100 active:scale-95'}
+          `}
+        >
+          {cat}
+        </button>
+      );
+    })}
+  </div>
+  
+  {/* Modern native safe area padding for iOS devices */}
+  <div className="pb-[env(safe-area-inset-bottom)]" />
+</div>
       </div>
 
       {/* Global styles for hiding scrollbar */}

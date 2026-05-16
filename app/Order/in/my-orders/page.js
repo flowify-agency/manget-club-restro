@@ -1,33 +1,27 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter, useParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { 
-  CheckCircle, ChefHat, Truck, Clock, Plus, 
-  ChevronRight, Package, X, ArrowRight 
+  CheckCircle, ChefHat, Clock, Package, 
+  ChevronRight, ArrowLeft, ArrowRight, User
 } from "lucide-react";
 import MenuItemImage from "@/app/components/MenuItemImage";
-import { AnimatedPopup } from "@/app/components/AnimatedPopup";
-import { HandPlatter } from "lucide-react";
 
 const statusConfig = {
-  pending: { label: "Received", cls: "status-pending", icon: Clock },
-  preparing: { label: "Preparing", cls: "status-preparing", icon: ChefHat },
-  ready: { label: "Ready", cls: "status-ready", icon: Truck },
-  completed: { label: "Done", cls: "status-completed", icon: CheckCircle },
+  pending: { label: "Received", icon: Clock },
+  preparing: { label: "Preparing", icon: ChefHat },
+  ready: { label: "Ready", icon: Package },
+  completed: { label: "Done", icon: CheckCircle },
 };
 
 export default function MyOrdersPage() {
   const router = useRouter();
-  const params = useParams();
-  
-  const [showPopup, setShowPopup] = useState(false);
-  const [newTableNumber, setNewTableNumber] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [phoneError, setPhoneError] = useState("");
   const [searchPhone, setSearchPhone] = useState("");
   const [orders, setOrders] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [phoneError, setPhoneError] = useState("");
   
   // Check localStorage for stored phone on mount
   useEffect(() => {
@@ -54,383 +48,150 @@ export default function MyOrdersPage() {
         else setOrders([]);
         setIsLoading(false);
       })
-      .catch(err => {
-        console.error(err);
+      .catch(() => {
         setOrders([]);
         setIsLoading(false);
       });
   }, [searchPhone]);
-  
-  const lastTableId = orders && orders.length > 0 ? orders[0].tableId : null;
 
-  const handleSameTable = () => { 
-    if (lastTableId) router.push(`/Order/in/m/${lastTableId}`); 
-    setShowPopup(false); 
-  };
-  
-  const handleNewTable = () => { 
-    const num = parseInt(newTableNumber); 
-    if (newTableNumber && !isNaN(num) && num > 0) { 
-      router.push(`/Order/in/m/${num}`); 
-      setShowPopup(false); 
-    } 
-  };
-
-  const handleViewOrders = () => {
+  const handleLookup = () => {
     if (phoneNumber.length !== 10) {
       setPhoneError("Enter 10 digit number");
       return;
     }
-    // Store phone in localStorage for credit lookup
     const fullPhone = `+91${phoneNumber}`;
     localStorage.setItem('customerPhone', fullPhone);
     setSearchPhone(fullPhone);
-    setPhoneError("");
   };
 
-  // Check if user searched by phone but no orders found
-  const searchedButNoOrders = searchPhone && orders !== null && (!orders || orders.length === 0);
+  const handleLogout = () => {
+    localStorage.removeItem('customerPhone');
+    setSearchPhone("");
+    setOrders(null);
+  };
 
-  // Loading state
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="loader" />
+      <div className="min-h-dvh bg-white flex flex-col items-center justify-center text-black font-sans">
+        <div className="w-6 h-6 border-t border-black rounded-full animate-spin mb-4"></div>
       </div>
     );
   }
 
-  // Empty state - ask for phone number or show no orders message
-  if ((!orders || orders.length === 0) && !searchedButNoOrders) {
+  // No phone number stored - show minimalist login
+  if (!searchPhone) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-6 bg-[--bg] relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-20 left-10 w-32 h-32 bg-[--primary]/5 rounded-full blur-3xl animate-pulse" />
-          <div className="absolute bottom-40 right-10 w-40 h-40 bg-[--primary]/5 rounded-full blur-3xl animate-pulse delay-700" />
-        </div>
-
-        <div className="text-center animate-scale-in w-full max-w-sm relative z-10">
-          {/* Animated icon container */}
-          <div className="relative w-32 h-32 mx-auto mb-8">
-            {/* Pulsing rings */}
-            <div className="absolute inset-0 rounded-2xl bg-[--primary]/10 animate-ping" style={{ animationDuration: '2s' }} />
-            <div className="absolute inset-2 rounded-2xl bg-[--primary]/10 animate-ping" style={{ animationDuration: '2s', animationDelay: '0.5s' }} />
-            
-            {/* Main icon */}
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[--primary]/20 to-[--primary]/10 backdrop-blur-sm border border-[--primary]/30 flex items-center justify-center">
-              <HandPlatter size={56} className="text-[--primary] animate-pulse" />
-            </div>
+      <div className="min-h-dvh bg-white px-8 flex flex-col justify-center font-sans text-black">
+        <div className="max-w-sm mx-auto w-full">
+          <div className="w-12 h-12 rounded-2xl bg-zinc-50 border border-zinc-100 flex items-center justify-center mb-8">
+            <User size={24} className="text-black" />
           </div>
-
-          <h1 className="font-luxury text-2xl font-bold text-[--text-primary] mb-3 tracking-tight">
-            Wanna see your orders?
-          </h1>
-          <p className="text-[--text-muted] text-sm leading-relaxed mb-8">
-            Enter your phone number to view all your orders and track them in real-time
-          </p>
-
-          {/* Phone input */}
-          <div className="flex items-center bg-[--card] border-2 border-[--border] rounded-xl overflow-hidden mb-2 focus-within:border-[--primary] transition-all">
-            <span className="px-4 py-4 text-[--text-muted] text-sm border-r-2 border-[--border] font-medium">+91</span>
-            <input
-              type="tel"
-              value={phoneNumber}
-              onChange={(e) => { setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10)); setPhoneError(''); }}
-              placeholder="10 digit number"
-              maxLength={10}
-              className="flex-1 bg-transparent px-4 py-4 text-sm outline-none font-medium"
-            />
-          </div>
-          {phoneError && (
-            <p className="text-red-400 text-xs mb-4 text-left px-1 animate-shake">{phoneError}</p>
-          )}
+          <h1 className="text-2xl font-bold tracking-tight mb-2">Track Your Orders</h1>
+          <p className="text-sm text-zinc-400 mb-10 leading-relaxed font-medium">Enter your phone number to see your order history and live status.</p>
           
-          <button 
-            onClick={handleViewOrders}
-            className="w-full btn-primary px-8 py-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 group mt-4"
-          >
-            View Orders
-            <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-          </button>
-
-          {/* Info card */}
-          <div className="mt-8 p-4 bg-[--card] border border-[--border] rounded-xl text-left">
-            <p className="text-xs text-[--text-dim] leading-relaxed">
-              💡 Your phone number helps us track your orders and apply any credits or rewards to your account.
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // No orders found for this phone number
-  if (searchedButNoOrders) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-6 bg-[--bg] relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-20 left-10 w-32 h-32 bg-amber-500/5 rounded-full blur-3xl animate-pulse" />
-          <div className="absolute bottom-40 right-10 w-40 h-40 bg-amber-500/5 rounded-full blur-3xl animate-pulse delay-700" />
-        </div>
-
-        <div className="text-center animate-scale-in w-full max-w-sm relative z-10">
-          {/* Animated icon container */}
-          <div className="relative w-32 h-32 mx-auto mb-8">
-            {/* Pulsing rings */}
-            <div className="absolute inset-0 rounded-2xl bg-amber-500/10 animate-ping" style={{ animationDuration: '2s' }} />
-            <div className="absolute inset-2 rounded-2xl bg-amber-500/10 animate-ping" style={{ animationDuration: '2s', animationDelay: '0.5s' }} />
-            
-            {/* Main icon */}
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-600/10 backdrop-blur-sm border border-amber-500/30 flex items-center justify-center">
-              <Package size={56} className="text-amber-400 animate-pulse" />
+          <div className="space-y-4">
+            <div className={`flex items-center bg-zinc-50 border transition-all duration-300 rounded-2xl overflow-hidden focus-within:bg-white focus-within:border-black focus-within:shadow-xl focus-within:shadow-black/5 ${phoneError ? 'border-red-500' : 'border-zinc-100'}`}>
+              <span className="pl-5 pr-3 text-sm text-zinc-400 font-bold tracking-wider border-r border-zinc-200">+91</span>
+              <input
+                type="tel"
+                value={phoneNumber}
+                onChange={(e) => { setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10)); setPhoneError(''); }}
+                placeholder="00000 00000"
+                className="flex-1 bg-transparent px-4 py-5 text-sm font-bold tracking-widest outline-none placeholder:text-zinc-300"
+              />
             </div>
-          </div>
-
-          <h1 className="font-luxury text-2xl font-bold text-[--text-primary] mb-3 tracking-tight">
-            No orders found
-          </h1>
-          <p className="text-[--text-muted] text-sm leading-relaxed mb-4">
-            We couldn't find any orders associated with this phone number
-          </p>
-          
-          {/* Phone number display */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-[--card] border border-[--border] rounded-lg mb-8">
-            <span className="text-xs text-[--text-dim] font-mono">{searchPhone}</span>
-          </div>
-
-          {/* Action buttons */}
-          <div className="space-y-3">
-            <button 
-              onClick={() => { setSearchPhone(''); setPhoneNumber(''); localStorage.removeItem('customerPhone'); }}
-              className="w-full btn-primary px-8 py-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
-            >
-              Try another number
-            </button>
+            {phoneError && <p className="text-[10px] text-red-500 font-bold uppercase tracking-wider ml-1">{phoneError}</p>}
             
             <button 
-              onClick={() => setShowPopup(true)}
-              className="w-full btn-secondary px-8 py-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2"
+              onClick={handleLookup}
+              className="w-full py-5 bg-black text-white rounded-2xl text-[10px] font-bold uppercase tracking-widest shadow-lg shadow-black/10 active:scale-95 transition-all flex items-center justify-center gap-2"
             >
-              <Plus size={16} />
-              Place New Order
+              Continue <ArrowRight size={14} />
             </button>
-          </div>
-
-          {/* Help text */}
-          <div className="mt-8 p-4 bg-[--card] border border-[--border] rounded-xl text-left">
-            <p className="text-xs text-[--text-dim] leading-relaxed">
-              💡 Make sure you're using the same phone number you provided when placing your order.
-            </p>
           </div>
         </div>
       </div>
     );
   }
 
-  const activeOrders = orders.filter(o => o.status !== "completed");
-  const pastOrders = orders.filter(o => o.status === "completed");
+  const activeOrders = orders?.filter(o => o.status !== "completed") || [];
+  const pastOrders = orders?.filter(o => o.status === "completed") || [];
 
   return (
-    <div className="min-h-screen pb-8">
-      {/* New Order Popup */}
-      <AnimatedPopup 
-        show={showPopup} 
-        onClose={() => setShowPopup(false)}
-        className="absolute inset-0 flex items-center justify-center p-6"
-      >
-        <div className="card rounded-2xl p-6 w-full max-w-sm">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="font-luxury text-xl font-semibold text-[--text-primary]">New Order</h2>
-            <button 
-              onClick={() => setShowPopup(false)} 
-              className="w-10 h-10 rounded-xl bg-[--bg-elevated] border border-[--border] flex items-center justify-center hover:border-[--border-light] transition-colors"
-            >
-              <X size={18} className="text-[--text-muted]" />
-            </button>
-          </div>
-          
-          <div className="divider-glow mb-6" />
-          
-          {lastTableId && (
-            <button 
-              onClick={handleSameTable} 
-              className="w-full p-5 rounded-xl border border-[--border] bg-[--card] hover:border-[--primary]/30 transition-all mb-4 text-left group"
-            >
-              <p className="text-[--text-primary] font-medium mb-1">Same Table</p>
-              <p className="text-[--text-muted] text-sm">Continue ordering at Table {lastTableId}</p>
-            </button>
-          )}
-          
-          <div className="p-5 rounded-xl border border-[--border] bg-[--card]">
-            <p className="text-[--text-primary] font-medium mb-4">Different Table</p>
-            <input 
-              type="number" 
-              value={newTableNumber} 
-              onChange={(e) => setNewTableNumber(e.target.value)} 
-              placeholder="Enter table number" 
-              className="w-full text-center text-xl font-luxury font-semibold rounded-xl py-4 px-4 mb-3 !bg-[--bg-elevated]" 
-              min="1" 
-            />
-            <button 
-              onClick={handleNewTable} 
-              disabled={!newTableNumber} 
-              className={`w-full rounded-xl py-4 text-sm flex items-center justify-center gap-2 font-semibold ${
-                newTableNumber 
-                  ? "btn-primary" 
-                  : "bg-[--border] text-[--text-dim] cursor-not-allowed"
-              }`}
-            >
-              Continue <ArrowRight size={16} />
-            </button>
-          </div>
-        </div>
-      </AnimatedPopup>
-
-      {/* Header */}
-      <header className="glass sticky top-0 z-10">
-        <div className="max-w-lg mx-auto px-5 py-4">
-          <div className="flex items-center justify-between">
-            <h1 className="font-luxury text-xl font-semibold text-[--text-primary]">My Orders</h1>
-            <button 
-              onClick={() => setShowPopup(true)} 
-              className="text-sm text-[--primary] hover:text-[--primary-light] transition-colors font-medium flex items-center gap-1"
-            >
-              <Plus size={16} />
-              New Order
-            </button>
-          </div>
-        </div>
+    <div className="min-h-dvh bg-white text-black font-sans">
+      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-zinc-100 px-6 h-20 flex items-center justify-between">
+        <button onClick={() => router.back()} className="w-10 h-10 -ml-2 flex items-center justify-center rounded-full hover:bg-zinc-50 transition-colors">
+          <ArrowLeft size={20} />
+        </button>
+        <h1 className="text-[10px] font-bold uppercase tracking-[0.3em] text-black">My Orders</h1>
+        {/* <button onClick={handleLogout} className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Logout</button> */}
       </header>
 
-      <div className="max-w-lg mx-auto px-5 py-6">
+      <main className="max-w-md mx-auto px-6 py-8">
         {/* Active Orders */}
-        {activeOrders.length > 0 && (
-          <div className="mb-8 animate-slide-up">
-            <div className="flex items-center gap-3 mb-4">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[--primary] opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[--primary]" />
-              </span>
-              <h2 className="text-[10px] tracking-[0.2em] text-[--text-muted] uppercase">Active Orders</h2>
+        <section className="mb-12">
+          <p className="text-[10px] tracking-[0.2em] text-zinc-400 mb-6 uppercase font-bold flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            Active Orders
+          </p>
+          
+          {activeOrders.length === 0 ? (
+            <div className="p-10 text-center rounded-3xl border border-dashed border-zinc-200">
+              <p className="text-xs text-zinc-400 font-medium italic">No active orders right now.</p>
             </div>
-            
+          ) : (
             <div className="space-y-4">
-              {activeOrders.map((order) => {
-                const status = statusConfig[order.status];
-                const StatusIcon = status.icon;
-                return (
-                  <Link 
-                    key={order._id} 
-                    href={`/Order/in/order-status/${order._id}`} 
-                    className="block card card-glow rounded-xl overflow-hidden group"
-                  >
-                    {/* Progress bar */}
-                    <div className="h-1 bg-gradient-to-r from-[--primary] to-[--primary-light]" />
-                    
-                    <div className="p-5">
-                      <div className="flex items-start justify-between mb-4">
-                        <div>
-                          <p className="font-semibold text-[--text-primary]">
-                            Order #{order.orderNumber || order._id.slice(-4)}
-                          </p>
-                          <p className="text-xs text-[--text-muted] mt-0.5">Table {order.tableId}</p>
-                        </div>
-                        <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg ${status.cls}`}>
-                          <StatusIcon size={14} />
-                          <span className="text-xs font-medium">{status.label}</span>
-                        </div>
-                      </div>
-                      
-                      {/* Item previews */}
-                      <div className="flex items-center gap-2 mb-4">
-                        {order.items.slice(0, 4).map((item, i) => (
-                          <div 
-                            key={i} 
-                            className="w-10 h-10 bg-[--bg-elevated] border border-[--border] rounded-lg flex items-center justify-center overflow-hidden"
-                          >
-                            <MenuItemImage storageId={item.imageUrl || item.image} alt={item.name} className="w-full h-full object-cover" />
-                          </div>
-                        ))}
-                        {order.items.length > 4 && (
-                          <div className="w-10 h-10 bg-[--bg-elevated] border border-[--border] rounded-lg flex items-center justify-center text-xs text-[--text-muted]">
-                            +{order.items.length - 4}
-                          </div>
-                        )}
-                      </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-[--text-dim]">
-                          {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <span className="price-tag">₹{order.total.toFixed(0)}</span>
-                          <ChevronRight size={16} className="text-[--text-dim] group-hover:translate-x-1 transition-transform" />
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Past Orders */}
-        {pastOrders.length > 0 && (
-          <div className="animate-fade-in">
-            <h2 className="text-[10px] tracking-[0.2em] text-[--text-muted] uppercase mb-4">Order History</h2>
-            <div className="space-y-3">
-              {pastOrders.map((order) => (
-                <div key={order._id} className="card rounded-xl p-4 opacity-70">
-                  <div className="flex items-center justify-between mb-3">
+              {activeOrders.map((order) => (
+                <Link key={order._id} href={`/Order/in/order-status/${order._id}`} className="block p-6 rounded-2xl border border-zinc-100 bg-zinc-50 hover:bg-white hover:border-black hover:shadow-xl transition-all group">
+                  <div className="flex justify-between items-start mb-4">
                     <div>
-                      <p className="font-medium text-[--text-muted] text-sm">
-                        #{order.orderNumber || order._id.slice(-4)}
-                      </p>
-                      <p className="text-xs text-[--text-dim]">
-                        {new Date(order.createdAt).toLocaleDateString()}
-                      </p>
+                      <p className="text-xs font-bold uppercase tracking-widest text-black">Order #{order.orderNumber || order._id.slice(-4)}</p>
+                      <p className="text-[10px] text-zinc-400 font-medium mt-1">Table {order.tableId} • {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                     </div>
-                    <div className="flex items-center gap-2 text-[--success]">
-                      <CheckCircle size={14} />
-                      <span className="text-xs font-medium">Completed</span>
+                    <div className="px-3 py-1 bg-black text-white rounded-full text-[8px] font-bold uppercase tracking-widest">
+                      {order.status}
                     </div>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1">
-                      {order.items.slice(0, 3).map((item, i) => (
-                        <MenuItemImage key={i} storageId={item.imageUrl || item.image} alt={item.name} className="w-6 h-6 rounded object-cover" />
-                      ))}
-                      {order.items.length > 3 && (
-                        <span className="text-xs text-[--text-dim] ml-1">+{order.items.length - 3}</span>
-                      )}
-                    </div>
-                    <span className="font-medium text-[--text-muted]">₹{order.total.toFixed(0)}</span>
+                  <div className="mb-4">
+                    <p className="text-[10px] text-zinc-400 font-medium tracking-wider">
+                      {order.items.length} {order.items.length === 1 ? 'item' : 'items'} • {order.items.map(i => i.name).join(', ')}
+                    </p>
                   </div>
-                </div>
+                  <div className="flex justify-between items-center">
+                    <p className="text-sm font-bold tracking-tight">₹{order.total}</p>
+                    <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest group-hover:gap-2 transition-all">
+                      Track <ChevronRight size={12} />
+                    </div>
+                  </div>
+                </Link>
               ))}
             </div>
-          </div>
-        )}
+          )}
+        </section>
 
-        {/* New Order CTA */}
-        {activeOrders.length === 0 && (
-          <div className="mt-8 animate-scale-in">
-            <button 
-              onClick={() => setShowPopup(true)} 
-              className="flex items-center justify-center gap-2 btn-primary py-4 rounded-xl font-semibold text-sm w-full"
-            >
-              <Plus size={18} />
-              Place New Order
-            </button>
+        {/* History */}
+        <section>
+          <p className="text-[10px] tracking-[0.2em] text-zinc-400 mb-6 uppercase font-bold">History</p>
+          <div className="space-y-3">
+            {pastOrders.map((order) => (
+              <div key={order._id} className="p-5 rounded-2xl border border-zinc-100 flex items-center justify-between opacity-60">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">#{order.orderNumber || order._id.slice(-4)}</p>
+                  <p className="text-[10px] text-zinc-400 mt-1">{new Date(order.createdAt).toLocaleDateString()}</p>
+                </div>
+                <p className="text-xs font-bold tracking-tight">₹{order.total}</p>
+              </div>
+            ))}
+            {pastOrders.length === 0 && (
+              <p className="text-center py-6 text-[10px] text-zinc-300 uppercase tracking-widest font-medium italic">No past orders</p>
+            )}
           </div>
-        )}
-      </div>
+        </section>
 
-      {/* AI Chat Assistant */}
-   
+        <Link href="/Order/in/m/1" className="mt-12 w-full py-5 border border-black text-black rounded-2xl text-[10px] font-bold uppercase tracking-[0.2em] flex items-center justify-center gap-2 hover:bg-black hover:text-white transition-all">
+          New Order
+        </Link>
+      </main>
     </div>
   );
 }

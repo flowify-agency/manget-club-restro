@@ -1,7 +1,7 @@
 import './globals.css';
-import Footer from './components/Footer';
+import ConditionalFooter from './components/ConditionalFooter';
 import ClickSpark from './components/ClickSpark';
-import StaggeredMenu from './components/StaggeredMenu';
+import ConditionalMenu from './components/ConditionalMenu';
 
 export const metadata = {
   title: 'MAGNET — Club & Restro',
@@ -48,22 +48,17 @@ export default function RootLayout({ children }) {
           sparkCount={8}
           duration={400}
         >
-          <StaggeredMenu
-            position="right"
-            items={menuItems}
+          <ConditionalMenu
+            menuItems={menuItems}
             socialItems={socialItems}
-            displaySocials={true}
-            displayItemNumbering={true}
             menuButtonColor="#fff"
             openMenuButtonColor="#000"
-            changeMenuColorOnOpen={true}
             colors={['#D72638', '#5227FF']}
             logoUrl="/imgs/magnet-logo-white.svg"
             accentColor="#D72638"
-            isFixed={true}
           />
           {children}
-          <Footer />
+          <ConditionalFooter />
         </ClickSpark>
       </body>
     </html>

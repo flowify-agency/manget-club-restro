@@ -9,8 +9,9 @@ export default function AdminLayout({ children }) {
 
   const navItems = [
     { label: 'Dashboard', href: '/admin' },
+    { label: 'Orders', href: '/admin/orders' },
     { label: 'Menu Mgmt', href: '/admin/menu' },
-    { label: 'Ticket Verifier', href: '/admin/events/ticketverifier' },
+    { label: 'Events', href: '/admin/events' },
     { label: 'Staff', href: '/admin/staff' },
   ];
 

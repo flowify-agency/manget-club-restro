@@ -556,18 +556,121 @@
   text-transform: uppercase;
 }
 
-/* ─── Responsive ─── */
+/* ─── Responsive (Compact for Phones) ─── */
 @media (max-width: 768px) {
+  .tickets-hero {
+    min-height: 70vh;
+    padding: 6rem 1rem 2rem;
+  }
+
+  .tickets-hero-title {
+    font-size: 4rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .tickets-hero-sub {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+  }
+
+  .events-section {
+    padding: 1rem 1rem 4rem;
+  }
+
   .events-grid {
     grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .event-card-cover {
+    height: 180px;
+  }
+
+  .event-card-body {
+    padding: 1.25rem;
+  }
+
+  .event-card-name {
+    font-size: 1.4rem;
+  }
+
+  .event-card-time {
+    font-size: 0.65rem;
+    margin-bottom: 1rem;
+  }
+
+  .event-card-desc {
+    font-size: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .event-card-footer {
+    padding-top: 1rem;
+  }
+
+  .event-card-price {
+    font-size: 1.2rem;
+  }
+
+  .event-card-btn {
+    padding: 12px;
+    font-size: 0.7rem;
+    margin-top: 1.25rem;
+  }
+
+  .booking-overlay {
+    padding: 1rem;
   }
 
   .booking-modal {
-    padding: 1.5rem;
-    margin: 1rem;
+    padding: 2rem 1.25rem 1.5rem;
+    max-height: 85vh;
   }
 
-  .tickets-hero {
-    padding: 8rem 1.5rem 3rem;
+  .booking-event-name {
+    font-size: 1.2rem;
+  }
+
+  .booking-event-meta {
+    font-size: 0.7rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-group label {
+    font-size: 0.6rem;
+  }
+
+  .form-group input {
+    padding: 12px;
+    font-size: 0.85rem;
+  }
+
+  .people-counter button {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+
+  .people-counter .count {
+    font-size: 1.2rem;
+  }
+
+  .booking-total-label {
+    font-size: 0.7rem;
+  }
+
+  .booking-total-amount {
+    font-size: 1.5rem;
+  }
+
+  .pay-btn {
+    padding: 14px;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .tickets-hero-title {
+    font-size: 3rem;
   }
 }

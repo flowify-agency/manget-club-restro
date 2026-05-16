@@ -6,6 +6,7 @@ import Event from '@/lib/models/Event';
 
 export async function POST(request) {
   try {
+    await dbConnect();
     const body = await request.json();
     const {
       razorpay_order_id,
@@ -21,21 +22,29 @@ export async function POST(request) {
       totalAmount,
     } = body;
 
-    // Verify Razorpay signature
-    const expectedSignature = crypto
-      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
-      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-      .digest('hex');
+    // Verify Razorpay signature (Skip if total is 0 and only females/free entry)
+    const isFreeEntry = Number(totalAmount) === 0 && Number(maleCount) === 0;
 
-    if (expectedSignature !== razorpay_signature) {
-      return NextResponse.json(
-        { success: false, error: 'Payment verification failed — invalid signature' },
-        { status: 400 }
-      );
+    if (!isFreeEntry) {
+      if (!razorpay_signature || !razorpay_order_id || !razorpay_payment_id) {
+        return NextResponse.json(
+          { success: false, error: 'Missing payment details' },
+          { status: 400 }
+        );
+      }
+
+      const expectedSignature = crypto
+        .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
+        .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+        .digest('hex');
+
+      if (expectedSignature !== razorpay_signature) {
+        return NextResponse.json(
+          { success: false, error: 'Payment verification failed — invalid signature' },
+          { status: 400 }
+        );
+      }
     }
-
-    // Payment verified — create ticket in DB
-    await dbConnect();
 
     // Check event exists and has capacity
     const event = await Event.findById(eventId);

@@ -144,6 +144,19 @@ export default function AdminMenuPage() {
     setDeletingId(null);
   };
 
+  const toggleAvailability = async (id, currentStatus) => {
+    const res = await fetch(`/api/menu/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ isAvailable: !currentStatus }),
+    });
+    if (res.ok) {
+      setItems(prev => prev.map(item => 
+        item._id === id ? { ...item, isAvailable: !currentStatus } : item
+      ));
+    }
+  };
+
   // Group items by category
   const grouped = items.reduce((acc, item) => {
     if (!acc[item.category]) acc[item.category] = [];
@@ -180,9 +193,8 @@ export default function AdminMenuPage() {
       </div>
 
       {loading ? (
-        <div className="mgmt-loading">
-          <div className="mgmt-spinner" />
-          <span>Loading data...</span>
+        <div className="loader-container">
+          <div className="loader"></div>
         </div>
       ) : (
         <>
@@ -330,9 +342,12 @@ export default function AdminMenuPage() {
                                   </span>
                                 </td>
                                 <td>
-                                  <span className={`mgmt-badge ${item.isAvailable ? 'badge-active' : 'badge-inactive'}`}>
-                                    {item.isAvailable ? 'Available' : 'Unavailable'}
-                                  </span>
+                                  <div
+                                    className={`mgmt-toggle-track ${item.isAvailable ? 'avail' : ''} scale-75 -ml-2`}
+                                    onClick={() => toggleAvailability(item._id, item.isAvailable)}
+                                  >
+                                    <div className="mgmt-toggle-thumb" />
+                                  </div>
                                 </td>
                                 <td>
                                   <button

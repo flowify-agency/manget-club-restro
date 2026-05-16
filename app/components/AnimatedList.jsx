@@ -2,7 +2,7 @@ import { useRef, useState, useEffect, useCallback } from 'react';
 import { motion, useInView } from 'motion/react';
 import './AnimatedList.css';
 
-const AnimatedItem = ({ children, delay = 0, index, onMouseEnter, onClick }) => {
+const AnimatedItem = ({ children, delay = 0, index, onMouseEnter, onClick, className = '' }) => {
   const ref = useRef(null);
   const inView = useInView(ref, { amount: 0.1, triggerOnce: false });
   return (
@@ -14,7 +14,8 @@ const AnimatedItem = ({ children, delay = 0, index, onMouseEnter, onClick }) => 
       initial={{ scale: 0.9, opacity: 0 }}
       animate={inView ? { scale: 1, opacity: 1 } : { scale: 0.9, opacity: 0 }}
       transition={{ duration: 0.3, delay }}
-      style={{ marginBottom: '1rem', cursor: 'pointer' }}
+      className={className}
+      style={{ cursor: 'pointer' }}
     >
       {children}
     </motion.div>
@@ -131,11 +132,12 @@ const AnimatedList = ({
             index={index}
             onMouseEnter={() => handleItemMouseEnter(index)}
             onClick={() => handleItemClick(item, index)}
+            className={itemClassName}
           >
             {renderItem ? (
               renderItem(item, index, selectedIndex === index)
             ) : (
-              <div className={`item ${selectedIndex === index ? 'selected' : ''} ${itemClassName}`}>
+              <div className={`item ${selectedIndex === index ? 'selected' : ''}`}>
                 {typeof item === 'string' ? <p className="item-text">{item}</p> : item}
               </div>
             )}

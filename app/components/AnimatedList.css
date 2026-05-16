@@ -21,7 +21,7 @@
 }
 
 .scroll-list::-webkit-scrollbar-thumb {
-  background: #2F293A;
+  background: #e5e7eb;
   border-radius: 4px;
 }
 
@@ -42,7 +42,7 @@
 }
 
 .item.selected {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: rgba(0, 0, 0, 0.05);
 }
 
 .item-text {
@@ -56,7 +56,7 @@
   left: 0;
   right: 0;
   height: 30px;
-  background: linear-gradient(to bottom, #000000, transparent);
+  background: linear-gradient(to bottom, #ffffff, transparent);
   pointer-events: none;
   transition: opacity 0.3s ease;
   z-index: 10;
@@ -68,7 +68,7 @@
   left: 0;
   right: 0;
   height: 50px;
-  background: linear-gradient(to top, #000000, transparent);
+  background: linear-gradient(to top, #ffffff, transparent);
   pointer-events: none;
   transition: opacity 0.3s ease;
   z-index: 10;

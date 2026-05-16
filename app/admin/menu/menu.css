@@ -650,26 +650,105 @@
   padding: 0.2rem 0.7rem;
 }
 
-/* ─── Responsive ─── */
+/* ─── Responsive (Compact for Phones) ─── */
 @media (max-width: 768px) {
   .mgmt-page {
-    padding: 1.5rem;
+    padding: 1.25rem 1rem;
+  }
+
+  .mgmt-header {
+    margin-bottom: 1.5rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .mgmt-title {
+    font-size: 1.4rem;
+  }
+
+  .mgmt-tabs {
+    margin-bottom: 1.5rem;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .mgmt-tabs::-webkit-scrollbar { display: none; }
+
+  .mgmt-tab {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.8rem;
+  }
+
+  .mgmt-card {
+    padding: 1.25rem;
+    border-radius: 10px;
+    gap: 1.5rem;
   }
 
   .mgmt-form-row {
     grid-template-columns: 1fr;
+    gap: 0.75rem;
   }
 
   .mgmt-field--sm {
     max-width: 100%;
   }
 
+  .mgmt-label {
+    font-size: 0.75rem;
+  }
+
+  .mgmt-input {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+
   .mgmt-toggles {
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: 1.25rem;
+  }
+
+  .mgmt-toggle {
+    font-size: 0.8rem;
+  }
+
+  .mgmt-btn-primary {
+    padding: 8px 16px;
+    font-size: 0.8rem;
+    width: 100%;
+  }
+
+  .mgmt-list-title {
+    font-size: 0.85rem;
+  }
+
+  .mgmt-category-label {
+    font-size: 0.65rem;
+  }
+
+  .mgmt-table td, .mgmt-table th {
+    padding: 0.6rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .mgmt-item-desc {
+    font-size: 0.7rem;
+  }
+
+  .mgmt-btn-delete {
+    padding: 4px 8px;
+    font-size: 0.7rem;
   }
 
   .mgmt-modal {
     padding: 1.5rem;
+    max-width: 95%;
+  }
+}
+
+@media (max-width: 480px) {
+  .mgmt-title {
+    font-size: 1.25rem;
   }
 }

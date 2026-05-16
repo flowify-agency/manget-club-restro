@@ -171,7 +171,7 @@ export default function TicketsPage() {
   };
 
   const totalPeople = maleCount + femaleCount;
-  const isFormValid = formData.name && totalPeople > 0;
+  const isFormValid = formData.name.trim() !== '' && formData.phone.trim() !== '' && totalPeople > 0;
 
   const handlePayment = useCallback(async () => {
     if (!selectedEvent || !isFormValid || paying) return;
@@ -418,6 +418,18 @@ export default function TicketsPage() {
                     />
                   </div>
 
+                  <div className="form-group">
+                    <label>Phone Number</label>
+                    <input
+                      type="tel"
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleInputChange}
+                      placeholder="Enter your phone number"
+                      disabled={paying}
+                    />
+                  </div>
+
                   <div className="form-group" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                     <div>
                       <label>Stags (Male)</label>
@@ -463,7 +475,11 @@ export default function TicketsPage() {
                     onClick={handlePayment}
                     disabled={!isFormValid || paying}
                   >
-                    <span>{paying ? 'Processing...' : 'Pay Now'}</span>
+                    <span>
+                      {paying 
+                        ? 'Processing...' 
+                        : (selectedEvent.pricePerPerson * maleCount === 0 ? 'Get Free Ticket' : 'Pay Now')}
+                    </span>
                   </button>
                 </div>
               </motion.div>

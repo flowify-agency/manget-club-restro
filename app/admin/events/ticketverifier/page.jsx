@@ -41,7 +41,7 @@ export default function TicketVerifierPage() {
         {
           fps: 10,
           qrbox: { width: 250, height: 250 },
-          aspectRatio: 4 / 3,
+          aspectRatio: 1,
         },
         (decodedText) => {
           // QR code detected
@@ -56,9 +56,17 @@ export default function TicketVerifierPage() {
       setScannerActive(true);
     } catch (err) {
       console.error('Scanner error:', err);
-      alert('Unable to start camera. Please check permissions or try manual entry.');
     }
-  }, []);
+  }, [stopScanner]);
+
+  // Auto-start scanner when mode changes or result is cleared
+  useEffect(() => {
+    if (mode === 'scanner' && !result) {
+      startScanner();
+    } else {
+      stopScanner();
+    }
+  }, [mode, result, startScanner, stopScanner]);
 
   const handleVerify = useCallback(async (ticketId) => {
     if (!ticketId || verifying) return;
@@ -231,7 +239,7 @@ export default function TicketVerifierPage() {
         </div>
 
         {/* Scanner Mode */}
-        {mode === 'scanner' && (
+        {mode === 'scanner' && !result && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -239,18 +247,6 @@ export default function TicketVerifierPage() {
             <div className="scanner-container">
               <div id="qr-reader" style={{ width: '100%', height: '100%' }} />
               {scannerActive && <div className="scanner-line" />}
-              {!scannerActive && (
-                <div className="scanner-placeholder" style={{ position: 'absolute', inset: 0 }}>
-                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ opacity: 0.3 }}>
-                    <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
-                    <circle cx="12" cy="13" r="4" />
-                  </svg>
-                  <p>Scanner Ready</p>
-                  <button className="scanner-start-btn" onClick={startScanner}>
-                    Launch Camera
-                  </button>
-                </div>
-              )}
             </div>
           </motion.div>
         )}

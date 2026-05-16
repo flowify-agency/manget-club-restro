@@ -20,7 +20,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-12 border-y border-white/10 mb-24 w-full">
           
           {/* Brand Info */}
-          <div className="col-span-1 haha md:col-span-6 py-12 md:py-16 md:pr-16 flex flex-col justify-between">
+          <div className="col-span-1 haha md:col-span-6 py-8 md:py-8 md:pr-8 flex flex-col justify-between">
             <div>
               <h3 className="text-3xl md:text-5xl tracking-[0.2em] text-gold-gradient londrina-shadow-regular mb-6">
                 MAGNET

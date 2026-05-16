@@ -284,7 +284,7 @@
   background: rgba(255, 255, 255, 0.02);
 }
 
-/* ─── Mobile Responsiveness ─── */
+/* ─── Mobile Responsiveness (Compact for Phones) ─── */
 @media (max-width: 768px) {
   .admin-layout {
     flex-direction: column;
@@ -293,26 +293,113 @@
     width: 100%;
     border-right: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 1.5rem 0;
+    padding: 1rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #000;
   }
   .admin-brand {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
     text-align: center;
+    font-size: 1rem;
   }
   .admin-nav-links {
     flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    gap: 0.25rem;
+    padding: 0 0.5rem;
+    scrollbar-width: none;
+  }
+  .admin-nav-links::-webkit-scrollbar {
+    display: none;
+  }
+  .admin-nav-link {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    border-radius: 4px;
   }
   .admin-content {
-    padding: 1.5rem;
+    padding: 1rem;
+  }
+  .admin-page-title {
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
   }
   .admin-panel {
-    padding: 1.5rem;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
   }
-  .admin-tabs {
-    overflow-x: auto;
-    white-space: nowrap;
+  .admin-table td, .admin-table th {
+    padding: 0.6rem 0.4rem;
+    font-size: 0.7rem;
   }
+  .admin-dashboard h1 {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+  }
+  .admin-panel h2 {
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+  }
+  .text-3xl {
+    font-size: 1.25rem !important;
+  }
+  .p-6 {
+    padding: 1rem !important;
+  }
+  .gap-6, .gap-8 {
+    gap: 0.75rem !important;
+  }
+  .mb-12 {
+    margin-bottom: 1.5rem !important;
+  }
+  .admin-loading {
+    min-height: 200px;
+    font-size: 0.7rem;
+  }
+}
+
+/* --- Custom Loader --- */
+.loader-container {
+  width: 100%;
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  z-index: 10;
+}
+
+.loader {
+  width: 70px;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(farthest-side,#ffa516 90%,#0000) center/16px 16px,
+    radial-gradient(farthest-side,green   90%,#0000) bottom/12px 12px;
+  background-repeat: no-repeat;
+  animation: l17 1s infinite linear;
+  position: relative;
+}
+
+.loader::before {    
+  content: "";
+  position: absolute;
+  width: 8px;
+  aspect-ratio: 1;
+  inset: auto 0 16px;
+  margin: auto;
+  background: #ccc;
+  border-radius: 50%;
+  transform-origin: 50% calc(100% + 10px);
+  animation: inherit;
+  animation-duration: 0.5s;
+}
+
+@keyframes l17 { 
+ 100%{transform: rotate(1turn)}
 }

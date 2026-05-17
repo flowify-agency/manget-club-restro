@@ -7,8 +7,13 @@ export async function GET(req) {
   try {
     const { searchParams } = new URL(req.url);
     const zoneId = searchParams.get('zoneId');
+    const all = searchParams.get('all') === 'true' || searchParams.get('admin') === 'true';
 
-    let query = { isAvailable: { $ne: false } };
+    let query = {};
+    if (!all) {
+      query.isAvailable = { $ne: false };
+    }
+
     if (zoneId) {
       // Return items available in this zone OR items with no zone restrictions
       query.$or = [

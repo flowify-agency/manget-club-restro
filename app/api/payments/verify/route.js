@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import dbConnect from '@/lib/mongodb';
 import Ticket from '@/lib/models/Ticket';
 import Event from '@/lib/models/Event';
+import EventBooking from '@/lib/models/EventBooking';
 
 export async function POST(request) {
   try {
@@ -46,43 +47,106 @@ export async function POST(request) {
       }
     }
 
-    // Check event exists and has capacity
-    const event = await Event.findById(eventId);
+    // Parse potential compound eventId (e.g. [eventId]_[dateStr]) for recurring events
+    let actualEventId = eventId;
+    let bookingDateStr = null;
+
+    if (eventId.includes('_')) {
+      const parts = eventId.split('_');
+      actualEventId = parts[0];
+      bookingDateStr = parts[1]; // YYYY-MM-DD format
+    }
+
+    // Check event exists
+    const event = await Event.findById(actualEventId);
     if (!event) {
       return NextResponse.json({ success: false, error: 'Event not found' }, { status: 404 });
     }
 
-    if (event.currentBookings + numberOfPeople > event.maxCapacity) {
-      return NextResponse.json({ success: false, error: 'Not enough spots available' }, { status: 400 });
+    // Handle date validation and capacity tracking
+    if (event.isRecurring) {
+      if (!bookingDateStr) {
+        return NextResponse.json(
+          { success: false, error: 'Booking date is required for recurring events' },
+          { status: 400 }
+        );
+      }
+
+      // Check current bookings count for this specific date
+      const bookingState = await EventBooking.findOne({ eventId: actualEventId, date: bookingDateStr });
+      const currentBookings = bookingState ? bookingState.bookingsCount : 0;
+
+      if (currentBookings + numberOfPeople > event.maxCapacity) {
+        return NextResponse.json({ success: false, error: 'Not enough spots available' }, { status: 400 });
+      }
+
+      // Create ticket linked to event and date
+      const ticket = await Ticket.create({
+        eventId: actualEventId,
+        bookingDate: bookingDateStr,
+        customerName,
+        customerEmail,
+        customerPhone,
+        numberOfPeople,
+        maleCount,
+        femaleCount,
+        totalAmount,
+        razorpayOrderId: razorpay_order_id,
+        razorpayPaymentId: razorpay_payment_id,
+        razorpaySignature: razorpay_signature,
+      });
+
+      // Update/Upsert the event booking count for this date
+      await EventBooking.findOneAndUpdate(
+        { eventId: actualEventId, date: bookingDateStr },
+        { $inc: { bookingsCount: numberOfPeople } },
+        { upsert: true, new: true }
+      );
+
+      return NextResponse.json({
+        success: true,
+        ticket: {
+          ticketId: ticket.ticketId,
+          _id: ticket._id,
+        },
+      });
+    } else {
+      // Non-recurring single event
+      const dateStr = event.date ? new Date(event.date).toISOString().split('T')[0] : bookingDateStr || new Date().toISOString().split('T')[0];
+
+      if (event.currentBookings + numberOfPeople > event.maxCapacity) {
+        return NextResponse.json({ success: false, error: 'Not enough spots available' }, { status: 400 });
+      }
+
+      // Create ticket linked to event and date
+      const ticket = await Ticket.create({
+        eventId: actualEventId,
+        bookingDate: dateStr,
+        customerName,
+        customerEmail,
+        customerPhone,
+        numberOfPeople,
+        maleCount,
+        femaleCount,
+        totalAmount,
+        razorpayOrderId: razorpay_order_id,
+        razorpayPaymentId: razorpay_payment_id,
+        razorpaySignature: razorpay_signature,
+      });
+
+      // Update event bookings count
+      await Event.findByIdAndUpdate(actualEventId, {
+        $inc: { currentBookings: numberOfPeople },
+      });
+
+      return NextResponse.json({
+        success: true,
+        ticket: {
+          ticketId: ticket.ticketId,
+          _id: ticket._id,
+        },
+      });
     }
-
-    // Create ticket
-    const ticket = await Ticket.create({
-      eventId,
-      customerName,
-      customerEmail,
-      customerPhone,
-      numberOfPeople,
-      maleCount,
-      femaleCount,
-      totalAmount,
-      razorpayOrderId: razorpay_order_id,
-      razorpayPaymentId: razorpay_payment_id,
-      razorpaySignature: razorpay_signature,
-    });
-
-    // Update event bookings count
-    await Event.findByIdAndUpdate(eventId, {
-      $inc: { currentBookings: numberOfPeople },
-    });
-
-    return NextResponse.json({
-      success: true,
-      ticket: {
-        ticketId: ticket.ticketId,
-        _id: ticket._id,
-      },
-    });
   } catch (error) {
     console.error('Payment verification error:', error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

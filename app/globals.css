@@ -172,6 +172,14 @@ body {
   background-clip: text;
 }
 
+/* ─── Emerald Gradient Text ─── */
+.text-emerald-gradient {
+  background: linear-gradient(135deg, #10b829 0%, #34d399 40%, #10b829 60%, #047857 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
 .text-neon-gradient {
   background: linear-gradient(135deg, #9B59F0 0%, #B87AFF 50%, #7B3FCC 100%);
   -webkit-background-clip: text;

@@ -116,8 +116,8 @@ export default function TicketConfirmPage() {
     // Event Date + Time
     ctx.fillStyle = '#9A9590';
     ctx.font = '14px "Inter", sans-serif';
-    const eventDate = ticket.eventId?.date
-      ? new Date(ticket.eventId.date).toLocaleDateString('en-US', {
+    const eventDate = (ticket.bookingDate || ticket.eventId?.date)
+      ? new Date(ticket.bookingDate || ticket.eventId.date).toLocaleDateString('en-US', {
           weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
         })
       : '';
@@ -215,8 +215,8 @@ export default function TicketConfirmPage() {
     );
   }
 
-  const eventDate = ticket.eventId?.date
-    ? new Date(ticket.eventId.date).toLocaleDateString('en-US', {
+  const eventDate = (ticket.bookingDate || ticket.eventId?.date)
+    ? new Date(ticket.bookingDate || ticket.eventId.date).toLocaleDateString('en-US', {
         weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
       })
     : '';

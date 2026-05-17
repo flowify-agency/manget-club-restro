@@ -3,14 +3,14 @@
 import { useState, useEffect, use, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { RefreshCw, ArrowLeft } from 'lucide-react';
+import { RefreshCw, ArrowLeft, ClipboardList, ChefHat, CheckCircle2, ShoppingBag } from 'lucide-react';
 import './status.css';
 
 const STATUS_STEPS = [
-  { key: 'pending',   label: 'Order Received',  icon: '📋', desc: 'We got your order' },
-  { key: 'preparing', label: 'Preparing',        icon: '👨‍🍳', desc: 'Kitchen is cooking' },
-  { key: 'ready',     label: 'Ready',            icon: '✅', desc: 'Your food is ready!' },
-  { key: 'completed', label: 'Completed',        icon: '🎉', desc: 'Enjoy your meal!' },
+  { key: 'pending',   label: 'Order Received',  icon: 'received', desc: 'We got your order' },
+  { key: 'preparing', label: 'Preparing',        icon: 'cooking',  desc: 'Kitchen is cooking' },
+  { key: 'ready',     label: 'Ready',            icon: 'ready',    desc: 'Your food is ready!' },
+  { key: 'completed', label: 'Completed',        icon: 'done',     desc: 'Enjoy your meal!' },
 ];
 
 export default function OrderStatusPage({ params }) {
@@ -44,15 +44,13 @@ export default function OrderStatusPage({ params }) {
     }
   };
 
-  // Initial load
-  useEffect(() => { fetchOrder(); }, [orderId]);
-
-  // Poll every 8 seconds if not completed
+  // Poll order status every 5 seconds silently in the background
   useEffect(() => {
-    if (order?.status === 'completed') return;
-    const interval = setInterval(fetchOrder, 8000);
+    fetchOrder(); // Initial load
+
+    const interval = setInterval(fetchOrder, 5000);
     return () => clearInterval(interval);
-  }, [order?.status, orderId]);
+  }, [orderId]);
 
   if (loading) {
     return (
@@ -68,6 +66,38 @@ export default function OrderStatusPage({ params }) {
       <div className="status-loader-screen">
         <p className="status-error">{error || 'Order not found'}</p>
         <Link href="/Order" className="status-home-link">Go Home</Link>
+      </div>
+    );
+  }
+
+  if (order.status === 'cancelled') {
+    return (
+      <div className="status-root cancelled-state" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+        <header className="status-header">
+          <Link href={`/Order/in/${order.tableId}`} className="status-back-btn">
+            <ArrowLeft size={20} />
+          </Link>
+          <div className="status-header-center">
+            <h1 className="status-header-title">Order Status</h1>
+            <p className="status-header-sub">#{order.orderNumber || order._id.slice(-6).toUpperCase()}</p>
+          </div>
+          <div></div>
+        </header>
+
+        <div className="status-body" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '3rem 2rem', gap: '2rem' }}>
+          <div style={{ width: '80px', height: '80px', borderRadius: '50%', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ef4444' }}>
+            <span style={{ fontSize: '2rem' }}>⚠️</span>
+          </div>
+          <div>
+            <h2 style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#ffffff', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Order Cancelled</h2>
+            <p style={{ fontSize: '0.9rem', color: '#a1a1aa', marginTop: '1rem', maxWidth: '320px', lineHeight: '1.6' }}>
+              We are extremely sorry for that. We have cancelled your order. Please go and talk to Frontdesk.
+            </p>
+          </div>
+          <Link href={`/Order/in/${order.tableId}`} className="status-home-link" style={{ marginTop: '2rem', background: '#ffffff', color: '#000000', fontWeight: 'bold', padding: '12px 24px', borderRadius: '12px', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', textDecoration: 'none' }}>
+            Back to Menu
+          </Link>
+        </div>
       </div>
     );
   }
@@ -125,7 +155,14 @@ export default function OrderStatusPage({ params }) {
                 )}
                 {/* Icon */}
                 <div className={`step-dot ${isPast ? 'past' : isCurrent ? 'current' : 'future'}`}>
-                  {isPast ? '✓' : step.icon}
+                  {isPast ? (
+                    '✓'
+                  ) : (
+                    step.icon === 'received' ? <ClipboardList size={14} /> :
+                    step.icon === 'cooking' ? <ChefHat size={14} /> :
+                    step.icon === 'ready' ? <CheckCircle2 size={14} /> :
+                    <ShoppingBag size={14} />
+                  )}
                 </div>
                 {/* Text */}
                 <div className="step-content">
@@ -172,8 +209,9 @@ export default function OrderStatusPage({ params }) {
             </div>
           )}
           {order.notes && (
-            <div className="order-notes">
-              <span>📝 {order.notes}</span>
+            <div className="order-notes flex items-start gap-2">
+              <ClipboardList size={14} className="mt-0.5 text-zinc-400 shrink-0" />
+              <span>{order.notes}</span>
             </div>
           )}
         </div>
@@ -190,8 +228,8 @@ export default function OrderStatusPage({ params }) {
 
         {!isCompleted && (
           <div className="status-live-notice">
-            <RefreshCw size={12} className="live-spin" />
-            <span>Auto-refreshing every 8s</span>
+            <RefreshCw size={12} className="live-spin text-emerald-500" />
+            <span>Live updates active</span>
           </div>
         )}
       </div>

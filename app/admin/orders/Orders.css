@@ -1,151 +1,281 @@
+/* ─── Premium Operational Orders Panel Styles ─── */
+
 .orders-mgmt-container {
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
+  padding-bottom: 2rem;
 }
 
-.admin-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 400px;
-  color: var(--color-text-secondary);
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
+/* Glassmorphism panel base */
+.orders-glass-panel {
+  background: rgba(10, 10, 10, 0.7);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  overflow: hidden;
 }
 
-/* Status specific colors */
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 12px;
-  border-radius: 100px;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+/* KDS Command Center Master-Detail Grid */
+.kds-grid {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 24px;
+  height: 720px;
 }
 
-.status-pending { background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2); }
-.status-preparing { background: rgba(59, 130, 246, 0.1); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.2); }
-.status-served { background: rgba(16, 185, 129, 0.1); color: #10b829; border: 1px solid rgba(16, 185, 129, 0.2); }
-
-/* Custom select styling for admin */
-select.status-select {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23666' %3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='Length 19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 8px center;
-  background-size: 12px;
-  padding-right: 28px;
+@media (max-width: 1024px) {
+  .kds-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
 }
 
-@keyframes pulse-slow {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
+/* Independent Double-Scroll Containers */
+.kds-queue-container {
+  height: 100%;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
-.live-indicator {
-  width: 8px;
-  height: 8px;
-  background: #10b829;
-  border-radius: 50%;
-  display: inline-block;
-  margin-right: 8px;
-  animation: pulse-slow 2s infinite ease-in-out;
+.kds-detail-container {
+  height: 100%;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
-/* Custom scrollbar for table */
-.overflow-x-auto::-webkit-scrollbar {
-  height: 6px;
+/* Scrollbar customizations */
+.kds-queue-container::-webkit-scrollbar,
+.kds-detail-container::-webkit-scrollbar {
+  width: 6px;
 }
-
-.overflow-x-auto::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.02);
+.kds-queue-container::-webkit-scrollbar-track,
+.kds-detail-container::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.01);
 }
-
-.overflow-x-auto::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+.kds-queue-container::-webkit-scrollbar-thumb,
+.kds-detail-container::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
   border-radius: 10px;
 }
-
-.overflow-x-auto::-webkit-scrollbar-thumb:hover {
+.kds-queue-container::-webkit-scrollbar-thumb:hover,
+.kds-detail-container::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.2);
 }
 
-
-@media (max-width: 768px) {
-  .orders-mgmt-container {
-    padding: 0;
-  }
-  
-  .orders-mgmt-container .flex.justify-between {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .grid.grid-cols-1.md.grid-cols-3 {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .grid.grid-cols-1.md.grid-cols-3 > div {
-    padding: 1rem;
-  }
-
-  .grid.grid-cols-1.md.grid-cols-3 .text-3xl {
-    font-size: 1.5rem;
-  }
-
-  .bg-zinc-900\/30 .p-6.border-b {
-    padding: 1rem;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .flex.bg-zinc-950.p-1.rounded-xl {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .flex.bg-zinc-950.p-1.rounded-xl button {
-    flex: 1;
-    padding: 0.5rem;
-    font-size: 8px;
-  }
-
-  .relative.w-full.md\:w-64 {
-    width: 100%;
-  }
-
-  .overflow-x-auto {
-    margin: 0 -1rem;
-    width: calc(100% + 2rem);
-  }
-
-  .px-6.py-6 {
-    padding: 0.75rem !important;
-  }
-
-  .text-sm.font-medium {
-    font-size: 0.75rem;
-  }
-
-  .text-xs.font-bold {
-    font-size: 10px;
-  }
-
-  select {
-    padding: 4px 8px !important;
-    font-size: 8px !important;
-  }
-
-  button.p-2 {
-    padding: 4px !important;
-    font-size: 8px !important;
-  }
+/* Interactive Card Items */
+.kds-order-card {
+  background: rgba(20, 20, 20, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
 }
+
+.kds-order-card:hover {
+  background: rgba(30, 30, 30, 0.8);
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+.kds-order-card.active-selected {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.6);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Live indicators */
+.live-glow {
+  width: 6px;
+  height: 6px;
+  background: #10b829;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 10px #10b829;
+  animation: pulse-glow 2s infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.4; }
+}
+
+/* Delay flashing animations */
+.delay-warning {
+  border-color: rgba(239, 68, 68, 0.4) !important;
+  animation: border-flash 2.5s infinite ease-in-out;
+}
+
+@keyframes border-flash {
+  0%, 100% { border-color: rgba(239, 68, 68, 0.1); background: rgba(239, 68, 68, 0.02); }
+  50% { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.08); }
+}
+
+/* Stepper Status Line */
+.stepper-container {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+  margin: 1.5rem 0;
+  width: 100%;
+}
+
+.stepper-line-bg {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  z-index: 1;
+}
+
+.stepper-line-fill {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  height: 2px;
+  background: #10b829;
+  z-index: 2;
+  transition: width 0.5s ease;
+}
+
+.step-node {
+  position: relative;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #141414;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.step-node.completed {
+  border-color: #10b829;
+  background: #10b829;
+  color: #141414;
+}
+
+.step-node.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+  transform: scale(1.1);
+}
+
+.step-label {
+  text-align: center;
+  white-space: nowrap;
+  display: block;
+}
+
+/* Interactive Chef Checkbox styling */
+.chef-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chef-checkbox:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.chef-checkbox input[type="checkbox"] {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  outline: none;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.chef-checkbox input[type="checkbox"]:checked {
+  background: #10b829;
+  border-color: #10b829;
+}
+
+.chef-checkbox input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 9px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.chef-checkbox.checked-item p {
+  text-decoration: line-through;
+  opacity: 0.4;
+}
+
+/* Printer and POS labels */
+.thermal-label {
+  font-family: 'Courier New', Courier, monospace;
+}
+
+/* Success Checkmark drawing animation */
+.success-checkmark-wrapper {
+  width: 80px;
+  height: 80px;
+}
+
+.checkmark-svg {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: block;
+  stroke-width: 3;
+  stroke: #10b829;
+  stroke-miterlimit: 10;
+  box-shadow: inset 0 0 0 #10b829;
+  animation: fill-green .4s ease-in-out .4s forwards, scale-up .3s ease-in-out .9s both;
+}
+
+.checkmark-circle {
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  stroke-width: 3;
+  stroke-miterlimit: 10;
+  stroke: #10b829;
+  fill: none;
+  animation: stroke-anim .6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+.checkmark-check {
+  transform-origin: 50% 50%;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  stroke-width: 3;
+  stroke: #141414;
+  animation: stroke-anim .3s cubic-bezier(0.65, 0, 0.45, 1) .8s forwards;
+}
+
+@keyframes stroke-anim {
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes fill-green {
+  100% { box-shadow: inset 0 0 0 40px #10b829; }
+}
+
+@keyframes scale-up {
+  0%, 100% { transform: none; }
+  50% { transform: scale3d(1.1, 1.1, 1); }
+}
+

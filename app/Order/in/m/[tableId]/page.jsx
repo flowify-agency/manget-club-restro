@@ -4,10 +4,11 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCart } from "@/lib/cart";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import Magnet from "@/app/components/Magnet";
 import AnimatedList from "@/app/components/AnimatedList";
-import { Search, X } from "lucide-react";
+import { Search, X, Menu, ShoppingBag, History, BookOpen } from "lucide-react";
+import "../../dine-in.css";
 
 export default function MobileMenuPage() {
   const { tableId } = useParams();
@@ -18,6 +19,7 @@ export default function MobileMenuPage() {
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const listRef = useRef(null);
 
@@ -124,6 +126,7 @@ export default function MobileMenuPage() {
 
   const scrollToCategory = (category) => {
     setActiveCategory(category);
+    if (navigator.vibrate) navigator.vibrate(20);
     // When category changes, the flatItems array gets rebuilt. 
     // The AnimatedList will animate them in automatically!
     if (listRef.current) {
@@ -133,67 +136,71 @@ export default function MobileMenuPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[100dvh] bg-white flex flex-col items-center justify-center text-black">
-        <div className="w-6 h-6 border-t border-black rounded-full animate-spin mb-4"></div>
-        <div className="text-[10px] tracking-[0.2em] uppercase text-zinc-400 font-light">Loading</div>
+      <div className="h-[100dvh] bg-white text-black font-sans max-w-md mx-auto selection:bg-red-50 flex flex-col overflow-hidden relative">
+        <div className="menu-loader" style={{margin:"auto"}}></div> 
       </div>
     );
   }
 
   return (
-    <div className="h-[100dvh] bg-white text-black font-sans max-w-md mx-auto selection:bg-zinc-100 flex flex-col overflow-hidden relative">
+    <div className="h-[100dvh] bg-white text-black font-sans max-w-md mx-auto selection:bg-red-50 flex flex-col overflow-hidden relative">
+      <div className="dine-menu-grid" />
+      <div className="scanner-glow-bg" />
 
       {/* Navbar */}
       <header className="shrink-0 z-40 bg-white/90 backdrop-blur-md px-6 py-4 flex items-center justify-between border-b border-zinc-100">
         <div className="flex flex-col">
           <Magnet padding={50} magnetStrength={2}>
             <Link href="/">
-              <motion.h1
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
+              <motion.div
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 1.2, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                className="londrina-shadow-regular tracking-tighter uppercase leading-none inline-block cursor-pointer"
+                className="inline-block cursor-pointer"
               >
-                <span className="block text-4xl text-gold-gradient" >
+                <span className="block text-2xl font-black tracking-[0.16em] text-zinc-950 uppercase leading-none font-sans select-none">
                   MANGET
                 </span>
-              </motion.h1>
+                <span className="block text-[8px] font-bold tracking-[0.25em] text-zinc-400 uppercase mt-1 font-sans select-none">
+                  CLUB & RESTRO
+                </span>
+              </motion.div>
             </Link>
           </Magnet>
         </div>
         <Magnet padding={50} magnetStrength={2}>
-            <motion.h1
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1.2, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="londrina-shadow-regular tracking-tighter uppercase leading-none inline-block"
-            >
-              <span className="block text-4xl text-gold-gradient" >
-                Menu
-              </span>
-            </motion.h1>
-          </Magnet>
+          <button
+            onClick={() => {
+              if (navigator.vibrate) navigator.vibrate(25);
+              setMenuOpen(true);
+            }}
+            className="w-10 h-10 rounded-xl bg-transparent text-zinc-950 flex items-center justify-center active:scale-90 hover:bg-zinc-50 transition-all cursor-pointer shrink-0"
+            aria-label="Open Menu"
+          >
+            <Menu size={22} className="text-zinc-950" />
+          </button>
+        </Magnet>
       </header>
 
       {/* Search Bar */}
-      <div className="px-6 py-3 bg-white/50 backdrop-blur-md border-b border-zinc-100 shrink-0">
+      <div className="px-6 py-3.5 bg-white/60 backdrop-blur-md border-b border-zinc-100 shrink-0">
         <div className="relative group">
           <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-            <Search size={14} className="text-zinc-300 group-focus-within:text-black transition-colors" />
+            <Search size={14} className="text-red-500/80 group-focus-within:text-red-600 transition-colors" />
           </div>
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search our menu..."
-            className="block w-full pl-10 pr-10 py-3.5 bg-zinc-50 border border-zinc-100 rounded-2xl text-[11px] font-bold uppercase tracking-widest placeholder:text-zinc-300 placeholder:font-medium focus:outline-none focus:bg-white focus:border-zinc-200 transition-all"
+            className="block w-full pl-10 pr-10 py-3.5 bg-white border-2 border-red-500/25 rounded-2xl text-[11px] font-bold uppercase tracking-widest text-zinc-900 placeholder:text-zinc-400 placeholder:font-medium focus:outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/10 shadow-[0_0_12px_rgba(239,68,68,0.06)] focus:shadow-[0_0_16px_rgba(239,68,68,0.18)] transition-all"
           />
           {searchTerm && (
             <button 
               onClick={() => setSearchTerm("")}
               className="absolute inset-y-0 right-0 pr-4 flex items-center"
             >
-              <X size={14} className="text-zinc-400 hover:text-black transition-colors" />
+              <X size={14} className="text-zinc-400 hover:text-red-500 transition-colors" />
             </button>
           )}
         </div>
@@ -211,9 +218,10 @@ export default function MobileMenuPage() {
             if (item.type === 'category') {
               return (
                 <div className="px-6 pt-6 pb-2">
-                  <h2 className="text-[19px] tracking-[0.25em] uppercase text-black font-extrabold flex items-center gap-4">
+                  <h2 className="text-[13px] tracking-[0.2em] uppercase text-zinc-900 font-extrabold flex items-center gap-3">
+                    <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
                     {item.title}
-                    <div className="h-px bg-zinc-100 flex-1"></div>
+                    <div className="h-px bg-gradient-to-r from-red-500/25 to-transparent flex-1"></div>
                   </h2>
                 </div>
               );
@@ -222,47 +230,74 @@ export default function MobileMenuPage() {
             if (item.type === 'item') {
               const data = item.data;
               const qty = getItemQuantity(data._id);
+              const hasImage = data.image || data.imageUrl;
 
               return (
-                <div    onClick={(e) => handleAdd(e, data)} className="px-6 py-3 flex justify-between items-start gap-6">
-                  {/* Text info */}
-                  <div className="flex-1">
-                    <h3 className="text-sm font-medium tracking-wide text-zinc-900 mb-1.5 leading-snug">
-                      {data.name}
-                    </h3>
-                    <p className="text-[11px] leading-relaxed text-zinc-400 font-light">
-                      {data.description}
+                <div 
+                  onClick={(e) => handleAdd(e, data)} 
+                  className={`mx-4 my-1.5 p-2 rounded-xl bg-white border transition-all duration-300 flex items-center gap-3 active:scale-[0.98] cursor-pointer ${
+                    qty > 0 
+                      ? 'border-red-500/30 shadow-[0_6px_12px_rgba(239,68,68,0.03)]' 
+                      : 'border-zinc-100/60 shadow-[0_2px_6px_rgba(0,0,0,0.01)] hover:border-red-500/10'
+                  }`}
+                >
+                  {/* Left: Food Image or Professional Text Placeholder */}
+                  <div className="w-12 h-12 rounded-lg overflow-hidden bg-zinc-50 border border-zinc-100/60 shrink-0 relative flex items-center justify-center">
+                    {hasImage ? (
+                      <img 
+                        src={data.image || data.imageUrl} 
+                        alt={data.name} 
+                        className="w-full h-full object-cover transition-transform duration-500 hover:scale-115"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-zinc-50 px-1 text-center">
+                        <span className="text-[6.5px] font-black tracking-tighter text-zinc-400 uppercase leading-none">
+                          No Image
+                        </span>
+                      </div>
+                    )}
+                    {/* Floating Price Tag over image */}
+                    <div className="absolute bottom-0.5 right-0.5 bg-black/85 backdrop-blur-md px-1.5 py-0.5 rounded text-[7px] font-black tracking-wider text-white">
+                      ₹{data.price}
+                    </div>
+                  </div>
+
+                  {/* Center: Info Content */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                      <span className="w-1 h-1 rounded-full bg-red-500 shrink-0" />
+                      <h3 className="text-[10px] font-black tracking-tight text-zinc-900 truncate uppercase">
+                        {data.name}
+                      </h3>
+                    </div>
+                    <p className="text-[8.5px] leading-snug text-zinc-400 font-semibold line-clamp-1">
+                      {data.description || 'Delicately prepared with hand-selected local premium fresh ingredients.'}
                     </p>
                   </div>
 
-                  {/* Price & Add */}
-                  <div className="flex flex-col items-end shrink-0 pt-0.5">
-                    <span className="text-xs tracking-widest text-zinc-900 font-medium mb-3">
-                      ₹{data.price}
-                    </span>
-
+                  {/* Right: Add / Count Controls */}
+                  <div className="shrink-0 flex items-center justify-center pl-1">
                     {qty === 0 ? (
                       <button
                         onClick={(e) => handleAdd(e, data)}
-                        className="text-[10px] uppercase tracking-[0.2em] font-semibold text-zinc-500 hover:text-black px-3 py-1.5 border border-zinc-200 rounded-full active:bg-zinc-50 transition-colors"
+                        className="w-6 h-6 rounded-full bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-500 hover:text-red-500 hover:border-red-500/30 hover:bg-red-50/50 active:scale-95 transition-all"
                       >
-                        Add
+                        <span className="text-[10px] font-black">+</span>
                       </button>
                     ) : (
-                      <div className="flex items-center gap-3 bg-zinc-50 rounded-full px-2 py-1 border border-zinc-200">
-                        <button
-                          onClick={(e) => handleUpdate(e, data._id, qty - 1)}
-                          className="w-5 h-5 flex items-center justify-center text-zinc-500 active:text-black"
-                        >
-                          <span className="block w-2.5 h-[1px] bg-current"></span>
-                        </button>
-                        <span className="text-[11px] font-medium w-3 text-center text-black">{qty}</span>
+                      <div className="flex flex-col items-center gap-0.5 bg-red-50/40 rounded-full p-0.5 border border-red-100/50">
                         <button
                           onClick={(e) => handleUpdate(e, data._id, qty + 1)}
-                          className="w-5 h-5 flex items-center justify-center text-zinc-500 active:text-black relative"
+                          className="w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center active:scale-90 transition-transform font-black text-[10px]"
                         >
-                          <span className="block w-2.5 h-[1px] bg-current absolute"></span>
-                          <span className="block h-2.5 w-[1px] bg-current absolute"></span>
+                          +
+                        </button>
+                        <span className="text-[8.5px] font-black text-red-600 w-3 text-center leading-none">{qty}</span>
+                        <button
+                          onClick={(e) => handleUpdate(e, data._id, qty - 1)}
+                          className="w-5 h-5 rounded-full bg-white border border-red-200 text-red-500 flex items-center justify-center active:scale-90 transition-transform font-bold text-[10px]"
+                        >
+                          -
                         </button>
                       </div>
                     )}
@@ -284,22 +319,25 @@ export default function MobileMenuPage() {
 
         {/* Cart View Button (Appears above categories if items exist) */}
         {cartCount > 0 && (
-          <div className="px-4 pb-4 pointer-events-auto animate-in slide-in-from-bottom-5 fade-in duration-300">
+          <div className="px-6 pb-3 pointer-events-auto animate-in slide-in-from-bottom-5 fade-in duration-300">
             <button
-              onClick={() => router.push(`/Order/in/m/${tableId}/c/${tableId}`)}
-              className="w-full bg-black text-white rounded-full p-4 flex items-center justify-between shadow-xl active:scale-[0.98] transition-transform"
+              onClick={() => {
+                if (navigator.vibrate) navigator.vibrate(40);
+                router.push(`/Order/in/m/${tableId}/c/${tableId}`);
+              }}
+              className="w-full bg-zinc-900 hover:bg-zinc-950 text-white rounded-2xl p-3.5 px-5 flex items-center justify-between shadow-lg active:scale-[0.98] transition-all"
             >
-              <div className="flex items-center gap-3">
-                <div className="bg-white/20 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold">
+              <div className="flex items-center gap-2.5">
+                <div className="bg-red-500 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black text-white">
                   {cartCount}
                 </div>
-                <div className="text-xs font-medium tracking-wider">
+                <div className="text-xs font-extrabold tracking-wider">
                   ₹{cartTotal.toFixed(0)}
                 </div>
               </div>
-              <div className="text-[10px] uppercase tracking-[0.2em] font-semibold flex items-center gap-2">
+              <div className="text-[10px] uppercase tracking-[0.15em] font-extrabold flex items-center gap-1.5 text-zinc-300">
                 View Cart
-                <span className="text-lg leading-none">→</span>
+                <span className="text-sm leading-none">→</span>
               </div>
             </button>
           </div>
@@ -310,7 +348,7 @@ export default function MobileMenuPage() {
   {/* Right-edge fade indicator for horizontal scrolling overflow */}
   <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-white to-transparent pointer-events-none z-10" />
 
-  <div className="overflow-x-auto hide-scrollbar flex items-center gap-2.5 px-6 py-4">
+  <div className="overflow-x-auto hide-scrollbar flex items-center gap-2 px-4 py-2.5">
     {allCategories.map((cat) => {
       const isActive = activeCategory === cat;
       return (
@@ -318,10 +356,10 @@ export default function MobileMenuPage() {
           key={cat}
           onClick={() => scrollToCategory(cat)}
           className={`
-            whitespace-nowrap px-4 py-2 rounded-full text-xs uppercase tracking-wider font-medium transition-all duration-200 snap-chars
+            whitespace-nowrap px-3 py-1.5 rounded-xl text-[10px] uppercase tracking-wider font-extrabold transition-all duration-200 snap-chars
             ${isActive
-              ? 'bg-black text-white shadow-sm scale-105'
-              : 'bg-zinc-50 text-zinc-500 border border-zinc-100 hover:text-black hover:bg-zinc-100 active:scale-95'}
+              ? 'bg-zinc-900 text-white shadow-sm scale-102'
+              : 'bg-zinc-50 text-zinc-500 border border-zinc-100 hover:text-zinc-900 hover:bg-zinc-100 active:scale-95'}
           `}
         >
           {cat}
@@ -334,6 +372,121 @@ export default function MobileMenuPage() {
   <div className="pb-[env(safe-area-inset-bottom)]" />
 </div>
       </div>
+
+      {/* Dynamic Slide-Out Overlay Menu */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-100 bg-zinc-950/60 backdrop-blur-md flex items-end justify-center pointer-events-auto"
+            onClick={() => setMenuOpen(false)}
+          >
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 25, stiffness: 220 }}
+              className="w-full max-w-md bg-white rounded-t-[2.5rem] p-8 pb-10 flex flex-col gap-6 relative border-t border-zinc-100 shadow-[0_-12px_40px_rgba(0,0,0,0.15)]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Drag Handle Indicator */}
+              <div className="w-12 h-1 bg-zinc-200 rounded-full mx-auto -mt-2 mb-2" />
+
+              {/* Close Button */}
+              <button
+                onClick={() => {
+                  if (navigator.vibrate) navigator.vibrate(15);
+                  setMenuOpen(false);
+                }}
+                className="absolute top-6 right-6 w-8 h-8 rounded-full bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-500 active:scale-90 hover:text-black transition-all"
+              >
+                <X size={16} />
+              </button>
+
+              {/* Header Title */}
+              <div className="flex flex-col gap-1">
+                <span className="text-[10px] tracking-[0.25em] uppercase font-black text-red-500">
+                  Magnet Restro
+                </span>
+                <h2 className="text-2xl font-black uppercase tracking-tight text-zinc-900">
+                  Dine-In Options
+                </h2>
+              </div>
+
+              {/* Seating Info Badge */}
+              <div className="bg-zinc-50 border border-zinc-100 p-4 rounded-2xl flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-zinc-900 flex items-center justify-center text-white">
+                    <span className="text-xs font-black">#</span>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">Connected Seating</p>
+                    <p className="text-xs font-black text-zinc-900 uppercase">Table {tableId}</p>
+                  </div>
+                </div>
+                <div className="px-3 py-1 rounded-full bg-red-50 border border-red-100 text-red-600 text-[9px] font-black uppercase tracking-wider animate-pulse">
+                  Live Sync
+                </div>
+              </div>
+
+              {/* Navigation Options List */}
+              <div className="flex flex-col gap-2.5">
+                {/* Option 1: Checkout Cart */}
+                <button
+                  onClick={() => {
+                    if (navigator.vibrate) navigator.vibrate(30);
+                    setMenuOpen(false);
+                    router.push(`/Order/in/m/${tableId}/c/${tableId}`);
+                  }}
+                  className="w-full p-4 rounded-2xl bg-zinc-50 hover:bg-zinc-100 active:bg-zinc-200 border border-zinc-100/60 flex items-center justify-between transition-all group"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center group-hover:bg-red-500 transition-colors">
+                      <BookOpen size={18} />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-xs font-black uppercase tracking-tight text-zinc-900 group-hover:text-red-500 transition-colors">
+                        Checkout Cart ({cartCount})
+                      </p>
+                      <p className="text-[9px] font-medium text-zinc-400 mt-0.5">
+                        Review selected items, add notes, and place order
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-zinc-400 group-hover:translate-x-1 group-hover:text-red-500 transition-all font-black text-sm">→</span>
+                </button>
+
+                {/* Option 2: All Orders */}
+                <button
+                  onClick={() => {
+                    if (navigator.vibrate) navigator.vibrate(30);
+                    setMenuOpen(false);
+                    router.push("/Order/in/my-orders");
+                  }}
+                  className="w-full p-4 rounded-2xl bg-zinc-50 hover:bg-zinc-100 active:bg-zinc-200 border border-zinc-100/60 flex items-center justify-between transition-all group"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-red-50 text-red-500 flex items-center justify-center group-hover:bg-red-500 group-hover:text-white transition-colors">
+                      <ShoppingBag size={18} />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-xs font-black uppercase tracking-tight text-zinc-900 group-hover:text-red-500 transition-colors">
+                        All Orders
+                      </p>
+                      <p className="text-[9px] font-medium text-zinc-400 mt-0.5">
+                        Track live preparation and view past dining history
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-zinc-400 group-hover:translate-x-1 group-hover:text-red-500 transition-all font-black text-sm">→</span>
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Global styles for hiding scrollbar */}
       <style dangerouslySetInnerHTML={{

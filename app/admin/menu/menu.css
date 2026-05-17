@@ -1,139 +1,132 @@
-/* ─── Restaurant Management Page ─── */
+/* ─── Void Emerald Restaurant Management Theme ─── */
 
 .mgmt-page {
-  padding: 2.5rem 3rem;
-  max-width: 1100px;
+  padding: 2.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: #000000;
+  color: #ffffff;
 }
 
 /* ─── Header ─── */
 .mgmt-header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   margin-bottom: 2.5rem;
 }
 
 .mgmt-eyebrow {
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.15em;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.25em;
   text-transform: uppercase;
-  color: var(--color-gold);
+  color: #10b829;
   margin-bottom: 0.5rem;
 }
 
 .mgmt-title {
-  font-family: var(--font-heading);
   font-size: 1.75rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   color: #fff;
+  text-transform: uppercase;
 }
 
 /* ─── Tabs ─── */
 .mgmt-tabs {
   display: flex;
-  gap: 0.25rem;
+  gap: 0.75rem;
   margin-bottom: 2.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid #18181b;
+  padding-bottom: 0.25rem;
 }
 
 .mgmt-tab {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   background: transparent;
   border: none;
-  color: var(--color-text-secondary);
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  font-weight: 500;
+  color: #52525b;
+  font-size: 0.85rem;
+  font-weight: 700;
   cursor: pointer;
-  padding: 0.7rem 1.1rem;
+  padding: 0.75rem 1.25rem;
   position: relative;
-  transition: color 0.2s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
 }
 
-.mgmt-tab:hover { color: #fff; }
+.mgmt-tab:hover {
+  color: #ffffff;
+}
 
 .mgmt-tab.active {
-  color: #fff;
+  color: #ffffff;
 }
 
 .mgmt-tab.active::after {
   content: '';
   position: absolute;
-  bottom: -1px;
+  bottom: -4px;
   left: 0;
-  width: 100%;
-  height: 1px;
-  background: var(--color-gold);
+  right: 0;
+  height: 2px;
+  background: #10b829;
+  box-shadow: 0 0 10px rgba(16, 184, 41, 0.4);
 }
 
 .mgmt-tab-count {
-  font-size: 0.75rem;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--color-text-secondary);
-  border-radius: 20px;
-  padding: 0.1rem 0.55rem;
-  font-weight: 400;
-  transition: background 0.2s;
+  font-size: 0.7rem;
+  background: #18181b;
+  color: #a1a1aa;
+  border-radius: 6px;
+  padding: 0.15rem 0.45rem;
+  font-weight: 700;
+  border: 1px solid #27272a;
 }
 
 .mgmt-tab.active .mgmt-tab-count {
-  background: rgba(215, 38, 56, 0.15);
-  color: var(--color-gold);
+  background: rgba(16, 184, 41, 0.1);
+  color: #10b829;
+  border-color: rgba(16, 184, 41, 0.25);
 }
 
-/* ─── Loading ─── */
-.mgmt-loading {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  color: var(--color-text-secondary);
-  font-size: 0.9rem;
-  padding: 3rem 0;
-}
-
-.mgmt-spinner {
-  width: 18px;
-  height: 18px;
-  border: 2px solid rgba(255, 255, 255, 0.08);
-  border-top-color: var(--color-gold);
-  border-radius: 50%;
-  animation: mgmt-spin 0.7s linear infinite;
-}
-
-@keyframes mgmt-spin {
-  to { transform: rotate(360deg); }
-}
-
-/* ─── Content Layout ─── */
+/* ─── Split Layout Content ─── */
 .mgmt-content {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 420px 1fr;
   gap: 2.5rem;
+  align-items: start;
 }
 
-/* ─── Card (Form Container) ─── */
+/* ─── Card (Form Sidebar) ─── */
 .mgmt-card {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 12px;
-  padding: 2rem;
+  background: rgba(9, 9, 11, 0.6);
+  border: 1px solid #18181b;
+  border-radius: 16px;
+  padding: 1.75rem;
+  position: sticky;
+  top: 2rem;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .mgmt-card-title {
-  font-family: var(--font-body);
   font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--color-text-secondary);
+  font-weight: 800;
+  color: #ffffff;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin-bottom: 1.75rem;
+  letter-spacing: 0.2em;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid #18181b;
+  padding-bottom: 0.75rem;
 }
 
-/* ─── Form ─── */
+/* ─── Form Controls ─── */
 .mgmt-form {
   display: flex;
   flex-direction: column;
@@ -141,197 +134,272 @@
 }
 
 .mgmt-form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
 }
 
 .mgmt-field {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 
-.mgmt-field--sm {
-  grid-column: span 1;
-  max-width: 200px;
+.mgmt-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .mgmt-label {
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #a1a1aa;
 }
 
 .mgmt-optional {
-  font-weight: 400;
-  font-size: 0.75rem;
-  opacity: 0.6;
+  font-size: 0.7rem;
+  text-transform: lowercase;
+  color: #52525b;
 }
 
 .mgmt-input {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 7px;
-  padding: 10px 13px;
-  color: #fff;
-  font-family: var(--font-body);
-  font-size: 0.9rem;
+  background: #09090b;
+  border: 1px solid #18181b;
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 500;
   outline: none;
-  width: 100%;
-  transition: border-color 0.2s ease, background 0.2s ease;
-}
-
-.mgmt-input::placeholder {
-  color: rgba(255, 255, 255, 0.2);
+  transition: all 0.2s ease;
 }
 
 .mgmt-input:hover {
-  background: rgba(255, 255, 255, 0.05);
+  border-color: #27272a;
 }
 
 .mgmt-input:focus {
-  border-color: rgba(215, 38, 56, 0.4);
-  background: rgba(255, 255, 255, 0.05);
+  border-color: #10b829;
+  box-shadow: 0 0 0 2px rgba(16, 184, 41, 0.15);
+  background: #000000;
 }
 
 .mgmt-select {
   cursor: pointer;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239A9590' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23a1a1aa' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 13px center;
+  background-position: right 14px center;
   padding-right: 36px;
 }
 
 .mgmt-select option {
-  background: #111;
-  color: #fff;
+  background: #09090b;
+  color: #ffffff;
 }
 
-/* ─── Toggles ─── */
+/* ─── Vegan & Availability Toggles ─── */
 .mgmt-toggles {
   display: flex;
-  gap: 2rem;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid #18181b;
+  border-bottom: 1px solid #18181b;
 }
 
 .mgmt-toggle {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  font-size: 0.85rem;
-  color: var(--color-text-primary);
+  justify-content: space-between;
   cursor: pointer;
 }
 
+.mgmt-toggle span {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #a1a1aa;
+}
+
 .mgmt-toggle-track {
-  width: 36px;
-  height: 20px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.1);
+  width: 42px;
+  height: 24px;
+  border-radius: 12px;
+  background: #18181b;
   position: relative;
-  cursor: pointer;
-  transition: background 0.25s ease;
+  transition: all 0.25s ease;
   flex-shrink: 0;
+  border: 1px solid #27272a;
+  cursor: pointer;
 }
 
 .mgmt-toggle-track.veg,
 .mgmt-toggle-track.avail {
-  background: var(--color-gold);
+  background: #10b829;
+  border-color: #10b829;
 }
 
 .mgmt-toggle-thumb {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: #fff;
+  background: #ffffff;
   position: absolute;
   top: 3px;
   left: 3px;
-  transition: transform 0.25s ease;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
 }
 
 .mgmt-toggle-track.veg .mgmt-toggle-thumb,
 .mgmt-toggle-track.avail .mgmt-toggle-thumb {
-  transform: translateX(16px);
+  transform: translateX(18px);
 }
 
-/* ─── Form Footer ─── */
+/* ─── Add Category / Action Controls ─── */
+.mgmt-add-cat-btn {
+  background: transparent;
+  border: none;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #10b829;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.mgmt-add-cat-btn:hover {
+  opacity: 0.8;
+  transform: translateY(-1px);
+}
+
+.mgmt-no-cat-hint {
+  font-size: 0.8rem;
+  color: #52525b;
+}
+
+.mgmt-inline-link {
+  background: none;
+  border: none;
+  color: #10b829;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
+
+/* ─── Form Buttons ─── */
 .mgmt-form-footer {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  padding-top: 0.5rem;
+  justify-content: space-between;
 }
 
 .mgmt-btn-primary {
-  background: #fff;
-  color: #000;
+  background: #10b829;
+  color: #000000;
   border: none;
-  border-radius: 7px;
-  padding: 9px 22px;
-  font-family: var(--font-body);
-  font-size: 0.85rem;
-  font-weight: 600;
+  border-radius: 8px;
+  padding: 10px 24px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
   cursor: pointer;
-  transition: opacity 0.2s ease, transform 0.15s ease;
-  letter-spacing: 0.01em;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(16, 184, 41, 0.15);
+  width: 100%;
 }
 
-.mgmt-btn-primary:hover { opacity: 0.88; }
-.mgmt-btn-primary:active { transform: scale(0.97); }
+.mgmt-btn-primary:hover {
+  background: #15d632;
+  box-shadow: 0 4px 20px rgba(16, 184, 41, 0.35);
+  transform: translateY(-1px);
+}
+
+.mgmt-btn-primary:active {
+  transform: translateY(1px);
+}
+
 .mgmt-btn-primary:disabled {
-  opacity: 0.45;
+  background: #18181b;
+  color: #52525b;
   cursor: not-allowed;
+  box-shadow: none;
+  border: 1px solid #27272a;
 }
 
 .mgmt-success {
-  font-size: 0.82rem;
-  color: #5adf8a;
-  opacity: 0;
-  animation: mgmt-fade-in 0.3s ease forwards, mgmt-fade-out 0.4s ease 2s forwards;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #10b829;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  animation: mgmt-fade-in 0.3s ease forwards;
 }
 
-@keyframes mgmt-fade-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes mgmt-fade-out {
-  from { opacity: 1; }
-  to   { opacity: 0; }
-}
-
-/* ─── List Section ─── */
+/* ─── List Section (Right Column) ─── */
 .mgmt-list-section {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 2rem;
+  overflow-y: auto;
+  max-height: calc(100vh - 12rem);
+  padding-right: 0.5rem;
+}
+
+/* Custom Scrollbar for list container */
+.mgmt-list-section::-webkit-scrollbar {
+  width: 5px;
+}
+.mgmt-list-section::-webkit-scrollbar-track {
+  background: transparent;
+}
+.mgmt-list-section::-webkit-scrollbar-thumb {
+  background: #18181b;
+  border-radius: 4px;
+}
+.mgmt-list-section::-webkit-scrollbar-thumb:hover {
+  background: #27272a;
 }
 
 .mgmt-list-title {
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #ffffff;
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  border-bottom: 1px solid #18181b;
+  padding-bottom: 0.75rem;
 }
 
 .mgmt-count-badge {
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--color-text-secondary);
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 20px;
-  padding: 0.1rem 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #a1a1aa;
+  background: #09090b;
+  border: 1px solid #18181b;
+  border-radius: 6px;
+  padding: 0.15rem 0.45rem;
 }
 
 .mgmt-empty {
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-  padding: 1.5rem 0;
+  font-size: 0.8rem;
+  color: #52525b;
+  font-style: italic;
+  text-align: center;
+  padding: 4rem 0;
 }
 
 /* ─── Category Group ─── */
@@ -342,20 +410,22 @@
 }
 
 .mgmt-category-label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--color-gold);
+  color: #10b829;
   padding-bottom: 0.4rem;
-  border-bottom: 1px solid rgba(215, 38, 56, 0.12);
+  border-bottom: 1px solid rgba(16, 184, 41, 0.25);
+  margin-top: 0.5rem;
 }
 
 /* ─── Table ─── */
 .mgmt-table-wrap {
   overflow-x: auto;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 10px;
+  border: 1px solid #18181b;
+  border-radius: 12px;
+  background: rgba(9, 9, 11, 0.3);
 }
 
 .mgmt-table {
@@ -364,22 +434,22 @@
 }
 
 .mgmt-table th {
-  font-size: 0.72rem;
-  font-weight: 500;
+  font-size: 0.7rem;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-text-muted);
+  letter-spacing: 0.15em;
+  color: #52525b;
   text-align: left;
-  padding: 0.85rem 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #18181b;
   white-space: nowrap;
 }
 
 .mgmt-table td {
-  padding: 0.9rem 1rem;
-  font-size: 0.88rem;
-  color: var(--color-text-primary);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  padding: 1rem 1.25rem;
+  font-size: 0.85rem;
+  color: #a1a1aa;
+  border-bottom: 1px solid #09090b;
   vertical-align: middle;
 }
 
@@ -388,194 +458,150 @@
 }
 
 .mgmt-table tr:hover td {
-  background: rgba(255, 255, 255, 0.015);
+  background: rgba(255, 255, 255, 0.01);
+  color: #ffffff;
 }
 
 .mgmt-item-name {
   display: block;
-  font-weight: 500;
-  color: #fff;
+  font-weight: 700;
+  color: #ffffff;
 }
 
 .mgmt-item-desc {
   display: block;
-  font-size: 0.78rem;
-  color: var(--color-text-muted);
-  margin-top: 2px;
+  font-size: 0.75rem;
+  color: #52525b;
+  margin-top: 4px;
 }
 
 .mgmt-price {
-  font-weight: 600;
-  color: var(--color-text-primary);
-  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #ffffff;
 }
 
 .mgmt-table-num {
-  font-weight: 600;
-  font-family: var(--font-heading);
-  color: #fff;
-  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff;
+  font-size: 0.9rem;
 }
 
 .mgmt-qr-link {
-  font-size: 0.78rem;
-  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  color: #52525b;
   font-family: monospace;
-  background: rgba(255, 255, 255, 0.04);
-  padding: 3px 8px;
-  border-radius: 4px;
+  background: #09090b;
+  border: 1px solid #18181b;
+  padding: 4px 8px;
+  border-radius: 6px;
 }
 
 /* ─── Badges ─── */
 .mgmt-badge {
   display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 500;
-  border-radius: 20px;
-  padding: 0.2rem 0.65rem;
-  letter-spacing: 0.03em;
+  font-size: 0.65rem;
+  font-weight: 800;
+  border-radius: 6px;
+  padding: 0.2rem 0.5rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .badge-veg {
-  background: rgba(90, 223, 138, 0.1);
-  color: #5adf8a;
+  background: rgba(16, 184, 41, 0.1);
+  color: #10b829;
+  border: 1px solid rgba(16, 184, 41, 0.2);
 }
 
 .badge-nonveg {
-  background: rgba(215, 38, 56, 0.12);
-  color: var(--color-gold-light);
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.2);
 }
 
-.badge-active {
-  background: rgba(90, 223, 138, 0.08);
-  color: #5adf8a;
-}
-
-.badge-inactive {
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--color-text-muted);
-}
-
-/* ─── Delete Button ─── */
+/* ─── Delete & Active Action Buttons ─── */
 .mgmt-btn-delete {
   background: transparent;
-  border: 1px solid rgba(215, 38, 56, 0.2);
-  color: rgba(215, 38, 56, 0.6);
-  border-radius: 5px;
-  padding: 5px 12px;
-  font-size: 0.78rem;
-  font-family: var(--font-body);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: rgba(239, 68, 68, 0.75);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
 }
 
 .mgmt-btn-delete:hover {
-  background: rgba(215, 38, 56, 0.08);
-  border-color: var(--color-gold);
-  color: var(--color-gold);
+  background: rgba(239, 68, 68, 0.1);
+  border-color: #ef4444;
+  color: #ef4444;
+  transform: translateY(-1px);
+}
+
+.mgmt-btn-delete:active {
+  transform: translateY(1px);
 }
 
 .mgmt-btn-delete:disabled {
-  opacity: 0.4;
+  opacity: 0.3;
   cursor: not-allowed;
 }
 
-/* ─── Label Row (label + inline action) ─── */
-.mgmt-label-row {
+/* ─── Loader ─── */
+.loader-container {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  padding: 6rem 0;
 }
 
-.mgmt-add-cat-btn {
-  background: transparent;
-  border: none;
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--color-gold);
-  cursor: pointer;
-  padding: 0;
-  transition: opacity 0.2s;
-  letter-spacing: 0.02em;
+.loader {
+  width: 28px;
+  height: 28px;
+  border: 2px solid rgba(255, 255, 255, 0.05);
+  border-top-color: #10b829;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
 }
 
-.mgmt-add-cat-btn:hover { opacity: 0.75; }
-
-.mgmt-no-cat-hint {
-  font-size: 0.83rem;
-  color: var(--color-text-muted);
-  padding: 9px 0;
-}
-
-.mgmt-inline-link {
-  background: none;
-  border: none;
-  color: var(--color-gold);
-  font-size: 0.83rem;
-  cursor: pointer;
-  padding: 0;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.mgmt-field-error {
-  font-size: 0.78rem;
-  color: var(--color-gold-light);
-  margin-top: 0.15rem;
-}
-
-/* ─── Ghost Button ─── */
-.mgmt-btn-ghost {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--color-text-secondary);
-  border-radius: 7px;
-  padding: 9px 18px;
-  font-family: var(--font-body);
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.mgmt-btn-ghost:hover {
-  border-color: rgba(255, 255, 255, 0.25);
-  color: #fff;
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 /* ─── Add Category Modal ─── */
 .mgmt-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  animation: mgmt-fade-in 0.18s ease forwards;
 }
 
 .mgmt-modal {
-  background: #0e0e0e;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
+  background: #09090b;
+  border: 1px solid #18181b;
+  border-radius: 16px;
   padding: 2rem;
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
-  animation: mgmt-slide-up 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.9);
+  animation: modal-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes mgmt-slide-up {
-  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+@keyframes modal-slide-up {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
@@ -583,24 +609,25 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  border-bottom: 1px solid #18181b;
+  padding-bottom: 0.75rem;
 }
 
 .mgmt-modal-title {
-  font-family: var(--font-heading);
-  font-size: 1.1rem;
-  font-weight: 600;
+  font-size: 0.95rem;
+  font-weight: 800;
   color: #fff;
-  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
 }
 
 .mgmt-modal-close {
   background: transparent;
   border: none;
-  color: var(--color-text-muted);
-  font-size: 1rem;
+  color: #52525b;
+  font-size: 1.1rem;
   cursor: pointer;
   padding: 4px;
-  line-height: 1;
   transition: color 0.2s;
 }
 
@@ -618,9 +645,27 @@
   justify-content: flex-end;
 }
 
-/* ─── Existing Categories Chips ─── */
+.mgmt-btn-ghost {
+  background: transparent;
+  border: 1px solid #18181b;
+  color: #a1a1aa;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mgmt-btn-ghost:hover {
+  border-color: #27272a;
+  color: #fff;
+}
+
 .mgmt-modal-existing {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid #18181b;
   padding-top: 1.25rem;
   display: flex;
   flex-direction: column;
@@ -628,11 +673,11 @@
 }
 
 .mgmt-modal-existing-label {
-  font-size: 0.72rem;
-  font-weight: 500;
+  font-size: 0.65rem;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--color-text-muted);
+  letter-spacing: 0.15em;
+  color: #52525b;
 }
 
 .mgmt-cat-chips {
@@ -642,113 +687,153 @@
 }
 
 .mgmt-cat-chip {
-  font-size: 0.78rem;
-  color: var(--color-text-secondary);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 20px;
-  padding: 0.2rem 0.7rem;
+  font-size: 0.75rem;
+  color: #a1a1aa;
+  background: #030303;
+  border: 1px solid #18181b;
+  border-radius: 6px;
+  padding: 0.25rem 0.75rem;
+  font-weight: 700;
 }
 
-/* ─── Responsive (Compact for Phones) ─── */
+.mgmt-field-error {
+  font-size: 0.75rem;
+  color: #ef4444;
+  font-weight: 600;
+  margin-top: 0.25rem;
+}
+
+/* ─── Grid of Table Cards ─── */
+.mgmt-tables-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+.mgmt-table-card {
+  background: rgba(9, 9, 11, 0.6);
+  border: 1px solid #18181b;
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.mgmt-table-card:hover {
+  border-color: #10b829;
+  box-shadow: 0 8px 30px rgba(16, 184, 41, 0.08);
+  transform: translateY(-2px);
+}
+
+.mgmt-table-card-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #18181b;
+  padding-bottom: 0.75rem;
+}
+
+.mgmt-table-card-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.mgmt-table-card-seats {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #10b829;
+  background: rgba(16, 184, 41, 0.1);
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid rgba(16, 184, 41, 0.2);
+}
+
+.mgmt-table-card-qr {
+  background: #ffffff;
+  padding: 0.75rem;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 170px;
+  height: 170px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  transition: transform 0.3s ease;
+}
+
+.mgmt-table-card:hover .mgmt-table-card-qr {
+  transform: scale(1.03);
+}
+
+.mgmt-table-card-qr img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mgmt-table-card-url {
+  font-size: 0.7rem;
+  color: #52525b;
+  font-family: monospace;
+  background: #030303;
+  border: 1px solid #18181b;
+  padding: 6px 12px;
+  border-radius: 8px;
+  width: 100%;
+  text-align: center;
+  word-break: break-all;
+}
+
+.mgmt-table-card-actions {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.mgmt-table-card-actions button {
+  flex: 1;
+}
+
+/* ─── Responsive Adjustments ─── */
+@media (max-width: 1024px) {
+  .mgmt-content {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+  .mgmt-card {
+    position: static;
+  }
+}
+
 @media (max-width: 768px) {
   .mgmt-page {
-    padding: 1.25rem 1rem;
+    padding: 1.5rem 1rem;
   }
-
   .mgmt-header {
-    margin-bottom: 1.5rem;
     flex-direction: column;
     align-items: flex-start;
     gap: 0.5rem;
   }
-
   .mgmt-title {
     font-size: 1.4rem;
   }
-
   .mgmt-tabs {
-    margin-bottom: 1.5rem;
-    overflow-x: auto;
-    white-space: nowrap;
-    scrollbar-width: none;
+    gap: 0.25rem;
   }
-  .mgmt-tabs::-webkit-scrollbar { display: none; }
-
   .mgmt-tab {
+    font-size: 0.75rem;
     padding: 0.6rem 0.8rem;
-    font-size: 0.8rem;
-  }
-
-  .mgmt-card {
-    padding: 1.25rem;
-    border-radius: 10px;
-    gap: 1.5rem;
-  }
-
-  .mgmt-form-row {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-  }
-
-  .mgmt-field--sm {
-    max-width: 100%;
-  }
-
-  .mgmt-label {
-    font-size: 0.75rem;
-  }
-
-  .mgmt-input {
-    padding: 8px 10px;
-    font-size: 0.85rem;
-  }
-
-  .mgmt-toggles {
-    flex-wrap: wrap;
-    gap: 1.25rem;
-  }
-
-  .mgmt-toggle {
-    font-size: 0.8rem;
-  }
-
-  .mgmt-btn-primary {
-    padding: 8px 16px;
-    font-size: 0.8rem;
-    width: 100%;
-  }
-
-  .mgmt-list-title {
-    font-size: 0.85rem;
-  }
-
-  .mgmt-category-label {
-    font-size: 0.65rem;
-  }
-
-  .mgmt-table td, .mgmt-table th {
-    padding: 0.6rem 0.5rem;
-    font-size: 0.75rem;
-  }
-
-  .mgmt-item-desc {
-    font-size: 0.7rem;
-  }
-
-  .mgmt-btn-delete {
-    padding: 4px 8px;
-    font-size: 0.7rem;
-  }
-
-  .mgmt-modal {
-    padding: 1.5rem;
-    max-width: 95%;
-  }
-}
-
-@media (max-width: 480px) {
-  .mgmt-title {
-    font-size: 1.25rem;
   }
 }

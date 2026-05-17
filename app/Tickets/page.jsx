@@ -154,7 +154,7 @@ export default function TicketsPage() {
 
   const fetchEvents = async () => {
     try {
-      const res = await fetch('/api/events');
+      const res = await fetch('/api/events?project=true');
       const data = await res.json();
       if (data.success) {
         setEvents(data.events);

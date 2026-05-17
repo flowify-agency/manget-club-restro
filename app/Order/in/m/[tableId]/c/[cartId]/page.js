@@ -8,10 +8,10 @@ import {
   Trash2, Plus, Minus, CreditCard, Banknote,
   UserRound, ArrowLeft,
   ChevronRight, Ticket, MessageSquare, X, Check, MapPin, Navigation,
-  Bookmark, Clock, Heart, Edit3
+  Bookmark, Clock, Heart, Edit3, Menu, ShoppingBag, History, BookOpen
 } from "lucide-react";
 import MenuItemImage from "@/app/components/MenuItemImage";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import Magnet from "@/app/components/Magnet";
 // Fetch restaurant data for branding
 
@@ -39,72 +39,91 @@ const customizationOptions = [
 
 // CartItem Component
 function CartItem({ item, index, removingItemId, updateQuantity, removeFromCart, openItemEdit, handleSaveForLater }) {
+  const hasImage = item.image || item.imageUrl;
+
   return (
     <div
       key={item.menuItemId}
-      className={`bg-zinc-50 border border-zinc-100 rounded-2xl p-4 ${removingItemId === item.menuItemId
+      className={`mx-1 my-1.5 p-2 rounded-xl bg-white border transition-all duration-300 flex items-center gap-3 active:scale-[0.98] cursor-pointer ${
+        removingItemId === item.menuItemId
           ? 'animate-slide-out-left'
-          : 'animate-slide-up'
-        }`}
+          : 'border-red-500/30 shadow-[0_6px_12px_rgba(239,68,68,0.03)]'
+      }`}
       style={{
         animationDelay: removingItemId === item.menuItemId ? '0s' : `${index * 0.05}s`,
         animationFillMode: 'forwards'
       }}
     >
-      <div className="flex items-center justify-between gap-4">
-        {/* Details - Left Side */}
-        <div className="flex-1 min-w-0">
-          <h3 className="font-medium text-black text-sm truncate">{item.name}</h3>
-          <div className="flex flex-col gap-0.5 mt-1">
-            {item.itemNote && (
-              <p className="text-zinc-500 text-[10px] line-clamp-1">📝 {item.itemNote}</p>
-            )}
-            {item.customizations?.length > 0 && (
-              <p className="text-zinc-400 text-[10px]">
-                {item.customizations.map(c => customizationOptions.find(o => o.id === c)?.label).filter(Boolean).join(', ')}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Actions & Price - Right Side */}
-        <div className="flex items-center gap-4 shrink-0">
-          <div className="flex items-center gap-2 bg-white rounded-full px-2 py-1 border border-zinc-100 shadow-sm">
-            <button
-              onClick={() => updateQuantity(item.menuItemId, item.quantity - 1)}
-              className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-zinc-50 active:scale-95 transition-all"
-            >
-              <Minus size={12} className="text-zinc-400" />
-            </button>
-            <span className="text-xs font-bold text-black min-w-[12px] text-center">
-              <OdometerNumber value={item.quantity.toString()} />
+      {/* Left: Food Image or Professional Text Placeholder */}
+      <div className="w-12 h-12 rounded-lg overflow-hidden bg-zinc-50 border border-zinc-100/60 shrink-0 relative flex items-center justify-center">
+        {hasImage ? (
+          <img 
+            src={item.image || item.imageUrl} 
+            alt={item.name} 
+            className="w-full h-full object-cover transition-transform duration-500 hover:scale-115"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-zinc-50 px-1 text-center">
+            <span className="text-[6.5px] font-black tracking-tighter text-zinc-400 uppercase leading-none">
+              No Image
             </span>
-            <button
-              onClick={() => updateQuantity(item.menuItemId, item.quantity + 1)}
-              className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-zinc-50 active:scale-95 transition-all"
-            >
-              <Plus size={12} className="text-black" />
-            </button>
           </div>
-
-          <div className="text-right min-w-[60px]">
-            <div className="text-black font-bold text-sm flex items-baseline justify-end gap-0.5">
-              <span>₹</span>
-              <OdometerNumber value={(item.price * item.quantity).toFixed(0)} />
-            </div>
-          </div>
-
-          <button
-            onClick={() => removeFromCart(item.menuItemId)}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-300 hover:text-red-500 hover:bg-red-50 active:scale-90 transition-all"
-          >
-            <Trash2 size={16} />
-          </button>
+        )}
+        {/* Floating Price Tag over image */}
+        <div className="absolute bottom-0.5 right-0.5 bg-black/85 backdrop-blur-md px-1.5 py-0.5 rounded text-[7px] font-black tracking-wider text-white">
+          ₹{item.price}
         </div>
       </div>
+
+      {/* Center: Info Content */}
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-1.5 mb-0.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
+          <h3 className="text-[10px] font-black tracking-tight text-zinc-900 truncate uppercase">
+            {item.name}
+          </h3>
+        </div>
+        <p className="text-[8.5px] leading-snug text-zinc-400 font-semibold line-clamp-1">
+          {item.itemNote 
+            ? `📝 ${item.itemNote}` 
+            : item.customizations?.length > 0 
+              ? item.customizations.map(c => customizationOptions.find(o => o.id === c)?.label).filter(Boolean).join(', ') 
+              : 'Delicately prepared with hand-selected local premium fresh ingredients.'
+          }
+        </p>
+      </div>
+
+      {/* Right: Add / Count Controls & Trash */}
+      <div className="shrink-0 flex items-center justify-center pl-1 gap-2">
+        {/* Quantity Controls */}
+        <div className="flex flex-col items-center gap-0.5 bg-red-50/40 rounded-full p-0.5 border border-red-100/50">
+          <button
+            onClick={() => {
+              if (navigator.vibrate) navigator.vibrate(15);
+              updateQuantity(item.menuItemId, item.quantity + 1);
+            }}
+            className="w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center active:scale-90 transition-transform font-black text-[10px]"
+          >
+            +
+          </button>
+          <span className="text-[8.5px] font-black text-red-600 w-3 text-center leading-none">
+            <OdometerNumber value={item.quantity.toString()} />
+          </span>
+          <button
+            onClick={() => {
+              if (navigator.vibrate) navigator.vibrate(15);
+              updateQuantity(item.menuItemId, item.quantity - 1);
+            }}
+            className="w-5 h-5 rounded-full bg-white border border-red-200 text-red-500 flex items-center justify-center active:scale-90 transition-transform font-bold text-[10px]"
+          >
+            -
+          </button>
+        </div>
+
+      
+      </div>
     </div>
-  );
-}
+  );}
 // SavedItem Component
 function SavedItem({ item, index, addingToCartId, handleMoveToCart, removeFromSaved }) {
   return (
@@ -225,6 +244,7 @@ export default function CartPage() {
   const { tableId, cartId } = useParams();
   const router = useRouter();
   const cartContext = useCart();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const brandName = "Magnet Club & Restro";
   const brandingLoading = false;
@@ -942,22 +962,34 @@ export default function CartPage() {
         <div className="flex flex-col">
           <Magnet padding={50} magnetStrength={2}>
             <Link href="/">
-              <motion.h1
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
+              <motion.div
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 1.2, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                className="londrina-shadow-regular tracking-tighter uppercase leading-none inline-block cursor-pointer"
+                className="inline-block cursor-pointer"
               >
-                <span className="block text-4xl text-gold-gradient">
+                <span className="block text-2xl font-black tracking-[0.16em] text-zinc-950 uppercase leading-none font-sans select-none">
                   MANGET
                 </span>
-              </motion.h1>
+                <span className="block text-[8px] font-bold tracking-[0.25em] text-zinc-400 uppercase mt-1 font-sans select-none">
+                  CLUB & RESTRO
+                </span>
+              </motion.div>
             </Link>
           </Magnet>
         </div>
-        <Link href={`/Order/in/m/${tableId}`} className="w-10 h-10 rounded-full border border-zinc-100 flex items-center justify-center active:scale-95 transition-all bg-zinc-50">
-          <ArrowLeft size={18} className="text-black" />
-        </Link>
+        <Magnet padding={50} magnetStrength={2}>
+          <button
+            onClick={() => {
+              if (navigator.vibrate) navigator.vibrate(25);
+              setMenuOpen(true);
+            }}
+            className="w-10 h-10 rounded-xl bg-transparent text-zinc-950 flex items-center justify-center active:scale-90 hover:bg-zinc-50 transition-all cursor-pointer shrink-0"
+            aria-label="Open Menu"
+          >
+            <Menu size={22} className="text-zinc-950" />
+          </button>
+        </Magnet>
       </header>      <div className="max-w-lg mx-auto px-4 py-4">
         {/* Deposit Banner - show if has credit AND cart has items */}
         {(cart?.length || 0) > 0 && depositBalance > 0 && (
@@ -1592,6 +1624,120 @@ export default function CartPage() {
         </div>
       )}
 
+      {/* Dynamic Slide-Out Overlay Menu */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-100 bg-zinc-950/60 backdrop-blur-md flex items-end justify-center pointer-events-auto"
+            onClick={() => setMenuOpen(false)}
+          >
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 25, stiffness: 220 }}
+              className="w-full max-w-md bg-white rounded-t-[2.5rem] p-8 pb-10 flex flex-col gap-6 relative border-t border-zinc-100 shadow-[0_-12px_40px_rgba(0,0,0,0.15)]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Drag Handle Indicator */}
+              <div className="w-12 h-1 bg-zinc-200 rounded-full mx-auto -mt-2 mb-2" />
+
+              {/* Close Button */}
+              <button
+                onClick={() => {
+                  if (navigator.vibrate) navigator.vibrate(15);
+                  setMenuOpen(false);
+                }}
+                className="absolute top-6 right-6 w-8 h-8 rounded-full bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-500 active:scale-90 hover:text-black transition-all"
+              >
+                <X size={16} />
+              </button>
+
+              {/* Header Title */}
+              <div className="flex flex-col gap-1">
+                <span className="text-[10px] tracking-[0.25em] uppercase font-black text-red-500">
+                  Magnet Restro
+                </span>
+                <h2 className="text-2xl font-black uppercase tracking-tight text-zinc-900">
+                  Dine-In Options
+                </h2>
+              </div>
+
+              {/* Seating Info Badge */}
+              <div className="bg-zinc-50 border border-zinc-100 p-4 rounded-2xl flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-zinc-900 flex items-center justify-center text-white">
+                    <span className="text-xs font-black">#</span>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">Connected Seating</p>
+                    <p className="text-xs font-black text-zinc-900 uppercase">Table {tableId}</p>
+                  </div>
+                </div>
+                <div className="px-3 py-1 rounded-full bg-red-50 border border-red-100 text-red-600 text-[9px] font-black uppercase tracking-wider animate-pulse">
+                  Live Sync
+                </div>
+              </div>
+
+              {/* Navigation Options List */}
+              <div className="flex flex-col gap-2.5">
+                {/* Option 1: Main Menu */}
+                <button
+                  onClick={() => {
+                    if (navigator.vibrate) navigator.vibrate(30);
+                    setMenuOpen(false);
+                    router.push(`/Order/in/m/${tableId}`);
+                  }}
+                  className="w-full p-4 rounded-2xl bg-zinc-50 hover:bg-zinc-100 active:bg-zinc-200 border border-zinc-100/60 flex items-center justify-between transition-all group"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center group-hover:bg-red-500 transition-colors">
+                      <BookOpen size={18} />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-xs font-black uppercase tracking-tight text-zinc-900 group-hover:text-red-500 transition-colors">
+                        Browse Menu
+                      </p>
+                      <p className="text-[9px] font-medium text-zinc-400 mt-0.5">
+                        Back to main dishes, starters, and drinks selection
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-zinc-400 group-hover:translate-x-1 group-hover:text-red-500 transition-all font-black text-sm">→</span>
+                </button>
+
+                {/* Option 2: All Orders */}
+                <button
+                  onClick={() => {
+                    if (navigator.vibrate) navigator.vibrate(30);
+                    setMenuOpen(false);
+                    router.push("/Order/in/my-orders");
+                  }}
+                  className="w-full p-4 rounded-2xl bg-zinc-50 hover:bg-zinc-100 active:bg-zinc-200 border border-zinc-100/60 flex items-center justify-between transition-all group"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-red-50 text-red-500 flex items-center justify-center group-hover:bg-red-500 group-hover:text-white transition-colors">
+                      <ShoppingBag size={18} />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-xs font-black uppercase tracking-tight text-zinc-900 group-hover:text-red-500 transition-colors">
+                        All Orders
+                      </p>
+                      <p className="text-[9px] font-medium text-zinc-400 mt-0.5">
+                        Track live preparation and view past dining history
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-zinc-400 group-hover:translate-x-1 group-hover:text-red-500 transition-all font-black text-sm">→</span>
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       {/* Flying paper ball - transformed from button */}
       {(orderAnimationStage === 'loading' || orderAnimationStage === 'paper' || orderAnimationStage === 'flying') && (
         <div

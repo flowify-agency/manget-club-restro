@@ -203,7 +203,7 @@ export default function TicketVerifierPage() {
         {/* Header */}
         <div className="staff-header">
           <img src="/imgs/magnet-logo-white.svg" alt="Magnet" className="staff-logo" />
-          <h1 className="staff-title text-gold-gradient londrina-shadow-regular text-4xl">Ticket Verifier</h1>
+          <h1 className="staff-title text-emerald-gradient londrina-shadow-regular text-4xl">Ticket Verifier</h1>
           <p className="staff-subtitle">Admin Security Widget</p>
         </div>
 
@@ -334,7 +334,7 @@ export default function TicketVerifierPage() {
                           }}
                         >
                           <span className="result-detail-label">{detail.label}</span>
-                          <span className="result-detail-value" style={detail.mono ? { fontFamily: 'monospace', color: 'var(--color-gold)' } : undefined}>
+                          <span className="result-detail-value" style={detail.mono ? { fontFamily: 'monospace', color: '#10b829' } : undefined}>
                             {detail.value}
                           </span>
                         </motion.div>

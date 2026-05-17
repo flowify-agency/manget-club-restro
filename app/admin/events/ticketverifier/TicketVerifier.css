@@ -15,7 +15,7 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 50% 20%, rgba(215, 38, 56, 0.05) 0%, transparent 50%);
+    radial-gradient(ellipse at 50% 20%, rgba(16, 184, 41, 0.05) 0%, transparent 50%);
   pointer-events: none;
 }
 
@@ -44,6 +44,8 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   margin-bottom: 0.5rem;
+  color: #10b829;
+  text-shadow: 0 0 10px rgba(16, 184, 41, 0.3);
 }
 
 .staff-subtitle {
@@ -99,7 +101,7 @@
   left: 6px;
   width: calc(50% - 6px);
   height: calc(100% - 12px);
-  background: var(--color-gold);
+  background: #10b829;
   border-radius: 100px;
   z-index: 1;
   transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -142,8 +144,8 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(to bottom, transparent, var(--color-gold), transparent);
-  box-shadow: 0 0 20px var(--color-gold);
+  background: linear-gradient(to bottom, transparent, #10b829, transparent);
+  box-shadow: 0 0 20px #10b829;
   z-index: 10;
   pointer-events: none;
   animation: scanMove 2s ease-in-out infinite;
@@ -158,7 +160,7 @@
 
 .scanner-start-btn {
   padding: 12px 24px;
-  background: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-light) 100%);
+  background: linear-gradient(135deg, #10b829 0%, rgba(16, 184, 41, 0.8) 100%);
   color: white;
   border: none;
   border-radius: 10px;
@@ -172,7 +174,7 @@
 }
 
 .scanner-start-btn:hover {
-  box-shadow: 0 8px 25px rgba(215, 38, 56, 0.3);
+  box-shadow: 0 8px 25px rgba(16, 184, 41, 0.3);
 }
 
 /* ─── Manual Input ─── */
@@ -197,8 +199,8 @@
 }
 
 .manual-input:focus {
-  border-color: var(--color-gold);
-  box-shadow: 0 0 0 3px rgba(215, 38, 56, 0.1);
+  border-color: #10b829;
+  box-shadow: 0 0 0 3px rgba(16, 184, 41, 0.15);
 }
 
 .manual-input::placeholder {
@@ -209,7 +211,7 @@
 
 .manual-verify-btn {
   padding: 16px 24px;
-  background: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-light) 100%);
+  background: linear-gradient(135deg, #10b829 0%, rgba(16, 184, 41, 0.8) 100%);
   color: white;
   border: none;
   border-radius: 12px;
@@ -224,7 +226,7 @@
 }
 
 .manual-verify-btn:hover {
-  box-shadow: 0 8px 25px rgba(215, 38, 56, 0.3);
+  box-shadow: 0 8px 25px rgba(16, 184, 41, 0.3);
 }
 
 .manual-verify-btn:disabled {

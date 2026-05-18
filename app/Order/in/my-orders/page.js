@@ -76,8 +76,8 @@ export default function MyOrdersPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-dvh bg-white flex flex-col items-center justify-center text-black font-sans">
-        <div className="w-6 h-6 border-t border-black rounded-full animate-spin mb-4"></div>
+         <div className="h-[100dvh] bg-white text-black font-sans max-w-md mx-auto selection:bg-red-50 flex flex-col overflow-hidden relative">
+        <div className="loader-2" style={{margin:"auto"}}></div> 
       </div>
     );
   }

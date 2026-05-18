@@ -461,7 +461,7 @@ export const StaggeredMenu = ({
                       // Force a tiny delay so GSAP can start closing before the router completely unmounts/remounts the layout if needed
                       setTimeout(() => router.push(it.link), 50);
                     }}
-                    style={{ background: 'none', border: 'none', textAlign: 'left', width: '100%', padding: 0, cursor: 'pointer' }}
+                    style={{ background: 'none', border: 'none', textAlign: 'left', width: '100%', padding: '0 3.5rem 0 0', cursor: 'pointer' }}
                   >
                     <span className="sm-panel-itemLabel">{it.label}</span>
                   </button>

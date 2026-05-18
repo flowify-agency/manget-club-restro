@@ -14,6 +14,16 @@ const ReviewSchema = new mongoose.Schema({
 
 const Review = mongoose.models.Review || mongoose.model('Review', ReviewSchema);
 
+export async function GET(req) {
+  await dbConnect();
+  try {
+    const reviews = await Review.find({}).sort({ createdAt: -1 });
+    return NextResponse.json({ success: true, data: reviews });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
+
 export async function POST(req) {
   await dbConnect();
   try {

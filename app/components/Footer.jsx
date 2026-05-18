@@ -66,7 +66,7 @@ export default function Footer() {
                 <span className="w-0 h-px bg-gold transition-all duration-300 group-hover:w-4"></span>
                 Instagram
               </a>
-              <a href="#" className="text-sm md:text-base tracking-[0.2em] uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
+              <a href="/Reservations" className="text-sm md:text-base tracking-[0.2em] uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
                 <span className="w-0 h-px bg-gold transition-all duration-300 group-hover:w-4"></span>
                 Reservations
               </a>

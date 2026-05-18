@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import Script from 'next/script';
@@ -147,6 +147,68 @@ export default function TicketsPage() {
   const [maleCount, setMaleCount] = useState(1);
   const [femaleCount, setFemaleCount] = useState(0);
   const [paying, setPaying] = useState(false);
+
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [monthDays, setMonthDays] = useState([]);
+  const [firstDayOfWeek, setFirstDayOfWeek] = useState(0);
+
+  useEffect(() => {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = today.getMonth();
+    
+    // Get starting weekday of the 1st of the month (0 = Sun, 1 = Mon, ..., 6 = Sat)
+    const firstDayIndex = new Date(year, month, 1).getDay();
+    setFirstDayOfWeek(firstDayIndex);
+    
+    // Get total number of days in the current month
+    const totalDays = new Date(year, month + 1, 0).getDate();
+    
+    const days = [];
+    for (let d = 1; d <= totalDays; d++) {
+      days.push(new Date(year, month, d));
+    }
+    setMonthDays(days);
+  }, []);
+
+  const hasEventOnDate = (dateObj) => {
+    return events.some(evt => {
+      const d = new Date(evt.date);
+      return d.getDate() === dateObj.getDate() &&
+             d.getMonth() === dateObj.getMonth() &&
+             d.getFullYear() === dateObj.getFullYear();
+    });
+  };
+
+  const getEventsForDate = (dateObj) => {
+    if (!dateObj) return events;
+    return events.filter(evt => {
+      const d = new Date(evt.date);
+      return d.getDate() === dateObj.getDate() &&
+             d.getMonth() === dateObj.getMonth() &&
+             d.getFullYear() === dateObj.getFullYear();
+    });
+  };
+
+  const filteredEvents = getEventsForDate(selectedDate);
+
+  const eventsSectionRef = useRef(null);
+
+  const handleDateClick = (day) => {
+    const isSelected = selectedDate && 
+                       selectedDate.getDate() === day.getDate() &&
+                       selectedDate.getMonth() === day.getMonth() &&
+                       selectedDate.getFullYear() === day.getFullYear();
+    
+    if (isSelected) {
+      setSelectedDate(null);
+    } else {
+      setSelectedDate(day);
+      setTimeout(() => {
+        eventsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+  };
 
   useEffect(() => {
     fetchEvents();
@@ -337,11 +399,53 @@ export default function TicketsPage() {
           </motion.h1>
         </div>
 
+        {/* Monthly Calendar Grid */}
+        {!loading && events.length > 0 && (
+          <div className="max-w-[1200px] mx-auto px-8 mt-12 mb-6">
+            <p className="text-[10px] tracking-[0.2em] text-zinc-500 uppercase font-bold mb-4 text-center">
+              Select Experience Date — {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase()}
+            </p>
+            <div className="tickets-calendar-container">
+              <div className="calendar-weekdays">
+                {['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map((wd) => (
+                  <div key={wd} className="weekday-label">{wd}</div>
+                ))}
+              </div>
+              <div className="calendar-days-grid">
+                {/* Empty offset days */}
+                {Array.from({ length: firstDayOfWeek }).map((_, i) => (
+                  <div key={`empty-${i}`} className="calendar-day-cell empty" />
+                ))}
+                
+                {/* Month days */}
+                {monthDays.map((day, idx) => {
+                  const dayNum = day.getDate();
+                  const isSelected = selectedDate && 
+                                     selectedDate.getDate() === day.getDate() &&
+                                     selectedDate.getMonth() === day.getMonth() &&
+                                     selectedDate.getFullYear() === day.getFullYear();
+                  const isEventDay = hasEventOnDate(day);
+                  
+                  return (
+                    <div
+                      key={idx}
+                      onClick={() => handleDateClick(day)}
+                      className={`calendar-day-cell ${isSelected ? 'selected' : ''} ${isEventDay ? 'has-event' : ''}`}
+                    >
+                      {dayNum}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Events Grid */}
-        <div className="events-section">
+        <div ref={eventsSectionRef} className="events-section">
           {loading ? (
-            <div className="events-grid">
-              {[1, 2, 3].map(i => <SkeletonCard key={i} />)}
+            <div className="flex flex-col items-center justify-center py-16">
+              <div className="loader-2 loading-text loader-light" style={{ fontSize: '20px', paddingBottom: '6px' }} />
             </div>
           ) : events.length === 0 ? (
             <motion.div
@@ -354,9 +458,22 @@ export default function TicketsPage() {
               <h3>No Events Scheduled</h3>
               <p>Stay tuned — exciting experiences are on the way</p>
             </motion.div>
+          ) : !selectedDate ? (
+            // Do not show any event list or placeholder initially
+            null
+          ) : filteredEvents.length === 0 ? (
+            <motion.div
+              className="events-empty"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <div className="events-empty-icon">📅</div>
+              <h3>No Events Scheduled</h3>
+              <p>No experiences scheduled for this date. Select another date!</p>
+            </motion.div>
           ) : (
             <div className="events-grid">
-              {events.map((event, i) => (
+              {filteredEvents.map((event, i) => (
                 <EventCard 
                   key={event._id} 
                   event={event} 

@@ -5,6 +5,19 @@ import { NextResponse } from 'next/server';
 export async function GET(req) {
   await dbConnect();
   try {
+    // Self-healing database migration for MG test orders
+    try {
+      const mgOrders = await Order.find({ orderNumber: /^MG/ });
+      for (const ord of mgOrders) {
+        const count = await Order.countDocuments({ tableId: ord.tableId, _id: { $lt: ord._id } });
+        const sequence = String(count + 1).padStart(3, '0');
+        ord.orderNumber = `T${ord.tableId}-${sequence}`;
+        await ord.save();
+      }
+    } catch (migError) {
+      console.error("Migration error:", migError);
+    }
+
     const { searchParams } = new URL(req.url);
     const phone = searchParams.get('phone');
     const tableId = searchParams.get('tableId');

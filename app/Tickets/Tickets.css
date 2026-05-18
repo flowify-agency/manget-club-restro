@@ -674,3 +674,120 @@
     font-size: 3rem;
   }
 }
+
+/* ─── Premium Monthly Calendar Grid ─── */
+.tickets-calendar-container {
+  max-width: 480px;
+  margin: 2.5rem auto;
+  padding: 0.5rem;
+  background: transparent;
+  border: none;
+  backdrop-filter: none;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.weekday-label {
+  font-size: 0.65rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.calendar-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+}
+
+.calendar-day-cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  /* border-radius: 50%; */
+  border: 1px solid transparent;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  position: relative;
+}
+
+.calendar-day-cell:hover:not(.empty) {
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.calendar-day-cell.empty {
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Selected Day */
+.calendar-day-cell.selected {
+  background: white !important;
+  color: black !important;
+  font-weight: 800;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+}
+
+/* Day with Event - Shining Red Circle */
+@keyframes shine-red-circle {
+  0% {
+    box-shadow: 0 0 4px rgba(215, 38, 56, 0.3);
+    border-color: rgba(215, 38, 56, 0.4);
+    background: rgba(215, 38, 56, 0.05);
+  }
+  50% {
+    box-shadow: 0 0 14px rgba(215, 38, 56, 0.85);
+    border-color: rgba(215, 38, 56, 0.9);
+    background: rgba(215, 38, 56, 0.2);
+    color: white;
+  }
+  100% {
+    box-shadow: 0 0 4px rgba(215, 38, 56, 0.3);
+    border-color: rgba(215, 38, 56, 0.4);
+    background: rgba(215, 38, 56, 0.05);
+  }
+}
+
+.calendar-day-cell.has-event {
+  border-color: rgba(215, 38, 56, 0.5);
+  animation: shine-red-circle 2s infinite ease-in-out;
+  color: var(--color-gold-light);
+}
+
+.calendar-day-cell.has-event.selected {
+  background: #D72638 !important;
+  border-color: #D72638 !important;
+  color: white !important;
+  animation: none !important;
+  box-shadow: 0 0 15px rgba(215, 38, 56, 0.6) !important;
+}
+
+/* Small dot indicator under event day number */
+.calendar-day-cell.has-event::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  background-color: #D72638;
+  /* border-radius: 50%; */
+}
+
+.calendar-day-cell.has-event.selected::after {
+  background-color: white;
+}

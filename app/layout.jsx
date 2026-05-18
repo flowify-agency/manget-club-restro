@@ -14,9 +14,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   const menuItems = [
     { label: 'Home', ariaLabel: 'Go to home page', link: '/' },
-    { label: 'Event', ariaLabel: 'Learn about Magnet', link: '/#what-is-magnet' },
-    { label: 'Order', ariaLabel: 'Food Ordering', link: '/Order' },
+    { label: 'Orders', ariaLabel: 'Food Ordering', link: '/Order' },
     { label: 'Tickets', ariaLabel: 'Book Tickets', link: '/Tickets' },
+    { label: 'Bookings', ariaLabel: 'Table & Private Space Booking', link: '/Reservations' },
     { label: 'Contact', ariaLabel: 'Get in touch', link: '/Contact' },
   ];
 

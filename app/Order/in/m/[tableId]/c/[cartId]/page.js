@@ -759,8 +759,9 @@ export default function CartPage() {
   };
 
   useEffect(() => {
-    // No-op: table context is managed locally
-  }, [tableId]);
+    // Automatically trigger location verification immediately when the page opens
+    verifyLocation();
+  }, []);
 
   // Removed auto-redirect to /my-orders when activeOrder exists
 
@@ -945,9 +946,8 @@ export default function CartPage() {
   // Show loading while branding loads
   if (brandingLoading || !imagesLoaded) {
     return (
-      <div className="min-h-dvh bg-white flex flex-col items-center justify-center text-black font-sans">
-        <div className="w-6 h-6 border-t border-black rounded-full animate-spin mb-4"></div>
-        <div className="text-[10px] tracking-[0.2em] uppercase text-zinc-400 font-light">Loading</div>
+      <div className="h-dvh bg-white text-black font-sans max-w-md mx-auto selection:bg-red-50 flex flex-col overflow-hidden relative">
+        <div className="loader-2" style={{margin:"auto"}}></div> 
       </div>
     );
   }

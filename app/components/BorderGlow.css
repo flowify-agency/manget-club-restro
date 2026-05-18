@@ -33,6 +33,7 @@
   border-radius: inherit;
   transition: opacity 0.25s ease-out;
   z-index: -1;
+  will-change: opacity, transform;
 }
 
 .border-glow-card:not(:hover):not(.sweep-active)::before,

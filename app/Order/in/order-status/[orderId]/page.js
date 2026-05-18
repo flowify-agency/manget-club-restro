@@ -76,6 +76,18 @@ export default function OrderStatusPage() {
   const [showChat, setShowChat] = useState(false);
   const [chatMessage, setChatMessage] = useState("");
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [rating, setRating] = useState(0);
+  const [submittedRating, setSubmittedRating] = useState(false);
+
+  // Load rating persistence from localStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined' && orderId) {
+      const hasRated = localStorage.getItem(`rated_order_${orderId}`);
+      if (hasRated === "true") {
+        setSubmittedRating(true);
+      }
+    }
+  }, [orderId]);
   
   const handleRefresh = () => {
     setIsRefreshing(true);
@@ -99,9 +111,8 @@ export default function OrderStatusPage() {
 
   if (order === undefined) {
     return (
-      <div className="min-h-dvh bg-white flex flex-col items-center justify-center text-black font-sans">
-        <div className="w-6 h-6 border-t border-black rounded-full animate-spin mb-4"></div>
-        <div className="text-[10px] tracking-[0.2em] uppercase text-zinc-400 font-light">Loading Order</div>
+     <div className="h-[100dvh] bg-white text-black font-sans max-w-md mx-auto selection:bg-red-50 flex flex-col overflow-hidden relative">
+        <div className="loader-2" style={{margin:"auto"}}></div> 
       </div>
     );
   }
@@ -189,6 +200,7 @@ export default function OrderStatusPage() {
             </Link>
           </Magnet>
         </div>
+
         <Magnet padding={50} magnetStrength={2}>
           <button
             onClick={() => {
@@ -206,6 +218,14 @@ export default function OrderStatusPage() {
       <main className="max-w-md mx-auto px-6 py-8">
         {/* Status Hero */}
         <div className="mb-12 text-center animate-scale-in">
+          {/* Elegant Floating Order ID Badge */}
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-zinc-50 border border-zinc-100 mb-6 shadow-sm">
+            <span className="w-1.5 h-1.5 rounded-full bg-black animate-pulse" />
+            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-zinc-950">
+              Order #{order.orderNumber || order._id.slice(-4)}
+            </span>
+          </div>
+
           <div className="relative inline-block mb-6">
             <svg className="w-48 h-48 -rotate-90">
               <circle cx="96" cy="96" r="88" stroke="#f4f4f5" strokeWidth="2" fill="none" />
@@ -253,7 +273,7 @@ export default function OrderStatusPage() {
                     {step.label}
                   </p>
                   {isActive && idx === currentStepIndex && !isCompleted && (
-                    <p className="text-[10px] text-zinc-400 mt-0.5 font-medium animate-pulse">In Progress...</p>
+                    <div className="loader-3"></div>
                   )}
                   {idx < currentStepIndex && (
                     <p className="text-[10px] text-emerald-500 mt-0.5 font-bold uppercase tracking-tighter">Done</p>
@@ -428,6 +448,169 @@ export default function OrderStatusPage() {
                 </button>
               </div>
             </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Completed Order Cinematic Overlay */}
+      <AnimatePresence>
+        {isCompleted && (
+          <motion.div
+            initial={{ opacity: 0, y: 100 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 100 }}
+            transition={{ type: "spring", damping: 25, stiffness: 200 }}
+            className="fixed inset-0 z-100 bg-white flex flex-col justify-between"
+          >
+            {/* Header */}
+            <header className="shrink-0 px-6 py-4 flex items-center justify-between border-b border-zinc-100 bg-white sticky top-0">
+              <div className="flex flex-col">
+                <span className="block text-2xl font-black tracking-[0.16em] text-zinc-950 uppercase leading-none font-sans select-none">
+                  MANGET
+                </span>
+                <span className="block text-[8px] font-bold tracking-[0.25em] text-zinc-400 uppercase mt-1 font-sans select-none">
+                  CLUB & RESTRO
+                </span>
+              </div>
+              
+              {/* Order ID Badge on the far right */}
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full  shadow-sm select-none">
+                {/* <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> */}
+                <span className="text-[9px] font-black uppercase tracking-[0.18em] text-zinc-950">
+                   #{order.orderNumber || order._id.slice(-4)}
+                </span>
+              </div>
+            </header>
+
+            <main className="flex-1 max-w-md w-full mx-auto px-6 py-8 flex flex-col justify-center items-center text-center">
+              {/* Cinematic Green Tick Animation */}
+              <div className="relative mb-8">
+                {/* Outer concentric pulsing glow rings */}
+                <motion.div
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: [1, 1.25, 1], opacity: [0.15, 0, 0.15] }}
+                  transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+                  className="absolute inset-[-20px] rounded-full bg-emerald-500/10 pointer-events-none"
+                />
+                <motion.div
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: [1, 1.15, 1], opacity: [0.25, 0.05, 0.25] }}
+                  transition={{ repeat: Infinity, duration: 2, ease: "easeInOut", delay: 0.5 }}
+                  className="absolute inset-[-10px] rounded-full bg-emerald-500/15 pointer-events-none"
+                />
+                {/* Main green circle */}
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", damping: 15, stiffness: 180, delay: 0.2 }}
+                  className="w-24 h-24 rounded-full bg-emerald-50 border-2 border-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-100 text-emerald-500"
+                >
+                  <motion.svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth="3.5"
+                    stroke="currentColor"
+                    className="w-10 h-10"
+                  >
+                    <motion.path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M4.5 12.75l6 6 9-13.5"
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 0.6, ease: "easeOut", delay: 0.6 }}
+                    />
+                  </motion.svg>
+                </motion.div>
+              </div>
+
+              {/* Title & Message */}
+              <h2 className="text-2xl font-black uppercase tracking-tight text-zinc-900 mb-2">
+                Order Completed!
+              </h2>
+              <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mb-10 max-w-[280px]">
+                Order {order.orderNumber || order._id.slice(-4)} has been served. Thank you for dining with us!
+              </p>
+
+              {/* Rate Us Widget */}
+              <div className="w-full bg-zinc-50 border border-zinc-100 p-6 rounded-3xl mb-8">
+                <p className="text-[9px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-4">
+                  Rate Your Experience
+                </p>
+                
+                {submittedRating ? (
+                  <motion.p
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="text-xs font-black uppercase tracking-wider text-emerald-500 animate-pulse mt-2"
+                  >
+                    Thank you for your rating! ⭐
+                  </motion.p>
+                ) : (
+                  <div className="flex items-center justify-center gap-3">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        onClick={() => {
+                          if (navigator.vibrate) navigator.vibrate(35);
+                          setRating(star);
+                          setSubmittedRating(true);
+
+                          // Persist rating state locally
+                          try {
+                            localStorage.setItem(`rated_order_${orderId}`, "true");
+                          } catch (e) {}
+
+                          // Post review to MongoDB
+                          fetch('/api/reviews', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              restaurantId: 'manget',
+                              tableId: order.tableId,
+                              tableNumber: parseInt(order.tableId) || 0,
+                              enjoyed: star >= 4,
+                              feedback: `${star} Star Rating for Order #${order.orderNumber || order._id.slice(-4)}`
+                            })
+                          }).catch(() => {});
+                        }}
+                        className="p-1 transition-transform active:scale-125 hover:scale-110"
+                      >
+                        <Star
+                          size={32}
+                          className={`transition-colors ${
+                            rating >= star
+                              ? "text-amber-400 fill-amber-400 stroke-amber-500"
+                              : "text-zinc-300 fill-transparent"
+                          }`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Actions */}
+              <div className="w-full flex flex-col gap-3">
+                <button
+                  onClick={() => {
+                    if (navigator.vibrate) navigator.vibrate(50);
+                    handleReorder();
+                  }}
+                  className="w-full py-5 bg-zinc-950 hover:bg-black active:scale-[0.98] text-white rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] transition-all shadow-md shadow-zinc-100 flex items-center justify-center gap-2"
+                >
+                  Order Again <RefreshCw size={12} />
+                </button>
+                
+                <Link
+                  href={`/Order/in/m/${order.tableId}`}
+                  className="w-full py-4 border border-zinc-200 hover:bg-zinc-50 active:scale-[0.98] text-zinc-800 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] transition-all text-center"
+                >
+                  Back to Menu
+                </Link>
+              </div>
+            </main>
           </motion.div>
         )}
       </AnimatePresence>

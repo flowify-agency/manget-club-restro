@@ -112,6 +112,16 @@
   mask-image: url('/imgs/order-page/takeout.svg');
 }
 
+.table-booking-icon {
+  -webkit-mask-image: url('/imgs/tables.svg');
+  mask-image: url('/imgs/tables.svg');
+}
+
+.private-space-icon {
+  -webkit-mask-image: url('/imgs/party copy.svg');
+  mask-image: url('/imgs/party copy.svg');
+}
+
 .order-option-card span {
   font-family: var(--font-heading);
   font-size: 0.85rem;

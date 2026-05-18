@@ -12,18 +12,21 @@ export default function AdminDashboard() {
     todaySales: 0,
     recentOrders: []
   });
+  const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const [ordersRes, menuRes] = await Promise.all([
+        const [ordersRes, menuRes, reviewsRes] = await Promise.all([
           fetch("/api/orders"),
-          fetch("/api/menu?all=true")
+          fetch("/api/menu?all=true"),
+          fetch("/api/reviews")
         ]);
         
         const ordersData = await ordersRes.json();
         const menuData = await menuRes.json();
+        const reviewsData = await reviewsRes.json();
 
         if (ordersData.success && menuData.success) {
           const today = new Date().toDateString();
@@ -35,6 +38,9 @@ export default function AdminDashboard() {
             todaySales: todayOrders.reduce((acc, o) => acc + o.total, 0),
             recentOrders: ordersData.data.slice(0, 5)
           });
+        }
+        if (reviewsData.success) {
+          setReviews(reviewsData.data);
         }
         setLoading(false);
       } catch (error) {
@@ -151,6 +157,61 @@ export default function AdminDashboard() {
               desc="Access controls" 
             />
           </div>
+        </div>
+      </div>
+
+      {/* Customer Reviews Section */}
+      <div className="admin-panel max-w-none mt-8" style={{ background: 'rgba(10, 10, 10, 0.4)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.06)' }}>
+        <div className="flex justify-between items-center mb-6" style={{ borderBottom: '1px solid rgba(255,255,255,0.04)', paddingBottom: '1rem' }}>
+          <h2 className="mb-0!" style={{ border: 'none', padding: 0, margin: 0, fontSize: '1.1rem', fontFamily: 'inherit', fontWeight: '600' }}>Customer Reviews</h2>
+          <span style={{ fontSize: '10px', color: '#71717a', letterSpacing: '0.15em', fontWeight: 'bold' }}>
+            {reviews.length} TOTAL REVIEWS
+          </span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse" style={{ minWidth: '500px' }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                <th style={{ padding: '0.75rem 1rem', fontSize: '9px', fontWeight: 'bold', color: '#71717a', letterSpacing: '0.15em', textTransform: 'uppercase' }}>Table</th>
+                <th style={{ padding: '0.75rem 1rem', fontSize: '9px', fontWeight: 'bold', color: '#71717a', letterSpacing: '0.15em', textTransform: 'uppercase' }}>Sentiment</th>
+                <th style={{ padding: '0.75rem 1rem', fontSize: '9px', fontWeight: 'bold', color: '#71717a', letterSpacing: '0.15em', textTransform: 'uppercase' }}>Feedback Details</th>
+                <th style={{ padding: '0.75rem 1rem', fontSize: '9px', fontWeight: 'bold', color: '#71717a', letterSpacing: '0.15em', textTransform: 'uppercase' }}>Submitted At</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reviews.length === 0 ? (
+                <tr>
+                  <td colSpan="4" style={{ textAlign: 'center', padding: '2rem', color: '#71717a', fontSize: '0.85rem' }}>
+                    No customer reviews found.
+                  </td>
+                </tr>
+              ) : (
+                reviews.map((review) => (
+                  <tr key={review._id} style={{ borderBottom: '1px solid rgba(255,255,255,0.02)' }} className="hover:bg-white/2 transition-colors">
+                    <td style={{ padding: '1rem', fontSize: '0.85rem', fontWeight: 'bold', color: '#fff' }}>
+                      Table {review.tableId || review.tableNumber}
+                    </td>
+                    <td style={{ padding: '1rem' }}>
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[8px] font-bold uppercase tracking-wider border ${
+                        review.enjoyed 
+                          ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/5' 
+                          : 'border-red-500/30 text-red-400 bg-red-500/5'
+                      }`}>
+                        {review.enjoyed ? '😊 Satisfied' : '😞 Issues Reported'}
+                      </span>
+                    </td>
+                    <td style={{ padding: '1rem', fontSize: '0.85rem', color: '#a1a1aa' }}>
+                      {review.feedback || 'No written feedback provided.'}
+                    </td>
+                    <td style={{ padding: '1rem', fontSize: '10px', color: '#71717a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      {new Date(review.createdAt).toLocaleDateString()} at {new Date(review.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

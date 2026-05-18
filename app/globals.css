@@ -361,3 +361,67 @@ body {
 .mobile-glow {
   background: radial-gradient(ellipse at center, rgba(155, 89, 240, 0.25) 0%, rgba(215, 38, 56, 0.1) 40%, transparent 70%);
 }
+.loader-2 {
+  --s: 25px;
+  --g: 5px;  
+  
+  height: calc(1.353*var(--s) + var(--g));
+  aspect-ratio: 3;
+  display: grid;
+  justify-items: end;
+  overflow: hidden;
+  --_m: linear-gradient(90deg,#0000,#000 15px calc(100% - 15px),#0000);
+  -webkit-mask: var(--_m);
+          mask: var(--_m);
+}
+.loader-2:before { 
+  content: "";
+  width: calc(4*100%/3);
+  background:
+  conic-gradient(from -90deg at var(--s) calc(0.353*var(--s)),
+      #fff 135deg,#666 0 270deg,#aaa 0); 
+  --_m:
+    linear-gradient(to bottom right,
+       #0000 calc(0.25*var(--s)),#000 0 calc(100% - calc(0.25*var(--s)) - 1.414*var(--g)),#0000 0),
+    conic-gradient(from -90deg at right var(--g) bottom var(--g),#000 90deg,#0000 0);
+   -webkit-mask: var(--_m);
+           mask: var(--_m);
+  background-size:   calc(100%/4) 100%;
+  -webkit-mask-size: calc(100%/4) 100%;
+          mask-size: calc(100%/4) 100%;
+  -webkit-mask-composite: source-in;
+          mask-composite: intersect;
+  animation: l8 1s infinite linear;
+}
+@keyframes l8 {
+  to {transform:translate(calc(100%/4))}
+}
+
+.loader-3 {
+  width: fit-content;
+  padding-bottom: 3px;
+  font-weight: bold;
+  font-family: monospace;
+  font-size: 11px;
+  overflow: hidden;
+  color: #0000;
+  text-shadow: 0 0 0 #000,15ch 0 0 #000;
+  background: linear-gradient(#000 0 0) bottom left/0% 2px no-repeat;
+  animation: l14 1.5s infinite;
+  display: block;
+  margin-top: 4px;
+}
+.loader-3:before {
+  content: "In Progress...";
+}
+.loader-3.loading-text:before {
+  content: "Loading...";
+}
+.loader-3.loader-light {
+  text-shadow: 0 0 0 #fff, 15ch 0 0 #fff;
+  background: linear-gradient(#fff 0 0) bottom left/0% 2px no-repeat;
+}
+@keyframes l14 {
+    80%  {text-shadow:    0  0 0 #000,15ch 0 0 #000;background-size:100% 2px}
+    100% {text-shadow: -15ch 0 0 #000,0    0 0 #000}
+}

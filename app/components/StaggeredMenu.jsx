@@ -454,6 +454,7 @@ export const StaggeredMenu = ({
                   <button 
                     className="sm-panel-item" 
                     aria-label={it.ariaLabel} 
+                    tabIndex={open ? 0 : -1}
                     data-index={idx + 1} 
                     onClick={(e) => {
                       e.preventDefault();
@@ -482,7 +483,7 @@ export const StaggeredMenu = ({
               <ul className="sm-socials-list" role="list">
                 {socialItems.map((s, i) => (
                   <li key={s.label + i} className="sm-socials-item">
-                    <a href={s.link} target="_blank" rel="noopener noreferrer" className="sm-socials-link">
+                    <a href={s.link} target="_blank" rel="noopener noreferrer" className="sm-socials-link" tabIndex={open ? 0 : -1}>
                       {s.label}
                     </a>
                   </li>

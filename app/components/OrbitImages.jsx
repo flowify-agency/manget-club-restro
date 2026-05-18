@@ -5,6 +5,7 @@
 
 import { useMemo, useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
+import Image from 'next/image';
 import './OrbitImages.css';
 
 function generateEllipsePath(cx, cy, rx, ry) {
@@ -187,13 +188,14 @@ export default function OrbitImages({
   const containerHeight = responsive ? 'auto' : (typeof height === 'number' ? height : (typeof width === 'number' ? width : 'auto'));
 
   const items = images.map((src, index) => (
-    <img
+    <Image
       key={src}
       src={src}
       alt={`${altPrefix} ${index + 1}`}
       draggable={false}
-      className="orbit-image"
-      style={{ borderRadius: '50%' }}
+      className="orbit-image rounded-full object-cover"
+      width={itemSize}
+      height={itemSize}
     />
   ));
 

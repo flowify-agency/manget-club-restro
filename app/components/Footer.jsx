@@ -33,7 +33,10 @@ export default function Footer() {
             <div className="mt-12">
               <p className="text-text-muted text-xs md:text-sm tracking-[0.2em] uppercase leading-loose">
                 Ground Floor, G V Mall<br />
-                Heart of Patna, Boring Road, 800001
+                Boring Rd, Patna, Bihar 800001
+              </p>
+              <p className="text-text-primary text-xs md:text-sm tracking-[0.1em] mt-2">
+                Phone: +91 92412 21332
               </p>
             </div>
           </div>
@@ -44,15 +47,25 @@ export default function Footer() {
               Explore
             </h4>
             <nav className="flex flex-col gap-6">
-              {['Dining', 'Club', 'Events'].map((link) => (
-                <a href={`/#${link.toLowerCase()}`} key={link} className="text-sm md:text-base tracking-[0.2em] uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
-                  <span className="w-0 h-px bg-gold transition-all duration-300 group-hover:w-4"></span>
-                  {link}
-                </a>
-              ))}
-              <a href="/Order" className="text-sm md:text-base tracking-[0.2em] uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
+              <a href="/#dining" className="text-sm md:text-base tracking-[0.1em] uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
                 <span className="w-0 h-px bg-gold transition-all duration-300 group-hover:w-4"></span>
-                Order Online
+                Fine Dining Menu
+              </a>
+              <a href="/#club" className="text-sm md:text-base tracking-[0.1em] uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
+                <span className="w-0 h-px bg-gold transition-all duration-300 group-hover:w-4"></span>
+                Nightclub Events Patna
+              </a>
+              <a href="/#events" className="text-sm md:text-base tracking-[0.1em] uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
+                <span className="w-0 h-px bg-gold transition-all duration-300 group-hover:w-4"></span>
+                Private Parties
+              </a>
+              <a href="/Order" className="text-sm md:text-base tracking-widest uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
+                <span className="w-0 h-px bg-gold transition-all duration-300 group-hover:w-4"></span>
+                Order Food Online
+              </a>
+              <a href="/Blog" className="text-sm md:text-base tracking-widest uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
+                <span className="w-0 h-px bg-gold transition-all duration-300 group-hover:w-4"></span>
+                The Magnet Blog
               </a>
             </nav>
           </div>
@@ -62,17 +75,29 @@ export default function Footer() {
               Connect
             </h4>
             <nav className="flex flex-col gap-6">
-              <a href="#" className="text-sm md:text-base tracking-[0.2em] uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
+              <a href="https://instagram.com" className="text-sm md:text-base tracking-[0.1em] uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
                 <span className="w-0 h-px bg-gold transition-all duration-300 group-hover:w-4"></span>
                 Instagram
               </a>
-              <a href="/Reservations" className="text-sm md:text-base tracking-[0.2em] uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
+              <a href="/Reservations" className="text-sm md:text-base tracking-[0.1em] uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
                 <span className="w-0 h-px bg-gold transition-all duration-300 group-hover:w-4"></span>
-                Reservations
+                Book Table Patna
               </a>
-              <a href="#" className="text-sm md:text-base tracking-[0.2em] uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
+              <a href="/Contact" className="text-sm md:text-base tracking-widest uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
                 <span className="w-0 h-px bg-gold transition-all duration-300 group-hover:w-4"></span>
-                Contact
+                Contact & Map
+              </a>
+              <a href="/FAQ" className="text-sm md:text-base tracking-widest uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
+                <span className="w-0 h-px bg-gold transition-all duration-300 group-hover:w-4"></span>
+                FAQ
+              </a>
+              <a href="https://zomato.com" target="_blank" rel="noopener noreferrer" className="text-sm md:text-base tracking-widest uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
+                <span className="w-0 h-px bg-gold transition-all duration-300 group-hover:w-4"></span>
+                Zomato
+              </a>
+              <a href="https://swiggy.com" target="_blank" rel="noopener noreferrer" className="text-sm md:text-base tracking-[0.1em] uppercase text-text-secondary hover:text-white hover:translate-x-2 transition-all duration-300 w-fit flex items-center gap-2 group">
+                <span className="w-0 h-px bg-gold transition-all duration-300 group-hover:w-4"></span>
+                Swiggy
               </a>
             </nav>
           </div>

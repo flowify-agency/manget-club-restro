@@ -98,7 +98,7 @@ export default function HeroSection() {
         >
           <span className="inline-flex items-center gap-3 text-text-muted text-xs sm:text-sm tracking-[0.4em] uppercase font-heading">
             <span className="w-8 h-px bg-gold/40" />
-            An experience like no other
+            An experience like no other in the heart of Patna
             <span className="w-8 h-px bg-gold/40" />
           </span>
         </motion.div>
@@ -111,7 +111,8 @@ export default function HeroSection() {
             transition={{ duration: 1.2, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className=" londrina-shadow-regular  tracking-tighter uppercase leading-none inline-block"
           >
-            <span className="block text-5xl londrina-shadow-regular sm:text-7xl md:text-8xl lg:text-[10rem] text-gold-gradient" >
+            <span className="sr-only">Best Restaurant & Club in Patna - Magnet</span>
+            <span className="block text-5xl londrina-shadow-regular sm:text-7xl md:text-8xl lg:text-[10rem] text-gold-gradient" aria-hidden="true" >
               MAGNET
             </span>
           </motion.h1>

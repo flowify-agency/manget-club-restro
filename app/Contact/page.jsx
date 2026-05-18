@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import Image from 'next/image';
 import './Contact.css';
 
 // ─── UPDATE THESE ───────────────────────────────────────────────
@@ -43,7 +44,13 @@ export default function ContactPage() {
       <div className="contact-page">
         {/* Hero */}
         <div className="contact-hero">
-          <img src="/imgs/dark-map-boring-rd.webp" alt="Map Background" className="contact-hero-bg" />
+          <Image 
+            src="/imgs/dark-map-boring-rd.webp" 
+            alt="Map showing location of Magnet Club & Restro on Boring Road, Patna" 
+            fill
+            className="contact-hero-bg object-cover" 
+            priority
+          />
           <div className="contact-hero-grid" />
           <div className="contact-hero-glow" />
           <motion.div

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useEffect } from 'react';
+import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import BlurText from './BlurText';
@@ -122,6 +123,28 @@ export default function FeaturesSection() {
             direction="bottom"
             className="mt-6 text-lg md:text-xl arimo-700 text-text-secondary font-body ml-auto max-w-lg justify-end"
           />
+          <div className="mt-8 flex justify-end">
+            <Link 
+              href="/Tickets"
+              className="inline-flex items-center gap-3 px-6 py-3.5 bg-neutral-900/80 backdrop-blur-xs border border-white/10 hover:border-[#D72638] text-white text-xs md:text-sm font-semibold tracking-wider uppercase rounded-full transition-all duration-300 hover:shadow-[0_0_25px_rgba(215,38,56,0.45)] group pointer-events-auto"
+              style={{ fontFamily: "'Syncopate', sans-serif" }}
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D72638] opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#D72638]"></span>
+              </span>
+              <span>Book your tickets</span>
+              <svg 
+                className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform duration-300" 
+                fill="none" 
+                stroke="currentColor" 
+                strokeWidth="2" 
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </Link>
+          </div>
         </div>
       </div>
       
@@ -135,22 +158,44 @@ export default function FeaturesSection() {
         <div className="absolute top-0 left-0 right-0 h-40 bg-linear-to-b from-void to-transparent z-0" />
         <div className="absolute bottom-0 left-0 right-0 h-40 bg-linear-to-t from-void to-transparent z-0" />
 
-        <div className="relative z-10 w-full max-w-2xl feature-content text-left pl-6 md:pl-24">
+        <div className="relative z-10 w-full max-w-2xl feature-content text-left  md:pl-24">
           <div style={{ fontFamily: "'Syncopate', sans-serif" }}>
             <BlurText 
               text="In the Heart of the City" 
               delay={200} 
               direction="bottom"
-              className="mt-6 text-5xl md:text-5xl text-white londrina-shadow-regular ml-auto max-w-lg justify-end" 
+              className="mt-6 text-5xl md:text-5xl text-white londrina-shadow-regular ml-auto max-w-lg justify-start" 
             />
           </div>
           <BlurText 
-            text="     Located in the heart of Patna — easily reachable    from every corner of the city.
-                                         G.V 𝘔𝘢𝘭𝘭, 𝘉𝘰𝘳𝘪𝘯𝘨 𝘙𝘰𝘢𝘥, 𝘗𝘢𝘵𝘯𝘢"
+            text="Located in the heart of Patna — easily reachable    from every corner of the city.
+G.V 𝘔𝘢𝘭𝘭, 𝘉𝘰𝘳𝘪𝘯𝘨 𝘙𝘰𝘢𝘥, 𝘗𝘢𝘵𝘯𝘢"
             delay={40}
             direction="bottom"
-            className="mt-6 text-lg md:text-xl arimo-700 text-text-secondary font-body ml-auto max-w-lg justify-end"
+            className="mt-6 text-lg md:text-xl arimo-700 text-text-secondary font-body ml-auto max-w-lg justify-start"
           />
+          <div className="mt-8 ml-16 flex justify-start">
+            <Link 
+              href="/Reservations"
+              className="inline-flex items-center gap-3 px-6 py-3.5 bg-neutral-900/80 backdrop-blur-xs border border-white/10 hover:border-[#D4AF37] text-white text-xs md:text-sm font-semibold tracking-wider uppercase rounded-full transition-all duration-300 hover:shadow-[0_0_25px_rgba(212,175,55,0.45)] group pointer-events-auto"
+              style={{ fontFamily: "'Syncopate', sans-serif" }}
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4AF37] opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#D4AF37]"></span>
+              </span>
+              <span>Book your table / Parties </span>
+              <svg 
+                className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform duration-300" 
+                fill="none" 
+                stroke="currentColor" 
+                strokeWidth="2" 
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -184,6 +229,28 @@ export default function FeaturesSection() {
             direction="bottom"
             className="mt-6 text-lg justify-start md:text-xl text-text-secondary arimo-700 ml-auto max-w-lg "
           />
+          <div className="mt-8 mr-10 flex justify-end">
+            <Link 
+              href="/Order"
+              className="inline-flex items-center gap-3 px-6 py-3.5 bg-neutral-900/80 backdrop-blur-xs border border-white/10 hover:border-white text-white text-xs md:text-sm font-semibold tracking-wider uppercase rounded-full transition-all duration-300 hover:shadow-[0_0_25px_rgba(255,255,255,0.45)] group pointer-events-auto"
+              style={{ fontFamily: "'Syncopate', sans-serif" }}
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+              </span>
+              <span>start Ordering</span>
+              <svg 
+                className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform duration-300" 
+                fill="none" 
+                stroke="currentColor" 
+                strokeWidth="2" 
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -227,32 +294,34 @@ export default function FeaturesSection() {
             className="text-3xl md:text-5xl text-white font-medium  arimo-700  ns-regular uppercase tracking-widest text-center" 
           />
           <div className="flex flex-col md:flex-row gap-12 md:gap-32">
-            <button 
-            className="text-5xl md:text-7xl font-black text-white hover:text-gold-gradient hover:scale-110 transition-all duration-300 pixelify-sans-regular drop-shadow-xl"
-            onMouseEnter={() => {
-              window.dispatchEvent(new CustomEvent('magnet-speed', { detail: { speed: 20 } }));
-              // window.dispatchEvent(new CustomEvent('magnet-offset', { detail: { x: -250 } }));
-            }}
-            onMouseLeave={() => {
-              window.dispatchEvent(new CustomEvent('magnet-speed', { detail: { speed: 0.5 } }));
-              // window.dispatchEvent(new CustomEvent('magnet-offset', { detail: { x: 0 } }));
-            }}
-          >
-            DINING
-          </button>
-          <button 
-            className="text-5xl md:text-7xl font-black text-white hover:text-neon-gradient hover:scale-110 transition-all  bitcount-grid-double-heading duration-300 pixelify-sans-regular drop-shadow-xl"
-            onMouseEnter={() => {
-              window.dispatchEvent(new CustomEvent('magnet-speed', { detail: { speed: 20 } }));
-              // window.dispatchEvent(new CustomEvent('magnet-offset', { detail: { x: 250 } }));
-            }}
-            onMouseLeave={() => {
-              window.dispatchEvent(new CustomEvent('magnet-speed', { detail: { speed: 0.5 } }));
-              // window.dispatchEvent(new CustomEvent('magnet-offset', { detail: { x: 0 } }));
-            }}
-          >
-            CLUB
-          </button>
+            <Link 
+              href="/Order"
+              className="text-5xl md:text-7xl font-black text-white hover:text-gold-gradient hover:scale-110 transition-all duration-300 londrina-shadow-regular drop-shadow-xl cursor-pointer"
+              onMouseEnter={() => {
+                window.dispatchEvent(new CustomEvent('magnet-speed', { detail: { speed: 20 } }));
+                // window.dispatchEvent(new CustomEvent('magnet-offset', { detail: { x: -250 } }));
+              }}
+              onMouseLeave={() => {
+                window.dispatchEvent(new CustomEvent('magnet-speed', { detail: { speed: 0.5 } }));
+                // window.dispatchEvent(new CustomEvent('magnet-offset', { detail: { x: 0 } }));
+              }}
+            >
+              DINE-IN
+            </Link>
+            <Link 
+              href="/Tickets"
+              className="text-5xl md:text-7xl font-black text-white hover:text-neon-gradient hover:scale-110 transition-all bitcount-grid-double-heading duration-300 pixelify-sans-regular drop-shadow-xl cursor-pointer"
+              onMouseEnter={() => {
+                window.dispatchEvent(new CustomEvent('magnet-speed', { detail: { speed: 20 } }));
+                // window.dispatchEvent(new CustomEvent('magnet-offset', { detail: { x: 250 } }));
+              }}
+              onMouseLeave={() => {
+                window.dispatchEvent(new CustomEvent('magnet-speed', { detail: { speed: 0.5 } }));
+                // window.dispatchEvent(new CustomEvent('magnet-offset', { detail: { x: 0 } }));
+              }}
+            >
+              CLUB
+            </Link>
           </div>
         </div>
         <div className="absolute bottom-8 left-0 w-full z-30 pointer-events-auto overflow-hidden text-white" style={{ height: '80px' }}>

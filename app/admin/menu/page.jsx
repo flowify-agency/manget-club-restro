@@ -135,71 +135,170 @@ export default function AdminMenuPage() {
 
   const handleAddCategory = async (e) => {
     e.preventDefault();
-    if (!newCatName.trim()) return;
+    const trimmedName = newCatName.trim();
+    if (!trimmedName) return;
+
     setCatAdding(true);
     setCatError('');
-    const res = await fetch('/api/categories', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: newCatName.trim() }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      setCategories(prev => [...prev, data.data].sort((a, b) => a.name.localeCompare(b.name)));
-      setMenuData(prev => ({ ...prev, category: data.data.name }));
-      closeCatModal();
-    } else {
-      setCatError(data.error || 'Could not add category');
+
+    const tempId = 'temp_cat_' + Date.now();
+    const tempCat = { _id: tempId, name: trimmedName };
+    const originalCategories = [...categories];
+
+    // Instantly update UI and close modal
+    setCategories(prev => [...prev, tempCat].sort((a, b) => a.name.localeCompare(b.name)));
+    setMenuData(prev => ({ ...prev, category: trimmedName }));
+    closeCatModal();
+
+    try {
+      const res = await fetch('/api/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: trimmedName }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to add category');
+      
+      // Update with the real database category data (and id)
+      setCategories(prev => prev.map(cat => cat._id === tempId ? data.data : cat));
+    } catch (err) {
+      console.error('Failed to add category, rolling back:', err);
+      setCategories(originalCategories);
+      alert('Could not add category: ' + err.message);
+    } finally {
+      setCatAdding(false);
     }
-    setCatAdding(false);
   };
 
   const handleAddMenu = async (e) => {
     e.preventDefault();
     setMenuSubmitting(true);
-    const res = await fetch('/api/menu', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...menuData, price: Number(menuData.price) }),
-    });
-    if (res.ok) {
-      setMenuData({ name: '', category: menuData.category, price: '', description: '', isVeg: true, isAvailable: true });
-      setMenuSuccess(true);
-      setTimeout(() => setMenuSuccess(false), 2500);
-      fetchData();
+
+    const tempId = 'temp_menu_' + Date.now();
+    const newItem = {
+      _id: tempId,
+      name: menuData.name,
+      category: menuData.category,
+      price: Number(menuData.price),
+      description: menuData.description,
+      isVeg: menuData.isVeg,
+      isAvailable: menuData.isAvailable
+    };
+
+    const originalItems = [...items];
+
+    // Instantly update UI
+    setItems(prev => [...prev, newItem]);
+    
+    // Save current form values for potential rollback
+    const savedMenuData = { ...menuData };
+    
+    // Clear inputs and show success instantly
+    setMenuData({ name: '', category: menuData.category, price: '', description: '', isVeg: true, isAvailable: true });
+    setMenuSuccess(true);
+    setTimeout(() => setMenuSuccess(false), 2500);
+
+    try {
+      const res = await fetch('/api/menu', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...savedMenuData, price: Number(savedMenuData.price) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to add menu item');
+      
+      // Replace temporary item with real database item
+      setItems(prev => prev.map(item => item._id === tempId ? data.data : item));
+    } catch (err) {
+      console.error('Failed to add menu item, rolling back:', err);
+      setItems(originalItems);
+      setMenuData(savedMenuData); // restore inputs
+      alert('Could not add menu item: ' + err.message);
+    } finally {
+      setMenuSubmitting(false);
     }
-    setMenuSubmitting(false);
   };
 
   const handleAddTable = async (e) => {
     e.preventDefault();
     setTableSubmitting(true);
-    const res = await fetch('/api/tables', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...tableData, seatingCapacity: Number(tableData.seatingCapacity) }),
-    });
-    if (res.ok) {
-      setTableData({ tableNumber: '', seatingCapacity: '' });
-      setTableSuccess(true);
-      setTimeout(() => setTableSuccess(false), 2500);
-      fetchData();
+
+    const tempId = 'temp_table_' + Date.now();
+    const newTable = {
+      _id: tempId,
+      tableNumber: tableData.tableNumber,
+      seatingCapacity: Number(tableData.seatingCapacity)
+    };
+
+    const originalTables = [...tables];
+
+    // Instantly update UI
+    setTables(prev => [...prev, newTable]);
+    
+    // Save current form values for potential rollback
+    const savedTableData = { ...tableData };
+
+    // Clear form inputs and show success instantly
+    setTableData({ tableNumber: '', seatingCapacity: '' });
+    setTableSuccess(true);
+    setTimeout(() => setTableSuccess(false), 2500);
+
+    try {
+      const res = await fetch('/api/tables', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...savedTableData, seatingCapacity: Number(savedTableData.seatingCapacity) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to add table');
+
+      setTables(prev => prev.map(t => t._id === tempId ? data.data : t));
+    } catch (err) {
+      console.error('Failed to add table, rolling back:', err);
+      setTables(originalTables);
+      setTableData(savedTableData);
+      alert('Could not add table: ' + err.message);
+    } finally {
+      setTableSubmitting(false);
     }
-    setTableSubmitting(false);
   };
 
   const handleDeleteTable = async (id) => {
+    const originalTables = [...tables];
     setDeletingId(id);
-    await fetch(`/api/tables/${id}`, { method: 'DELETE' });
-    fetchData();
-    setDeletingId(null);
+
+    // Instantly remove table from UI
+    setTables(prev => prev.filter(t => t._id !== id));
+
+    try {
+      const res = await fetch(`/api/tables/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Failed to delete table');
+    } catch (err) {
+      console.error('Failed to delete table, rolling back:', err);
+      setTables(originalTables);
+      alert('Could not remove table. Please try again.');
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const handleDeleteMenu = async (id) => {
+    const originalItems = [...items];
     setDeletingId(id);
-    await fetch(`/api/menu/${id}`, { method: 'DELETE' });
-    fetchData();
-    setDeletingId(null);
+
+    // Instantly remove item from UI
+    setItems(prev => prev.filter(item => item._id !== id));
+
+    try {
+      const res = await fetch(`/api/menu/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Failed to delete menu item');
+    } catch (err) {
+      console.error('Failed to delete menu item, rolling back:', err);
+      setItems(originalItems);
+      alert('Could not remove menu item. Please try again.');
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const toggleAvailability = async (id, currentStatus) => {

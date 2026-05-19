@@ -115,15 +115,14 @@ export default function MagnetCorner() {
     const initScrollTriggers = () => {
       const whatIsMagnet = document.querySelector('#what-is-magnet');
       const featuresSection = document.querySelector('#features-section');
-      const footerNode = document.querySelector('footer');
 
-      if (!whatIsMagnet || !featuresSection || !footerNode) {
+      if (!whatIsMagnet || !featuresSection) {
         requestAnimationFrame(initScrollTriggers);
         return;
       }
 
       ctx = gsap.context(() => {
-        gsap.set(el, { width: 80, height: 80, x: 0, y: 0 });
+        gsap.set(el, { width: 80, height: 80, x: 0, y: 0, opacity: 1, scale: 1 });
         gsap.set(ring, { opacity: 1 });
 
         const getTargetSize = () => window.innerWidth < 768 ? 300 : 500;
@@ -210,26 +209,21 @@ export default function MagnetCorner() {
           duration: 1,
         });
 
-        // Chunk 5: Footer -> Magnet scrolls up with the page using marginTop to avoid conflict with y
-        if (footerNode) {
-          const footerTl = gsap.timeline({
+        // Chunk 5: Fade out when scrolling past features section into SEO/Footer
+        gsap.fromTo(el,
+          { opacity: 1, scale: 1 },
+          {
+            opacity: 0,
+            scale: 0.8,
             scrollTrigger: {
-              trigger: footerNode,
-              start: 'top bottom',
-              end: 'bottom bottom',
-              scrub: true, // perfectly stick to the page scroll
+              trigger: '#features-section',
+              start: 'bottom bottom',
+              end: 'bottom+=500 bottom',
+              scrub: true,
               invalidateOnRefresh: true,
             }
-          });
-          footerTl.fromTo(el,
-            { marginTop: 0 },
-            {
-              marginTop: () => -footerNode.offsetHeight,
-              ease: 'none',
-              immediateRender: false
-            }
-          );
-        }
+          }
+        );
       });
 
       // Refresh ScrollTrigger to ensure correct calculations after DOM paints

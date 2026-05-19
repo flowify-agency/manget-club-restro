@@ -8,7 +8,7 @@ import {
   Trash2, Plus, Minus, CreditCard, Banknote,
   UserRound, ArrowLeft,
   ChevronRight, Ticket, MessageSquare, X, Check, MapPin, Navigation,
-  Bookmark, Clock, Heart, Edit3, Menu, ShoppingBag, History, BookOpen
+  Bookmark, Clock, Heart, Edit3, Menu, ShoppingBag, History, BookOpen, Home
 } from "lucide-react";
 import MenuItemImage from "@/app/components/MenuItemImage";
 import { motion, AnimatePresence } from "motion/react";
@@ -723,10 +723,11 @@ export default function CartPage() {
     try {
       // Hardcoded restaurant location for Magnet Club & Restro
       const restaurantLocation = {
-        // lat: 25.612666,
-        // lng: 85.1159464,
-        lat: 25.625860,
-        lng: 85.113950,
+
+        lat: 25.612847,
+        lng: 85.1186815,
+        // lat: 25.625860,
+        // lng: 85.113950,
         radius: 100, // 100 meters radius
         name: "Magnet Club & Restro"
       };
@@ -1728,6 +1729,31 @@ export default function CartPage() {
                       </p>
                       <p className="text-[9px] font-medium text-zinc-400 mt-0.5">
                         Track live preparation and view past dining history
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-zinc-400 group-hover:translate-x-1 group-hover:text-red-500 transition-all font-black text-sm">→</span>
+                </button>
+
+                {/* Option 3: Take Me Home */}
+                <button
+                  onClick={() => {
+                    if (navigator.vibrate) navigator.vibrate(30);
+                    setMenuOpen(false);
+                    router.push("/");
+                  }}
+                  className="w-full p-4 rounded-2xl bg-zinc-50 hover:bg-zinc-100 active:bg-zinc-200 border border-zinc-100/60 flex items-center justify-between transition-all group"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center group-hover:bg-red-500 transition-colors">
+                      <Home size={18} />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-xs font-black uppercase tracking-tight text-zinc-900 group-hover:text-red-500 transition-colors">
+                        Take Me Home
+                      </p>
+                      <p className="text-[9px] font-medium text-zinc-400 mt-0.5">
+                        Back to main landing page and reservations
                       </p>
                     </div>
                   </div>

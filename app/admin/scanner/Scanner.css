@@ -1,0 +1,301 @@
+/* Premium Tech-Noir HUD QR Scanner Stylesheet - Void Red */
+
+.admin-scanner-page {
+  font-family: var(--font-body), sans-serif;
+  color: #f4f4f5;
+  animation: fadeInScanner 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+@keyframes fadeInScanner {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Header & Beacon */
+.scanner-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  padding-bottom: 1.25rem;
+}
+
+.scanner-beacon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.beacon-ping {
+  width: 5px;
+  height: 5px;
+  background-color: #ef4444;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #ef4444;
+  animation: pingActive 1.6s infinite ease-in-out;
+}
+
+@keyframes pingActive {
+  0% { transform: scale(0.9); opacity: 0.5; }
+  50% { transform: scale(1.4); opacity: 1; box-shadow: 0 0 12px #ef4444; }
+  100% { transform: scale(0.9); opacity: 0.5; }
+}
+
+/* Tab Bar Selector (Thumb Optimized) */
+.scanner-tab-bar {
+  display: flex;
+  background: rgba(10, 10, 10, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.scanner-tab-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  color: #71717a;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  cursor: pointer;
+}
+
+.scanner-tab-btn:hover {
+  color: #d4d4d8;
+}
+
+.scanner-tab-btn.active {
+  background: rgba(239, 68, 68, 0.06);
+  border-color: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Tactical HUD Viewfinder Brackets */
+.viewfinder-corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: #ef4444;
+  border-style: solid;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.viewfinder-corner.top-left {
+  top: 15px;
+  left: 15px;
+  border-width: 3px 0 0 3px;
+  border-radius: 6px 0 0 0;
+}
+
+.viewfinder-corner.top-right {
+  top: 15px;
+  right: 15px;
+  border-width: 3px 3px 0 0;
+  border-radius: 0 6px 0 0;
+}
+
+.viewfinder-corner.bottom-left {
+  bottom: 15px;
+  left: 15px;
+  border-width: 0 0 3px 3px;
+  border-radius: 0 0 0 6px;
+}
+
+.viewfinder-corner.bottom-right {
+  bottom: 15px;
+  right: 15px;
+  border-width: 0 3px 3px 0;
+  border-radius: 0 0 6px 0;
+}
+
+/* Viewfinder center aim target */
+.viewfinder-aim {
+  position: absolute;
+  width: 70%;
+  height: 70%;
+  border: 1px dashed rgba(239, 68, 68, 0.15);
+  border-radius: 20px;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* Premium Scanning Red Laser */
+.scanner-laser {
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ef4444, transparent);
+  box-shadow: 0 0 8px #ef4444, 0 0 18px #ef4444;
+  animation: scanLaserHUD 2.4s infinite ease-in-out;
+  pointer-events: none;
+  z-index: 11;
+}
+
+@keyframes scanLaserHUD {
+  0% { top: 15%; opacity: 0.3; }
+  10% { opacity: 1; }
+  50% { top: 85%; opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 15%; opacity: 0.3; }
+}
+
+/* Html5 QR Code Scanner Library Clean Overrides */
+#qr-reader {
+  border: none !important;
+  background: transparent !important;
+}
+
+#qr-reader img {
+  display: none !important;
+}
+
+#qr-reader__dashboard_section_csr {
+  display: none !important;
+}
+
+#qr-reader__scan_region {
+  border: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+#qr-reader__scan_region video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 2rem !important;
+}
+
+#qr-reader__header_message {
+  display: none !important;
+}
+
+#qr-reader__status_span {
+  display: none !important;
+}
+
+/* ─── Ultra-Compact Smartphone Displays Overrides ─── */
+@media (max-width: 480px) {
+  .admin-scanner-page {
+    padding: 0.75rem 0.5rem !important;
+  }
+  
+  .scanner-header {
+    padding-bottom: 0.75rem !important;
+  }
+
+  /* Compress HUD global spacings */
+  .admin-scanner-page .mb-8,
+  .admin-scanner-page .mb-6 {
+    margin-bottom: 0.75rem !important;
+  }
+  .admin-scanner-page .mb-4 {
+    margin-bottom: 0.5rem !important;
+  }
+  
+  /* Compact result templates padding */
+  .admin-scanner-page .p-5,
+  .admin-scanner-page .p-6,
+  .admin-scanner-page .p-8 {
+    padding: 1rem !important;
+    border-radius: 1.5rem !important;
+  }
+  .admin-scanner-page .rounded-\[2rem\],
+  .admin-scanner-page .rounded-\[2\.25rem\] {
+    border-radius: 1.5rem !important;
+  }
+  
+  .admin-scanner-page .gap-4,
+  .admin-scanner-page .gap-5 {
+    gap: 0.6rem !important;
+  }
+  
+  /* Shrink detail items grid spacing */
+  .admin-scanner-page .py-5 {
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+  }
+  .admin-scanner-page .gap-y-4 {
+    row-gap: 0.6rem !important;
+  }
+  .admin-scanner-page .gap-x-5 {
+    column-gap: 0.6rem !important;
+  }
+
+  /* Compress camera viewport frame to avoid stretching */
+  .scanner-viewport-container .relative.aspect-square {
+    max-width: 250px !important;
+    margin: 0 auto !important;
+    border-radius: 1.5rem !important;
+  }
+  #qr-reader__scan_region video {
+    border-radius: 1.5rem !important;
+  }
+  
+  /* Compact Tab bar buttons */
+  .scanner-tab-btn {
+    padding: 0.65rem 0.75rem !important;
+    font-size: 8.5px !important;
+    border-radius: 10px !important;
+  }
+  .scanner-tab-bar {
+    border-radius: 12px !important;
+  }
+  
+  /* Compact Action and Control Buttons */
+  .admin-scanner-page button.w-full {
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+    border-radius: 10px !important;
+    font-size: 8.5px !important;
+  }
+
+  /* Shrink font sizes across elements to fit perfect screen bounds */
+  .admin-scanner-page .text-3xl {
+    font-size: 1.2rem !important;
+  }
+  .admin-scanner-page .text-2xl {
+    font-size: 1.15rem !important;
+  }
+  .admin-scanner-page .text-lg {
+    font-size: 0.95rem !important;
+  }
+  .admin-scanner-page .text-base {
+    font-size: 0.85rem !important;
+  }
+  .admin-scanner-page .text-sm {
+    font-size: 0.78rem !important;
+  }
+  .admin-scanner-page .text-xs {
+    font-size: 0.72rem !important;
+  }
+  .admin-scanner-page .text-\[12px\] {
+    font-size: 9.5px !important;
+  }
+  .admin-scanner-page .text-\[13px\] {
+    font-size: 10px !important;
+  }
+  .admin-scanner-page .text-\[8\.5px\],
+  .admin-scanner-page .text-\[7\.5px\],
+  .admin-scanner-page .text-\[8px\] {
+    font-size: 7px !important;
+  }
+}

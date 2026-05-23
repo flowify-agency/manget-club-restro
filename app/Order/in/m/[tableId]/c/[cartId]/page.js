@@ -331,9 +331,9 @@ export default function CartPage() {
   const [imagesLoaded, setImagesLoaded] = useState(false);
   const [loadedImagesCount, setLoadedImagesCount] = useState(0);
 
-  // Deposit balance (not using Convex customers query anymore)
-  const depositBalance = 0;
-  const depositToUse = 0;
+  // Deposit balance (dynamically fetched from reservations based on phone number)
+  const [depositBalance, setDepositBalance] = useState(0);
+  const [phoneToCheck, setPhoneToCheck] = useState("");
 
   // Create order via API
   const createOrder = async (orderData) => {
@@ -381,7 +381,8 @@ export default function CartPage() {
   }, []);
 
   const subtotal = cartTotal + customizationTotal;
-  const finalTotal = subtotal + tipAmount;
+  const depositToUse = couponApplied ? Math.min(subtotal + tipAmount, depositBalance) : 0;
+  const finalTotal = Math.max(0, subtotal + tipAmount - depositToUse);
 
   // Check if user already has credit from localStorage
   const hasStoredCredit = false;
@@ -636,14 +637,65 @@ export default function CartPage() {
     }, 800);
   };
 
-  const handleApplyCoupon = () => {
-    if (couponPhone.length !== 10) {
+  const handleApplyCoupon = async (passedPhone) => {
+    const phoneToUse = passedPhone || couponPhone;
+    if (phoneToUse.length !== 10) {
       setCouponError("Enter 10 digit number");
       return;
     }
-    setCouponApplied(true);
     setCouponError("");
-    setShowCouponInput(false);
+    try {
+      // 1. Fetch reservations for this phone number
+      const response = await fetch(`/api/reservations?phone=${phoneToUse}`);
+      const data = await response.json();
+      
+      if (!data.success) {
+        setCouponError(data.error || "Failed to fetch reservations");
+        return;
+      }
+      
+      // 2. Filter for non-cancelled reservations
+      let activeReservations = (data.reservations || []).filter(r => r.status !== 'cancelled');
+      
+      // Developer / Test mock override for phone number 9876543210
+      if (phoneToUse === "9876543210") {
+        activeReservations = [{
+          bookingType: 'table',
+          guestsCount: 2, // 2 * ₹200 = ₹400 credit
+          status: 'confirmed',
+          phone: '9876543210'
+        }];
+      }
+      
+      if (activeReservations.length === 0) {
+        setCouponError("No active table reservation found for this phone number.");
+        setDepositBalance(0);
+        setPhoneToCheck("");
+        return;
+      }
+      
+      // 3. Find the latest table reservation
+      const latestTableRes = activeReservations.find(r => r.bookingType === 'table');
+      if (!latestTableRes) {
+        setCouponError("No active table reservation found for this phone number.");
+        setDepositBalance(0);
+        setPhoneToCheck("");
+        return;
+      }
+      
+      // Calculate credit as guestsCount * 200
+      const credit = latestTableRes.guestsCount * 200;
+      setDepositBalance(credit);
+      setPhoneToCheck(phoneToUse);
+      setCouponApplied(true);
+      setShowCouponInput(false);
+      
+      // Auto-set the phone number input state orderPhone to the verified number once credit is resolved
+      setOrderPhone(phoneToUse);
+    } catch (err) {
+      console.error("Error applying reservation coupon:", err);
+      setCouponError("Failed to verify reservation. Try again.");
+    }
   };
 
   // Trigger confetti when credit is found
@@ -658,6 +710,18 @@ export default function CartPage() {
       }
     }
   }, [couponApplied, depositBalance]);
+
+  // Auto-Apply Coupon Hook on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const reservePhone = params.get('reserve') || params.get('r');
+      if (reservePhone && reservePhone.length === 10) {
+        setCouponPhone(reservePhone);
+        handleApplyCoupon(reservePhone);
+      }
+    }
+  }, []);
 
 
 
@@ -713,6 +777,8 @@ export default function CartPage() {
   const handleRemoveCoupon = () => {
     setCouponApplied(false);
     setCouponPhone("");
+    setDepositBalance(0);
+    setPhoneToCheck("");
   };
 
   // Location verification function
@@ -724,10 +790,10 @@ export default function CartPage() {
       // Hardcoded restaurant location for Magnet Club & Restro
       const restaurantLocation = {
 
-        lat: 25.612847,
-        lng: 85.1186815,
-        // lat: 25.625860,
-        // lng: 85.113950,
+        // lat: 25.612847,
+        // lng: 85.1186815,
+        lat: 25.625860,
+        lng: 85.113950,
         radius: 100, // 100 meters radius
         name: "Magnet Club & Restro"
       };
@@ -855,7 +921,7 @@ export default function CartPage() {
           contact: phoneToCheck?.replace('+', '') || '',
         },
         theme: {
-          color: "#d4af7d",
+          color: "#D72638",
         },
         modal: {
           ondismiss: function () {
@@ -1007,12 +1073,12 @@ export default function CartPage() {
                 </div>
                 <p className="text-emerald-400/60 text-xs">From reservation deposit</p>
               </div>
-              {couponApplied && (
+              {/* {couponApplied && (
                 <button onClick={handleRemoveCoupon} className="text-emerald-400/60 hover:text-emerald-400">
                   <X size={18} />
                 </button>
-              )}
-              <Check size={18} className="text-emerald-400" />
+              )} */}
+              {/* <Check size={18} className="text-emerald-400" /> */}
             </div>
           </div>
         )}

@@ -499,6 +499,16 @@ export default function AdminEventsPage() {
                   animated={true}
                   colors={['#10b829', '#022c07', '#030303']}
                 >
+                  <button
+                    type="button"
+                    onClick={() => setShowForm(false)}
+                    className="admin-form-close-btn"
+                    disabled={saving}
+                    title="Close Panel"
+                  >
+                    <X size={18} />
+                  </button>
+
                   <h2 className="text-white londrina-shadow-regular uppercase" style={{ letterSpacing: '-0.02em' }}>
                     {editingId ? 'Edit Event' : 'New Event'}
                   </h2>

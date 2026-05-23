@@ -17,6 +17,7 @@ import {
   Eye,
   EyeOff
 } from 'lucide-react';
+import CustomDropdown from './CustomDropdown';
 import './menu.css';
 
 export default function AdminMenuPage() {
@@ -51,6 +52,14 @@ export default function AdminMenuPage() {
   const [deletingId, setDeletingId] = useState(null);
   const [qrCodes, setQrCodes] = useState({});
   const [selectedQrTable, setSelectedQrTable] = useState(null);
+
+  // Raw items and recipe modal state variables
+  const [rawItems, setRawItems] = useState([]);
+  const [selectedItemForRecipe, setSelectedItemForRecipe] = useState(null);
+  const [recipeModalOpen, setRecipeModalOpen] = useState(false);
+  const [newIngredientId, setNewIngredientId] = useState('');
+  const [newIngredientQty, setNewIngredientQty] = useState('');
+  const [recipeSubmitting, setRecipeSubmitting] = useState(false);
 
   // Generate QR codes for all tables using base url
   useEffect(() => {
@@ -100,10 +109,11 @@ export default function AdminMenuPage() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [tablesRes, menuRes, catsRes] = await Promise.all([
+      const [tablesRes, menuRes, catsRes, rawItemsRes] = await Promise.all([
         fetch('/api/tables').then(r => r.json()),
         fetch('/api/menu?all=true').then(r => r.json()),
         fetch('/api/categories').then(r => r.json()),
+        fetch('/api/raw-items').then(r => r.json()),
       ]);
       if (tablesRes.success) setTables(tablesRes.data);
       if (menuRes.success) setItems(menuRes.data);
@@ -114,10 +124,97 @@ export default function AdminMenuPage() {
           setMenuData(prev => ({ ...prev, category: catsRes.data[0].name }));
         }
       }
+      if (rawItemsRes.success) setRawItems(rawItemsRes.data);
     } catch (e) {
       console.error(e);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const openRecipeModal = (item) => {
+    setSelectedItemForRecipe(item);
+    setNewIngredientId('');
+    setNewIngredientQty('');
+    setRecipeModalOpen(true);
+  };
+
+  const closeRecipeModal = () => {
+    setRecipeModalOpen(false);
+    setSelectedItemForRecipe(null);
+  };
+
+  const handleAddIngredientToRecipe = async (e) => {
+    e.preventDefault();
+    if (!newIngredientId || !newIngredientQty || Number(newIngredientQty) <= 0) return;
+
+    setRecipeSubmitting(true);
+    try {
+      const currentIngredients = selectedItemForRecipe.ingredients || [];
+      const exists = currentIngredients.some(ing => ing.rawItemId === newIngredientId);
+      if (exists) {
+        alert("This ingredient is already in the recipe. Remove it first to change its quantity.");
+        setRecipeSubmitting(false);
+        return;
+      }
+
+      const updatedIngredients = [
+        ...currentIngredients,
+        {
+          rawItemId: newIngredientId,
+          quantity: Number(newIngredientQty)
+        }
+      ];
+
+      const res = await fetch(`/api/menu/${selectedItemForRecipe._id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ingredients: updatedIngredients })
+      });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || 'Failed to update recipe');
+
+      // Update locally
+      setItems(prev => prev.map(item => 
+        item._id === selectedItemForRecipe._id ? data.data : item
+      ));
+      setSelectedItemForRecipe(data.data);
+      setNewIngredientId('');
+      setNewIngredientQty('');
+    } catch (err) {
+      console.error(err);
+      alert(err.message || 'Could not add ingredient to recipe.');
+    } finally {
+      setRecipeSubmitting(false);
+    }
+  };
+
+  const handleRemoveIngredientFromRecipe = async (rawItemId) => {
+    setRecipeSubmitting(true);
+    try {
+      const currentIngredients = selectedItemForRecipe.ingredients || [];
+      const updatedIngredients = currentIngredients.filter(ing => ing.rawItemId !== rawItemId);
+
+      const res = await fetch(`/api/menu/${selectedItemForRecipe._id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ingredients: updatedIngredients })
+      });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || 'Failed to update recipe');
+
+      // Update locally
+      setItems(prev => prev.map(item => 
+        item._id === selectedItemForRecipe._id ? data.data : item
+      ));
+      setSelectedItemForRecipe(data.data);
+    } catch (err) {
+      console.error(err);
+      alert(err.message || 'Could not remove ingredient from recipe.');
+    } finally {
+      setRecipeSubmitting(false);
     }
   };
 
@@ -405,17 +502,14 @@ export default function AdminMenuPage() {
                           </button>
                         </div>
                       ) : (
-                        <select
-                          className="mgmt-input mgmt-select"
-                          required
+                        <CustomDropdown
+                          options={categories.map(c => ({ value: c.name, label: c.name }))}
                           value={menuData.category}
-                          onChange={e => setMenuData({ ...menuData, category: e.target.value })}
-                        >
-                          <option value="" disabled>Select category</option>
-                          {categories.map(c => (
-                            <option key={c._id} value={c.name}>{c.name}</option>
-                          ))}
-                        </select>
+                          onChange={val => setMenuData({ ...menuData, category: val })}
+                          placeholder="Select category"
+                          required
+                          name="category"
+                        />
                       )}
                     </div>
 
@@ -534,14 +628,26 @@ export default function AdminMenuPage() {
                                   </div>
                                 </td>
                                 <td>
-                                  <button
-                                    className="mgmt-btn-delete flex items-center justify-center gap-1.5"
-                                    onClick={() => handleDeleteMenu(item._id)}
-                                    disabled={deletingId === item._id}
-                                  >
-                                    <Trash2 size={11} />
-                                    <span>{deletingId === item._id ? '...' : 'Remove'}</span>
-                                  </button>
+                                  <div className="flex gap-2">
+                                    <button
+                                      type="button"
+                                      className="mgmt-btn-ghost flex items-center justify-center gap-1.5 py-1.5 px-3 text-[10px]"
+                                      style={{ minWidth: '70px', padding: '0.4rem 0.6rem' }}
+                                      onClick={() => openRecipeModal(item)}
+                                    >
+                                      {/* <Sparkles size={11} className="text-amber-400 animate-pulse" /> */}
+                                      <span>Recipe ({item.ingredients?.length || 0})</span>
+                                    </button>
+                                    
+                                    <button
+                                      className="mgmt-btn-delete flex items-center justify-center gap-1.5"
+                                      onClick={() => handleDeleteMenu(item._id)}
+                                      disabled={deletingId === item._id}
+                                    >
+                                      <Trash2 size={11} />
+                                      <span>{deletingId === item._id ? '...' : 'Remove'}</span>
+                                    </button>
+                                  </div>
                                 </td>
                               </tr>
                             ))}
@@ -815,6 +921,125 @@ export default function AdminMenuPage() {
               >
                 <span>Print QR</span>
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── RECIPE EDITOR MODAL ── */}
+      {recipeModalOpen && selectedItemForRecipe && (
+        <div className="mgmt-modal-overlay" onClick={closeRecipeModal}>
+          <div className="mgmt-modal max-w-lg" onClick={e => e.stopPropagation()}>
+            <div className="mgmt-modal-header">
+              <h3 className="mgmt-modal-title flex items-center gap-2">
+                <Sparkles size={16} className="text-amber-400" />
+                <span>Recipe: {selectedItemForRecipe.name}</span>
+              </h3>
+              <button className="mgmt-modal-close" onClick={closeRecipeModal} aria-label="Close">
+                ✕
+              </button>
+            </div>
+
+            <div className="mgmt-modal-body">
+              {/* Ingredient list */}
+              <div className="mb-6">
+                <p className="text-zinc-500 font-bold uppercase tracking-widest text-[9px] mb-3">
+                  Current Ingredients
+                </p>
+                
+                {(!selectedItemForRecipe.ingredients || selectedItemForRecipe.ingredients.length === 0) ? (
+                  <div style={{ textAlign: 'center', padding: '1.5rem', background: 'rgba(255,255,255,0.01)', border: '1px dashed rgba(255,255,255,0.06)', borderRadius: '10px', color: '#71717a', fontSize: '0.8rem' }}>
+                    No ingredients mapped yet.
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1">
+                    {selectedItemForRecipe.ingredients.map(ing => {
+                      const rawItem = rawItems.find(r => r._id === ing.rawItemId);
+                      const name = rawItem ? rawItem.name : 'Unknown Ingredient';
+                      const unit = rawItem ? rawItem.unit : '';
+                      return (
+                        <div key={ing.rawItemId} className="flex justify-between items-center p-3 bg-zinc-950/60 border border-zinc-900 rounded-xl">
+                          <div>
+                            <p className="text-xs font-bold text-white">{name}</p>
+                            <p className="text-[10px] text-zinc-500 font-mono">
+                              Required: {ing.quantity} {unit}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            className="mgmt-btn-delete scale-90"
+                            onClick={() => handleRemoveIngredientFromRecipe(ing.rawItemId)}
+                            disabled={recipeSubmitting}
+                          >
+                            <Trash2 size={11} />
+                            <span>Remove</span>
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Add form */}
+              <form onSubmit={handleAddIngredientToRecipe} className="mgmt-modal-form" style={{ borderTop: '1px solid rgba(255,255,255,0.04)', paddingTop: '1.5rem' }}>
+                <p className="text-zinc-500 font-bold uppercase tracking-widest text-[9px] mb-3">
+                  Add Ingredient Mapping
+                </p>
+                
+                <div className="mgmt-form-row">
+                  <div className="mgmt-field">
+                    <label className="mgmt-label">Select Ingredient</label>
+                    {rawItems.length === 0 ? (
+                      <div className="text-xs text-amber-500 font-bold mt-1">
+                        No raw items registered. Create them in "Raw Items" dashboard first.
+                      </div>
+                    ) : (
+                      <CustomDropdown
+                        options={rawItems.map(raw => {
+                          const isAlreadyMapped = selectedItemForRecipe.ingredients?.some(ing => ing.rawItemId === raw._id);
+                          return {
+                            value: raw._id,
+                            label: `${raw.name} (${raw.unit})${isAlreadyMapped ? ' - Already added' : ''}`,
+                            disabled: isAlreadyMapped
+                          };
+                        })}
+                        value={newIngredientId}
+                        onChange={val => setNewIngredientId(val)}
+                        placeholder="Select raw item"
+                        required
+                        name="ingredient"
+                      />
+                    )}
+                  </div>
+
+                  <div className="mgmt-field" style={{ maxWidth: '120px' }}>
+                    <label className="mgmt-label">Quantity</label>
+                    <input
+                      className="mgmt-input"
+                      type="number"
+                      step="0.001"
+                      required
+                      placeholder="e.g. 0.2"
+                      value={newIngredientQty}
+                      onChange={e => setNewIngredientQty(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="mgmt-modal-footer" style={{ marginTop: '1.5rem', padding: 0 }}>
+                  <button type="button" className="mgmt-btn-ghost" onClick={closeRecipeModal}>
+                    Close
+                  </button>
+                  <button 
+                    type="submit" 
+                    className="mgmt-btn-primary" 
+                    disabled={recipeSubmitting || rawItems.length === 0 || !newIngredientId}
+                  >
+                    {recipeSubmitting ? 'Updating...' : 'Add Ingredient'}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>

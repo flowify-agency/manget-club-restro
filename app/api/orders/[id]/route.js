@@ -1,5 +1,8 @@
 import dbConnect from '@/lib/mongodb';
 import Order from '@/lib/models/Order';
+import MenuItem from '@/lib/models/MenuItem';
+import RawItem from '@/lib/models/RawItem';
+import StockMovement from '@/lib/models/StockMovement';
 import { NextResponse } from 'next/server';
 
 export async function GET(req, { params }) {
@@ -34,6 +37,43 @@ export async function PATCH(req, { params }) {
   try {
     const { id } = await params;
     const body = await req.json();
+
+    // Intercept status transitioning to completed
+    if (body.status === 'completed') {
+      const existingOrder = await Order.findById(id);
+      if (!existingOrder) {
+        return NextResponse.json({ success: false, error: 'Order not found' }, { status: 404 });
+      }
+
+      // Transitioning from non-completed to completed
+      if (existingOrder.status !== 'completed') {
+        for (const item of existingOrder.items) {
+          const menuItem = await MenuItem.findById(item.menuItemId);
+          if (menuItem && menuItem.ingredients && menuItem.ingredients.length > 0) {
+            for (const ingredient of menuItem.ingredients) {
+              const rawItem = await RawItem.findById(ingredient.rawItemId);
+              if (rawItem) {
+                const deductQty = ingredient.quantity * item.quantity;
+                
+                // Deduct stock levels
+                rawItem.currentStock -= deductQty;
+                await rawItem.save();
+
+                // Create stock movement audit log
+                await StockMovement.create({
+                  rawItemId: ingredient.rawItemId,
+                  quantity: -deductQty,
+                  type: 'out',
+                  reason: `Fulfillment of Order #${existingOrder.orderNumber || existingOrder._id.toString().slice(-4)}`,
+                  referenceId: existingOrder._id.toString()
+                });
+              }
+            }
+          }
+        }
+      }
+    }
+
     const order = await Order.findByIdAndUpdate(id, body, { new: true });
     if (!order) {
       return NextResponse.json({ success: false, error: 'Order not found' }, { status: 404 });
@@ -43,3 +83,4 @@ export async function PATCH(req, { params }) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
+

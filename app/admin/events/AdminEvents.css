@@ -390,6 +390,37 @@
   margin-bottom: 2rem;
 }
 
+.admin-form-close-btn {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #a1a1aa;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.admin-form-close-btn:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.admin-form-close-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
 .admin-form {
   display: flex;
   flex-direction: column;
@@ -529,27 +560,241 @@
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .admin-page {
-    padding: 1.5rem 1rem;
+    padding: 1.25rem 0.85rem;
   }
   
   .admin-header {
-    padding: 1rem 0;
-    gap: 1rem;
+    padding: 0.85rem 0;
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .admin-header-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
   }
 
   .admin-header-left h1 {
-    font-size: 1.5rem;
+    font-size: 1.35rem;
+    letter-spacing: 0.02em;
+    margin: 0;
   }
 
+  .admin-header-count {
+    font-size: 0.65rem;
+    padding: 0.15rem 0.4rem;
+    margin-left: 0.25rem;
+    border-radius: 4px;
+  }
+
+  .admin-header-actions {
+    display: flex;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .admin-action-btn-glass,
+  .admin-action-btn-primary {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 12px;
+    font-size: 0.68rem;
+    border-radius: 6px;
+    gap: 0.35rem;
+  }
+
+  /* Inline Tab Navigation overrides */
+  .admin-container > div.flex.border-b {
+    margin-bottom: 1.25rem !important;
+    gap: 1rem !important;
+  }
+
+  .admin-container button[class*="pb-3"] {
+    font-size: 0.72rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+
+  .admin-container button[class*="pb-3"] span {
+    font-size: 8px !important;
+    padding: 1px 4px !important;
+    margin-left: 0.25rem !important;
+  }
+
+  /* Grid & Cards */
   .admin-event-grid {
     grid-template-columns: 1fr;
+    gap: 1rem;
   }
 
+  .event-card {
+    border-radius: 12px;
+  }
+
+  .event-card-cover-wrap {
+    height: 110px;
+  }
+
+  .event-card-status {
+    top: 0.75rem;
+    right: 0.75rem;
+    font-size: 0.55rem;
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+
+  .event-card-content {
+    padding: 0.85rem;
+    gap: 0.75rem;
+  }
+
+  .event-card-title {
+    font-size: 1.05rem;
+  }
+
+  .event-card-meta {
+    gap: 0.4rem;
+  }
+
+  .event-meta-row {
+    font-size: 0.7rem;
+    gap: 0.5rem;
+  }
+
+  .event-card-capacity {
+    padding: 0.5rem;
+    border-radius: 8px;
+  }
+
+  .event-card-capacity .flex {
+    font-size: 8px !important;
+    margin-bottom: 1px !important;
+  }
+
+  .capacity-bar-track {
+    height: 3px;
+  }
+
+  .event-card-actions button,
+  .event-card-actions a {
+    padding: 8px 10px;
+  }
+
+  .event-card-actions button svg,
+  .event-card-actions a svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* Drawer Form Overlay */
   .admin-form-modal {
-    padding: 2.5rem 1.5rem;
+    padding: 1.5rem 1rem;
+  }
+
+  .admin-form-modal h2 {
+    font-size: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .admin-form {
+    gap: 0.85rem;
+  }
+
+  .admin-form .form-group {
+    gap: 0.35rem;
+  }
+
+  .admin-form .form-group label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+  }
+
+  .admin-form .form-group input,
+  .admin-form .form-group textarea,
+  .admin-form .form-group select {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    border-radius: 6px;
   }
 
   .admin-form-row {
     grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  .event-upload-area {
+    padding: 1rem;
+  }
+
+  .event-upload-placeholder {
+    font-size: 0.68rem;
+    gap: 0.35rem;
+  }
+
+  /* Recurring setups on mobile */
+  .admin-form div[style*="background: rgba(255, 255, 255, 0.01)"] {
+    padding: 0.85rem !important;
+    gap: 0.75rem !important;
+    border-radius: 8px !important;
+  }
+
+  .admin-form div[style*="background: rgba(255, 255, 255, 0.01)"] label[style*="font-size: 0.65rem"] {
+    font-size: 0.6rem !important;
+    letter-spacing: 0.1em !important;
+  }
+
+  .admin-form div[style*="display: flex; gap: 8px; flex-wrap: wrap"] {
+    gap: 5px !important;
+  }
+
+  .admin-form div[style*="display: flex; gap: 8px; flex-wrap: wrap"] label[style*="width: 42px"] {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 0.65rem !important;
+    border-radius: 6px !important;
+  }
+
+  .admin-form div[style*="display: flex; gap: 8px; flex-wrap: wrap"] button[style*="min-width: 60px"] {
+    min-width: 46px !important;
+    padding: 8px 2px !important;
+    font-size: 0.62rem !important;
+    border-radius: 6px !important;
+    flex: 1 1 auto !important;
+  }
+
+  .admin-save-btn {
+    padding: 10px;
+    font-size: 0.75rem;
+    border-radius: 6px;
+    margin-top: 0.5rem;
+  }
+
+  .admin-cancel-btn {
+    padding: 10px;
+    font-size: 0.75rem;
+    border-radius: 6px;
+  }
+
+  /* Close button on the verifier slide drawer */
+  .verifier-slide-overlay button[style*="position: absolute; top: 24px"] {
+    top: 12px !important;
+    right: 12px !important;
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 16px !important;
+  }
+
+  /* Form drawer close button mobile overrides */
+  .admin-form-close-btn {
+    top: 1rem;
+    right: 1rem;
+    width: 30px;
+    height: 30px;
+  }
+  .admin-form-close-btn svg {
+    width: 14px;
+    height: 14px;
   }
 }

@@ -5,11 +5,19 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
   LayoutDashboard, 
-  ShoppingBag, 
+  ListChevronsUpDown,
+  CupSoda, 
   Utensils, 
+  BookMarked,
   Calendar, 
+  CalendarSearch,
   Users,
-  LogOut
+  Logs,
+  LogOut,
+  Scan,
+  Package,
+  MoreHorizontal,
+  X
 } from 'lucide-react';
 import './Admin.css';
 
@@ -20,14 +28,41 @@ export default function AdminLayout({ children }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [isMobile, setIsMobile] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [badgeCounts, setBadgeCounts] = useState({ orders: 0, reservations: 0, rawItems: 0 });
 
-  const navItems = [
-    { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-    { label: 'Orders', href: '/admin/orders', icon: ShoppingBag },
-    { label: 'Menu Mgmt', href: '/admin/menu', icon: Utensils },
-    { label: 'Events', href: '/admin/events', icon: Calendar },
-    { label: 'Staff', href: '/admin/staff', icon: Users },
+  // Primary bottom-bar items (shown directly on bottom nav)
+  const primaryNav = [
+    { label: 'Scanner', href: '/admin/scanner', icon: Scan },
+    { label: 'Orders', href: '/admin/orders', icon: CupSoda },
+    { label: 'Raw Items', href: '/admin/raw-items', icon: ListChevronsUpDown },
+    { label: 'Menu', href: '/admin/menu', icon: Logs },
   ];
+
+  // Overflow items (shown in "More" drawer)
+  const overflowNav = [
+    { label: 'Events', href: '/admin/events', icon: CalendarSearch },
+    { label: 'Reservations', href: '/admin/reservations', icon: BookMarked },
+  ];
+
+  // Full navItems for desktop sidebar
+  const navItems = [
+    { label: 'Scanner', href: '/admin/scanner', icon: Scan },
+    { label: 'Orders', href: '/admin/orders', icon: CupSoda },
+    { label: 'Menu Mgmt', href: '/admin/menu', icon: Logs },
+    { label: 'Raw Items', href: '/admin/raw-items', icon:   ListChevronsUpDown, },
+    { label: 'Events', href: '/admin/events', icon: CalendarSearch
+     },
+    { label: 'Reservations', href: '/admin/reservations', icon: BookMarked },
+  ];
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth <= 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   useEffect(() => {
     const authStatus = sessionStorage.getItem('admin_authenticated');
@@ -36,6 +71,39 @@ export default function AdminLayout({ children }) {
     }
     setCheckingAuth(false);
   }, []);
+
+  // Close more drawer on route change
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [pathname]);
+
+  const fetchBadgeCounts = async () => {
+    try {
+      const res = await fetch('/api/admin/notifications');
+      const data = await res.json();
+      if (data.success && data.data) {
+        setBadgeCounts(data.data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch admin badge counts:', err);
+    }
+  };
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchBadgeCounts();
+      const interval = setInterval(fetchBadgeCounts, 20000);
+      return () => clearInterval(interval);
+    }
+  }, [isAuthenticated, pathname]);
+
+  const getBadgeCount = (label) => {
+    const cleanLabel = label.toLowerCase();
+    if (cleanLabel.includes('order')) return badgeCounts.orders;
+    if (cleanLabel.includes('reservation')) return badgeCounts.reservations;
+    if (cleanLabel.includes('raw item')) return badgeCounts.rawItems;
+    return 0;
+  };
 
   const handleLogin = (e) => {
     e.preventDefault();
@@ -110,9 +178,13 @@ export default function AdminLayout({ children }) {
     );
   }
 
+  // Check if current path is in overflow items (to highlight "More" button)
+  const isOverflowActive = overflowNav.some(item => pathname === item.href);
+
   return (
     <div className="admin-layout">
-      <nav className="admin-sidebar">
+      {/* ─── Desktop Sidebar (hidden on mobile via CSS) ─── */}
+      <nav className="admin-sidebar admin-sidebar-desktop">
         <div className="admin-brand">
           <span className="londrina-shadow-regular tracking-widest block admin-brand-logo">
             MAGNET
@@ -130,12 +202,16 @@ export default function AdminLayout({ children }) {
                 className={`admin-nav-link ${isActive ? 'active' : ''}`}
               >
                 <Icon size={14} className="nav-icon" />
-                <span>{item.label}</span>
+                <span className="flex-1">{item.label}</span>
+                {getBadgeCount(item.label) > 0 && (
+                  <span className="admin-nav-badge">
+                    {getBadgeCount(item.label)}
+                  </span>
+                )}
               </Link>
             );
           })}
 
-          {/* Integrated Log Out Button directly in Nav links */}
           <button 
             onClick={handleLogout}
             className="admin-nav-link"
@@ -153,12 +229,89 @@ export default function AdminLayout({ children }) {
           </button>
         </div>
 
-        {/* Operational Status Footer */}
         <div className="sidebar-status-footer">
           <span className="status-blink-dot"></span>
           <span className="status-text">SYS ACTIVE [HQ]</span>
         </div>
       </nav>
+
+      {/* ─── Mobile Bottom Navigation Bar (hidden on desktop via CSS) ─── */}
+      {isMobile && (
+        <>
+          {/* More Drawer Overlay */}
+          {moreOpen && (
+            <div className="mobile-more-overlay" onClick={() => setMoreOpen(false)}>
+              <div className="mobile-more-drawer" onClick={(e) => e.stopPropagation()}>
+                <div className="mobile-more-header">
+                  <span className="mobile-more-title">MORE</span>
+                  <button className="mobile-more-close" onClick={() => setMoreOpen(false)}>
+                    <X size={18} />
+                  </button>
+                </div>
+                <div className="mobile-more-grid">
+                  {overflowNav.map(item => {
+                    const Icon = item.icon;
+                    const isActive = pathname === item.href;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={`mobile-more-item ${isActive ? 'active' : ''}`}
+                      >
+                        <div className="mobile-more-icon-wrap" style={{ position: 'relative' }}>
+                          <Icon size={18} />
+                          {getBadgeCount(item.label) > 0 && (
+                            <span className="mobile-drawer-badge">
+                              {getBadgeCount(item.label)}
+                            </span>
+                          )}
+                        </div>
+                        <span>{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Fixed Bottom Bar */}
+          <nav className="mobile-bottom-nav">
+            {primaryNav.map(item => {
+              const Icon = item.icon;
+              const isActive = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`mobile-bottom-item ${isActive ? 'active' : ''}`}
+                >
+                  <Icon size={20} strokeWidth={isActive ? 2.5 : 1.8} />
+                  {getBadgeCount(item.label) > 0 && (
+                    <span className="mobile-nav-badge">
+                      {getBadgeCount(item.label)}
+                    </span>
+                  )}
+                  <span className="mobile-bottom-label">{item.label}</span>
+                </Link>
+              );
+            })}
+            <button
+              className={`mobile-bottom-item ${isOverflowActive || moreOpen ? 'active' : ''}`}
+              onClick={() => setMoreOpen(!moreOpen)}
+            >
+              <MoreHorizontal size={20} strokeWidth={moreOpen ? 2.5 : 1.8} />
+              {badgeCounts.reservations > 0 && (
+                <span className="mobile-nav-badge">
+                  {badgeCounts.reservations}
+                </span>
+              )}
+              <span className="mobile-bottom-label">More</span>
+            </button>
+          </nav>
+        </>
+      )}
+
       <main className="admin-content">
         {children}
       </main>

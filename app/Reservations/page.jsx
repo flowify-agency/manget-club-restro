@@ -259,25 +259,27 @@ export default function ReservationsPage() {
           <h1 className="order-minimal-title londrina-shadow-regular text-gold-gradient">SELECT SERVICE</h1>
           
           <div className="order-minimal-options">
-            <motion.div 
-              className="order-option-card"
-              whileHover={{ y: -5, scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => handleTypeChange('table')}
-            >
-              <div className="option-icon table-booking-icon"></div>
-              <span>Tables for celebration</span>
-            </motion.div>
+            <Link href="/Reservations/table" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+              <motion.div 
+                className="order-option-card"
+                whileHover={{ y: -5, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <div className="option-icon table-booking-icon"></div>
+                <span>Tables for celebration</span>
+              </motion.div>
+            </Link>
 
-            <motion.div 
-              className="order-option-card"
-              whileHover={{ y: -5, scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => handleTypeChange('private_space')}
-            >
-              <div className="option-icon private-space-icon"></div>
-              <span>Private Space for celebration</span>
-            </motion.div>
+            <Link href="/Reservations/pvt_space" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+              <motion.div 
+                className="order-option-card"
+                whileHover={{ y: -5, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <div className="option-icon private-space-icon"></div>
+                <span>Private Space for celebration</span>
+              </motion.div>
+            </Link>
           </div>
         </motion.div>
       </div>
@@ -412,7 +414,7 @@ export default function ReservationsPage() {
                         value={formData.date} 
                         onChange={handleInputChange} 
                         className="form-input text-white" 
-                        min={new Date().toISOString().split('T')[0]}
+                        min={new Date().toLocaleDateString('en-CA')}
                       />
                     </div>
 

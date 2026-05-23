@@ -1,0 +1,219 @@
+/* ─── Premium Mobile & Device Optimization for Table Booking ─── */
+
+.table-step-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 768px) {
+  .table-book-overlay {
+    padding: 0 !important;
+    align-items: flex-end !important; /* Bottom sheet layout */
+  }
+
+  .table-book-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    border-radius: 28px 28px 0 0 !important; /* Premium drawer corners */
+    padding: 2.25rem 1.25rem 2rem !important;
+    max-height: 92vh !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important; /* Prevent outer scroll */
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    background: linear-gradient(180deg, rgba(22, 18, 26, 0.98) 0%, rgba(10, 8, 12, 0.99) 100%) !important;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6) !important;
+  }
+
+  .table-modal-mobile-handle {
+    display: block !important;
+    width: 40px !important;
+    height: 4px !important;
+    background: rgba(255, 255, 255, 0.25) !important;
+    border-radius: 2px !important;
+    margin: -1.25rem auto 1.25rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  .table-book-close {
+    top: 1rem !important;
+    right: 1.25rem !important;
+    font-size: 1.8rem !important;
+    padding: 4px !important;
+    line-height: 1 !important;
+    color: rgba(255, 255, 255, 0.5) !important;
+    z-index: 1005 !important;
+  }
+
+  /* Independent scroll area for each step inside modal */
+  .table-book-modal > div {
+    flex: 1 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding-right: 4px !important;
+    padding-top: 0.5rem !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: thin !important;
+  }
+
+  /* Prevent close × collision in headers */
+  .table-modal-step-header {
+    padding-right: 2.5rem !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+  }
+
+  .table-step-back {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    font-size: 0.65rem !important;
+    line-height: 1 !important;
+    letter-spacing: 0.08em !important;
+  }
+
+  /* Make Step Titles & Descriptions super sleek */
+  .table-book-modal h2 {
+    font-size: 1.35rem !important;
+  }
+
+  .table-book-modal p.text-xs {
+    font-size: 0.7rem !important;
+    margin-bottom: 1rem !important;
+  }
+
+  /* Calendar day cell resizes */
+  .table-book-modal button.aspect-square {
+    font-size: 0.8rem !important;
+    border-radius: 8px !important;
+  }
+
+  /* Time slot grid items (Step 2) resizes */
+  .table-book-modal button.py-3\.5 {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    font-size: 0.68rem !important;
+    border-radius: 8px !important;
+  }
+
+  /* Guest Counter resizes */
+  .table-book-modal .py-5.bg-white\/\[0\.02\] {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    border-radius: 12px !important;
+    gap: 1.5rem !important;
+    margin-bottom: 1rem !important;
+  }
+
+  .table-book-modal .text-3xl.font-black {
+    font-size: 1.5rem !important;
+  }
+
+  .table-book-modal .w-10.h-10 {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 0.95rem !important;
+  }
+
+  /* Dynamic Table Seating availability box (Step 3) resizes */
+  .table-book-modal .p-3.bg-white\/\[0\.02\] {
+    padding: 8px !important;
+    border-radius: 12px !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  .table-book-modal .text-base.font-black {
+    font-size: 0.85rem !important;
+  }
+
+  /* Floor Plan Blueprint Height tuning to fit beautifully */
+  .table-book-modal .h-\[320px\] {
+    height: 250px !important;
+    border-radius: 20px !important;
+    margin-bottom: 0.75rem !important;
+    padding: 10px !important;
+  }
+
+  .table-book-modal .w-\[180px\].h-6 {
+    width: 140px !important;
+    height: 18px !important;
+    bottom: 8px !important;
+  }
+
+  .table-book-modal .w-\[180px\].h-6 span {
+    font-size: 5px !important;
+  }
+
+  /* Scale down SVGs of interactive tables */
+  .table-book-modal button svg {
+    transform: scale(0.8) !important;
+  }
+
+  .table-book-modal button span.text-\[8px\] {
+    font-size: 6px !important;
+    padding: 2px 4px !important;
+    margin-top: 1px !important;
+  }
+
+  /* Floor Plan Legends */
+  .table-book-modal .grid-cols-4.gap-1\.5 {
+    padding: 8px !important;
+    border-radius: 12px !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  .table-book-modal .w-3\.5.h-3\.5 {
+    width: 10px !important;
+    height: 10px !important;
+  }
+
+  .table-book-modal .text-\[7px\].font-black {
+    font-size: 6px !important;
+  }
+
+  /* Interactive selected Table details alert */
+  .table-book-modal .p-4.bg-red-950\/20 {
+    padding: 10px !important;
+    border-radius: 12px !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  .table-book-modal .p-4.bg-red-950\/20 p {
+    font-size: 9.5px !important;
+  }
+
+  /* Details input form (Step 4) */
+  .table-book-modal .flex-col.gap-4 {
+    gap: 0.75rem !important;
+  }
+
+  .table-book-modal .flex-col.gap-1\.5 {
+    gap: 3px !important;
+  }
+
+  .table-book-modal label.text-\[9px\] {
+    font-size: 7.5px !important;
+    letter-spacing: 0.12em !important;
+  }
+
+  .table-book-modal input.py-3,
+  .table-book-modal textarea.py-3 {
+    padding: 8px 12px !important;
+    font-size: 16px !important; /* iOS Zoom prevention */
+    border-radius: 8px !important;
+  }
+
+  /* Nav Trigger Action Buttons (e.g. Next: Select Table) */
+  .table-book-modal .h-12.bg-\[\#D72638\] {
+    height: 38px !important;
+    font-size: 10px !important;
+    border-radius: 8px !important;
+    letter-spacing: 0.15em !important;
+    margin-top: 0.5rem !important;
+  }
+}

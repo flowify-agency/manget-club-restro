@@ -1,0 +1,397 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { 
+  Search, 
+  Calendar, 
+  Clock, 
+  User, 
+  Phone, 
+  ShieldCheck, 
+  AlertCircle, 
+  Filter, 
+  RotateCcw, 
+  CheckCircle2, 
+  XCircle, 
+  PlusCircle, 
+  CalendarRange, 
+  IndianRupee,
+  ChevronRight
+} from "lucide-react";
+import "./ReservationsAdmin.css";
+
+// Deterministic ID generator to match client pass ticket
+const getShortId = (mongoId) => {
+  if (!mongoId) return "PL0000";
+  const lastFourHex = mongoId.slice(-4);
+  const num = parseInt(lastFourHex, 16);
+  const code = (isNaN(num) ? 0 : num) % 9000 + 1000;
+  return `PL${code}`;
+};
+
+// Robust duration extractor from timeSlot or specialRequests
+const getDuration = (res) => {
+  if (res.specialRequests) {
+    const specMatch = res.specialRequests.match(/Duration:\s*(\d+)/i);
+    if (specMatch) return parseInt(specMatch[1]);
+  }
+  if (res.timeSlot) {
+    const match = res.timeSlot.match(/\((\d+)\s*Hour/i);
+    if (match) return parseInt(match[1]);
+  }
+  return 3; // Fallback duration
+};
+
+export default function AdminReservationsPage() {
+  const [activeTab, setActiveTab] = useState("private_space"); // "table" or "private_space"
+  const [reservations, setReservations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all"); // "all", "confirmed", "completed", "cancelled", "pending"
+  const [actionLoading, setActionLoading] = useState(null); // Tracks ID of reservation updating
+
+  // Fetch reservations from API
+  const fetchReservations = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch("/api/reservations");
+      const data = await res.json();
+      if (data.success && data.reservations) {
+        setReservations(data.reservations);
+      }
+    } catch (error) {
+      console.error("Failed to fetch reservations:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchReservations();
+  }, []);
+
+  // Update reservation status in DB
+  const handleUpdateStatus = async (id, status) => {
+    try {
+      setActionLoading(id);
+      const res = await fetch("/api/reservations", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status })
+      });
+      const data = await res.json();
+      if (data.success) {
+        // Update local state without full reload
+        setReservations(prev => 
+          prev.map(r => r._id === id ? { ...r, status } : r)
+        );
+      } else {
+        alert(data.error || "Failed to update status.");
+      }
+    } catch (error) {
+      console.error("Failed to update status:", error);
+      alert("Error processing status update.");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  // Filter reservations based on active tab and search/filter inputs
+  const filteredReservations = reservations.filter(r => {
+    // 1. Tab filter
+    if (r.bookingType !== activeTab) return false;
+
+    // 2. Search query filter (name or phone)
+    if (searchQuery.trim() !== "") {
+      const q = searchQuery.toLowerCase();
+      const nameMatch = r.name?.toLowerCase().includes(q);
+      const phoneMatch = r.phone?.includes(q);
+      const shortIdMatch = getShortId(r._id).toLowerCase().includes(q);
+      if (!nameMatch && !phoneMatch && !shortIdMatch) return false;
+    }
+
+    // 3. Status filter
+    if (statusFilter !== "all") {
+      if (r.status !== statusFilter) return false;
+    }
+
+    return true;
+  });
+
+  // Calculate statistics for Private Space tab
+  const getPrivateSpaceStats = () => {
+    const spaceList = reservations.filter(r => r.bookingType === "private_space");
+    const active = spaceList.filter(r => r.status === "confirmed" || r.status === "pending").length;
+    const completed = spaceList.filter(r => r.status === "completed").length;
+    const cancelled = spaceList.filter(r => r.status === "cancelled").length;
+    
+    // Revenue from deposit of non-cancelled bookings
+    const revenue = spaceList
+      .filter(r => r.status !== "cancelled")
+      .reduce((sum, r) => sum + (getDuration(r) * 1000), 0);
+
+    return {
+      total: spaceList.length,
+      active,
+      completed,
+      cancelled,
+      revenue
+    };
+  };
+
+  const spaceStats = getPrivateSpaceStats();
+
+  return (
+    <div className="res-admin-container">
+      {/* Header section matching Tactical Console style */}
+      <div className="res-admin-header">
+        <p className="res-admin-subtitle">HQ OPERATIONAL GATEWAY</p>
+        <h1 className="res-admin-title londrina-shadow-regular text-4xl uppercase tracking-wider">
+          Reservations Console
+        </h1>
+      </div>
+
+      {/* Main Tabs Navigation */}
+      <div className="res-tabs">
+        <button 
+          onClick={() => {
+            setActiveTab("table");
+            setStatusFilter("all");
+          }}
+          className={`res-tab-btn ${activeTab === "table" ? "active" : ""}`}
+        >
+          Table Options
+        </button>
+        <button 
+          onClick={() => {
+            setActiveTab("private_space");
+            setStatusFilter("all");
+          }}
+          className={`res-tab-btn ${activeTab === "private_space" ? "active" : ""}`}
+        >
+          Private Space
+        </button>
+      </div>
+
+      {/* Render Table tab or Private Space tab */}
+      {activeTab === "table" ? (
+        /* TABLE RESERVATIONS PLACEHOLDER */
+        <div className="table-placeholder-card">
+          <div className="hud-corner-tl"></div>
+          <div className="hud-corner-tr"></div>
+          <div className="hud-corner-bl"></div>
+          <div className="hud-corner-br"></div>
+          <div className="table-placeholder-grid"></div>
+          <div className="table-placeholder-glow"></div>
+          
+          <div className="table-placeholder-content">
+            <div className="table-placeholder-radar">
+              <div className="table-placeholder-radar-line"></div>
+              <CalendarRange size={32} className="text-red-500 animate-pulse" />
+            </div>
+            
+            <h2 className="table-placeholder-title londrina-shadow-regular">
+              Table Reservation Systems
+            </h2>
+            <p className="table-placeholder-desc">
+              The live table seating arrangement and reservation panel is currently offload status. To administer real-time restaurant orders, direct access the Live Orders Dashboard where active seating tables are managed.
+            </p>
+            
+            <div className="table-placeholder-badge">
+              SYSTEM LEVEL: DEVELOPMENT PENDING
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* PRIVATE SPACE RESERVATION FLOW */
+        <>
+         
+          {/* Filters and Controls panel */}
+          <div className="res-control-panel">
+            <div className="res-filters-row">
+              {/* Search search bar */}
+              <div className="res-search-wrapper">
+                <Search size={16} className="res-search-icon" />
+                <input 
+                  type="text" 
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="SEARCH NAME, PHONE OR ID..."
+                  className="res-search-input"
+                />
+              </div>
+
+              {/* Status pills selector */}
+              <div className="res-status-filters">
+                {[
+                  { value: "all", label: "ALL" },
+                  { value: "confirmed", label: "CONFIRMED" },
+                  { value: "pending", label: "PENDING" },
+                  { value: "completed", label: "COMPLETED" },
+                  { value: "cancelled", label: "CANCELLED" }
+                ].map(pill => (
+                  <button
+                    key={pill.value}
+                    onClick={() => setStatusFilter(pill.value)}
+                    className={`res-filter-pill ${statusFilter === pill.value ? "active" : ""}`}
+                  >
+                    {pill.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Database Table layout */}
+          {loading ? (
+            <div className="loader-container" style={{ minHeight: "200px" }}>
+              <div className="loader"></div>
+            </div>
+          ) : filteredReservations.length === 0 ? (
+            <div className="res-empty-state">
+              <AlertCircle size={48} className="mx-auto text-zinc-600 mb-4" />
+              <p className="res-empty-text font-bold uppercase tracking-wider">
+                No matching reservations found
+              </p>
+            </div>
+          ) : (
+            <div className="res-table-wrapper">
+              <table className="res-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Customer Name & Contact</th>
+                    <th>Date & Time Slot</th>
+                    <th>Duration</th>
+                    <th>Deposit Amount</th>
+                    <th>Status</th>
+                    <th>Tactical Control</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredReservations.map(res => {
+                    const shortId = getShortId(res._id);
+                    const duration = getDuration(res);
+                    const isMutating = actionLoading === res._id;
+
+                    return (
+                      <tr key={res._id}>
+                        {/* Short ticket ID tag */}
+                        <td>
+                          <span className="res-id-tag">{shortId}</span>
+                        </td>
+
+                        {/* Customer data */}
+                        <td>
+                          <div className="res-customer-info">
+                            <span className="res-customer-name">{res.name}</span>
+                            <span className="res-customer-phone">{res.phone}</span>
+                          </div>
+                        </td>
+
+                        {/* Date & Time slot */}
+                        <td>
+                          <div className="flex flex-col">
+                            <span className="text-white font-medium">
+                              {new Date(res.date).toLocaleDateString("en-US", {
+                                weekday: "short",
+                                month: "short",
+                                day: "numeric",
+                                year: "numeric"
+                              })}
+                            </span>
+                            <span className="text-[10px] text-zinc-500 font-mono">
+                              {res.timeSlot?.split(" (")[0] || res.timeSlot}
+                            </span>
+                          </div>
+                        </td>
+
+                        {/* Duration of slot */}
+                        <td>
+                          <span className="font-mono text-[11px] text-zinc-400">
+                            {duration} hr{duration > 1 ? "s" : ""}
+                          </span>
+                        </td>
+
+                        {/* Calculated total amount paid */}
+                        <td>
+                          <span className="font-bold text-emerald-400 font-mono">
+                            ₹{(duration * 1000).toLocaleString("en-IN")}
+                          </span>
+                        </td>
+
+                        {/* Status Label badge */}
+                        <td>
+                          <span className={`status-badge ${res.status}`}>
+                            {res.status}
+                          </span>
+                        </td>
+
+                        {/* Control buttons */}
+                        <td>
+                          <div className="res-actions">
+                            {isMutating ? (
+                              <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest animate-pulse">
+                                Updating...
+                              </span>
+                            ) : (
+                              <>
+                                {/* Confirm Button: Only show if pending */}
+                                {res.status === "pending" && (
+                                  <button
+                                    onClick={() => handleUpdateStatus(res._id, "confirmed")}
+                                    className="res-btn btn-confirm"
+                                    title="Confirm Reservation"
+                                  >
+                                    <ShieldCheck size={11} /> Confirm
+                                  </button>
+                                )}
+
+                                {/* Complete Button: Show if confirmed or pending */}
+                                {(res.status === "confirmed" || res.status === "pending") && (
+                                  <button
+                                    onClick={() => handleUpdateStatus(res._id, "completed")}
+                                    className="res-btn btn-complete"
+                                    title="Complete Session"
+                                  >
+                                    <CheckCircle2 size={11} /> Complete
+                                  </button>
+                                )}
+
+                                {/* Cancel Button: Show if confirmed or pending */}
+                                {(res.status === "confirmed" || res.status === "pending") && (
+                                  <button
+                                    onClick={() => handleUpdateStatus(res._id, "cancelled")}
+                                    className="res-btn btn-cancel"
+                                    title="Cancel Reservation"
+                                  >
+                                    <XCircle size={11} /> Cancel
+                                  </button>
+                                )}
+
+                                {/* Restore Button: Show if cancelled or completed to revert to confirmed */}
+                                {(res.status === "cancelled" || res.status === "completed") && (
+                                  <button
+                                    onClick={() => handleUpdateStatus(res._id, "confirmed")}
+                                    className="res-btn btn-restore"
+                                    title="Restore Status"
+                                  >
+                                    <RotateCcw size={11} /> Restore
+                                  </button>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

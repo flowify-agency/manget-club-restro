@@ -27,7 +27,7 @@ lerna-debug.log*
 
 # Local env files
 .env*.local
-*.local
+# *.local
 
 # Editor directories and files
 .vscode/*

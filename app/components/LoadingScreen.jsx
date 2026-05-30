@@ -77,14 +77,14 @@ export default function LoadingScreen({ onLoadingComplete }) {
     >
       {/* Left Curtain Panel */}
       <div 
-        className={`absolute left-0 top-0 bottom-0 w-1/2 bg-[#050505] border-r border-white/5 transition-transform duration-700 ease-in-out ${
+        className={`absolute left-0 top-0 bottom-0 w-[50.5%] bg-[#050505] transition-transform duration-700 ease-in-out ${
           fadeOut ? '-translate-x-full' : 'translate-x-0'
         }`}
       />
       
       {/* Right Curtain Panel */}
       <div 
-        className={`absolute right-0 top-0 bottom-0 w-1/2 bg-[#050505] border-l border-white/5 transition-transform duration-700 ease-in-out ${
+        className={`absolute right-0 top-0 bottom-0 w-[50.5%] bg-[#050505] transition-transform duration-700 ease-in-out ${
           fadeOut ? 'translate-x-full' : 'translate-x-0'
         }`}
       />

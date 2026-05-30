@@ -523,7 +523,7 @@ export default function CartPage() {
         currency: "INR",
         name: "Magnet Club & Restro",
         description: `Table ${tableId} • ${cartCount} items`,
-        image: "/of_logo.jpg",
+        image: "https://magnetclubandrestro.com/of_logo.jpg",
         handler: async function (response) {
           // Payment successful - now run animation and create order
           runOrderAnimation(phoneForDeposit, `Payment: ${response.razorpay_payment_id}`);
@@ -886,7 +886,7 @@ export default function CartPage() {
         currency: "INR",
         name: brandName || "Restaurant",
         description: `Order - Table ${tableId}`,
-        image: brandLogo,
+        image: "https://magnetclubandrestro.com/of_logo.jpg",
         handler: async function (response) {
           // Payment successful - create order
           // console.log("Razorpay payment success, creating order...", response);

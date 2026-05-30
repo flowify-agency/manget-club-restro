@@ -33,6 +33,11 @@ export const metadata = {
     locale: 'en_IN',
     type: 'website',
   },
+  icons: {
+    icon: '/of_logo-modified.png',
+    shortcut: '/of_logo-modified.png',
+    apple: '/of_logo-modified.png',
+  },
 };
 
 export default function RootLayout({ children }) {

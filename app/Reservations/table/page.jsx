@@ -659,6 +659,7 @@ export default function TableBookingPage() {
       // Step 2: Open Razorpay checkout modal
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        image: 'https://magnetclubandrestro.com/of_logo.jpg',
         amount: orderData.order.amount,
         currency: orderData.order.currency,
         name: 'Magnet Club & Restro',

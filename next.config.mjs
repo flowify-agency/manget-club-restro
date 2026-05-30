@@ -9,7 +9,7 @@ const nextConfig = {
     });
     return config;
   },
-   allowedDevOrigins: ['ocean-overview-healing-trunk.trycloudflare.com',"increasingly-consoles-print-writers.trycloudflare.com",'concentrations-activated-faces-fire.trycloudflare.com'],
+   allowedDevOrigins: ['187.127.164.186'],
   // Suppress hydration warnings from browser extensions
   reactStrictMode: false,
 };

@@ -9,7 +9,7 @@ const nextConfig = {
     });
     return config;
   },
-   allowedDevOrigins: ['187.127.164.186'],
+   allowedDevOrigins: ['187.127.164.186','mmagnetclubandrestro.com'],
   // Suppress hydration warnings from browser extensions
   reactStrictMode: false,
 };

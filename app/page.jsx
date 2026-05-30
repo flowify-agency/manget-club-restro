@@ -18,9 +18,9 @@ export default function Page() {
 
   return (
     <>
-      {/* <LoadingScreen onLoadingComplete={() => setIsLoading(false)} /> */}
+      <LoadingScreen onLoadingComplete={() => setIsLoading(false)} />
 
-      <div className="relative min-h-screen bg-void w-full overflow-x-hidden">
+      <div className={`relative min-h-screen bg-void w-full overflow-x-hidden ${isLoading ? 'h-screen overflow-hidden' : ''}`}>
 
 
           {/* 3D Magnet logo in top-left corner */}

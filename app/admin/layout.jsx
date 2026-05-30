@@ -155,10 +155,7 @@ export default function AdminLayout({ children }) {
           <span className="hud-corner-bl"></span>
           <span className="hud-corner-br"></span>
           
-          <div className="admin-login-header">
-            <h1 className="admin-login-title londrina-shadow-regular">MAGNET</h1>
-            <p className="admin-login-subtitle">HQ SECURE GATEWAY</p>
-          </div>
+         
 
           {error && <div className="admin-login-error">{error}</div>}
 

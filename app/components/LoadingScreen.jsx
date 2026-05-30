@@ -1,170 +1,133 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import './LoadingScreen.css';
+import { useState, useEffect } from 'react';
 
-export default function LoadingScreen({ onLoadingComplete }) {
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    // Simulate loading time
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-      setTimeout(() => {
-        onLoadingComplete?.();
-      }, 800); // Wait for exit animation
-    }, 4000); // 4 seconds loading
-
-    return () => clearTimeout(timer);
-  }, [onLoadingComplete]);
-
-  const people = [
-    { id: 1, src: '/imgs/ppl/person-svgrepo-com.svg', delay: 0 },
-    { id: 2, src: '/imgs/ppl/person-svgrepo-com (1).svg', delay: 0.2 },
-    { id: 3, src: '/imgs/ppl/person-svgrepo-com (2).svg', delay: 0.4 },
-    { id: 4, src: '/imgs/ppl/person-svgrepo-com (3).svg', delay: 0.6 },
-    { id: 5, src: '/imgs/ppl/person-svgrepo-com (4).svg', delay: 0.8 },
-    { id: 6, src: '/imgs/ppl/svgviewer-output (8).svg', delay: 1.0 },
-  ];
+// Odometer Number Component with faded top/bottom overlays to blend the digits
+export function OdometerNumber({ value, className = "" }) {
+  const digits = value.toString().split('');
 
   return (
-    <AnimatePresence>
-      {isLoading && (
-        <motion.div
-          className="loading-screen"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.8 }}
-        >
-          {/* Background */}
-          <div className="loading-bg" />
-
-          {/* Magnet - comes from right */}
-          <motion.div
-            className="loading-magnet"
-            initial={{ x: '100vw', rotate: 45, scale: 0.5 }}
-            animate={{ 
-              x: '20vw', 
-              rotate: 45, 
-              scale: 1,
-              transition: {
-                duration: 1.2,
-                ease: [0.34, 1.56, 0.64, 1]
-              }
-            }}
-          >
-            <motion.img
-              src="/imgs/magnet.svg"
-              alt="Magnet"
-              className="magnet-icon"
-              animate={{
-                scale: [1, 1.1, 1],
-              
+    <div className={`inline-flex relative h-5 overflow-hidden select-none bg-transparent ${className}`}>
+      {digits.map((digit, idx) => {
+        const isDigit = !isNaN(parseInt(digit));
+        if (!isDigit) {
+          return (
+            <span key={idx} className="h-5 leading-5 text-center block px-0.5 select-none font-bold">
+              {digit}
+            </span>
+          );
+        }
+        return (
+          <div key={idx} className="relative h-5 w-2.5 overflow-hidden">
+            <div
+              className="flex flex-col transition-transform duration-500 ease-out"
+              style={{
+                transform: `translateY(-${parseInt(digit) * 20}px)`
               }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: 'easeInOut'
-              }}
-            />
-            
-            {/* Magnetic field waves */}
-            <motion.div
-              className="magnetic-wave wave-1"
-              animate={{
-                scale: [1, 1.5, 1],
-                opacity: [0.3, 0, 0.3]
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: 'easeOut'
-              }}
-            />
-            <motion.div
-              className="magnetic-wave wave-2"
-              animate={{
-                scale: [1, 1.8, 1],
-                opacity: [0.2, 0, 0.2]
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: 'easeOut',
-                delay: 0.5
-              }}
-            />
-          </motion.div>
-
-          {/* People - attracted from left */}
-          <div className="loading-people">
-            {people.map((person, index) => (
-              <motion.div
-                key={person.id}
-                className="person-wrapper"
-                initial={{ 
-                  x: '-100vw', 
-                  y: Math.random() * 200 - 100,
-                  opacity: 0,
-                  scale: 0.5
-                }}
-                animate={{ 
-                  x: ['-100vw', '40vw', '45vw'],
-                  y: [
-                    Math.random() * 200 - 100,
-                    Math.random() * 100 - 50,
-                    (index - 2.5) * 60
-                  ],
-                  opacity: [0, 1, 1],
-                  scale: [0.5, 1, 0.8],
-                  rotate: [0, Math.random() * 20 - 10, 0]
-                }}
-                transition={{
-                  duration: 2,
-                  delay: 1.2 + person.delay,
-                  ease: [0.34, 1.56, 0.64, 1],
-                  times: [0, 0.7, 1]
-                }}
-              >
-                <motion.img
-                  src={person.src}
-                  alt={`Person ${person.id}`}
-                  className="person-icon"
-                  animate={{
-                    x: [0, -5, 0, 5, 0],
-                    y: [0, -3, 0, 3, 0]
-                  }}
-                  transition={{
-                    duration: 1.5,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                    delay: person.delay
-                  }}
-                />
-              </motion.div>
-            ))}
+            >
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
+                <span key={num} className="h-5 leading-5 text-center block font-bold font-mono">
+                  {num}
+                </span>
+              ))}
+            </div>
           </div>
+        );
+      })}
+    </div>
+  );
+}
 
-          {/* Loading text */}
+export default function LoadingScreen({ onLoadingComplete }) {
+  const [showSplash, setShowSplash] = useState(true);
+  const [fadeOut, setFadeOut] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  const totalDuration = 3000;
+  const fadeOutTime = 2600;
+
+  useEffect(() => {
+    const startTime = Date.now();
+    const interval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const nextProgress = Math.min(100, (elapsed / fadeOutTime) * 100);
+      setProgress(nextProgress);
       
+      if (elapsed >= fadeOutTime) {
+        setFadeOut(true);
+      }
+      
+      if (elapsed >= totalDuration) {
+        clearInterval(interval);
+        setShowSplash(false);
+        onLoadingComplete?.();
+      }
+    }, 30);
 
-          {/* Progress bar */}
-          <motion.div
-            className=""
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.8 }}
-          >
-            <motion.div
-              className=""
-              initial={{ width: '0%' }}
-              animate={{ width: '100%' }}
-              transition={{ duration: 3.5, ease: 'easeInOut' }}
+    return () => clearInterval(interval);
+  }, [onLoadingComplete]);
+
+  if (!showSplash) return null;
+
+  return (
+    <div 
+      className={`fixed inset-0 z-[9999] w-full h-full overflow-hidden ${
+        fadeOut ? 'pointer-events-none' : 'pointer-events-auto'
+      }`}
+    >
+      {/* Left Curtain Panel */}
+      <div 
+        className={`absolute left-0 top-0 bottom-0 w-1/2 bg-[#050505] border-r border-white/5 transition-transform duration-700 ease-in-out ${
+          fadeOut ? '-translate-x-full' : 'translate-x-0'
+        }`}
+      />
+      
+      {/* Right Curtain Panel */}
+      <div 
+        className={`absolute right-0 top-0 bottom-0 w-1/2 bg-[#050505] border-l border-white/5 transition-transform duration-700 ease-in-out ${
+          fadeOut ? 'translate-x-full' : 'translate-x-0'
+        }`}
+      />
+
+      {/* Center Content */}
+      <div 
+        className={`absolute inset-0 flex flex-col items-center justify-center transition-all duration-500 ease-in-out ${
+          fadeOut ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
+        }`}
+      >
+        <div className="flex flex-col items-center gap-6">
+    
+          {/* Name/Branding */}
+          <div className="text-center mt-2">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-[0.3em] text-[#F5F0E8] uppercase" style={{ fontFamily: 'var(--font-heading)' }}>
+              MAGNET
+            </h2>
+            <p className="text-[9px] tracking-[0.4em] text-[#9A9590] uppercase mt-1">
+              Club & Restro
+            </p>
+          </div>
+          
+          {/* Minimalist Progress Track */}
+          <div className="w-32 h-[2px] bg-white/10 rounded-full relative overflow-hidden mt-2">
+            {/* Animated Progress Bar */}
+            <div 
+              className="absolute left-0 top-0 bottom-0 bg-[#D72638] transition-all duration-100 ease-out shadow-[0_0_8px_#D72638]"
+              style={{ width: `${progress}%` }}
             />
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </div>
+       
+        </div>
+
+        {/* Odometer counter at the bottom-right corner */}
+        <div className="absolute bottom-8 right-8 flex items-center gap-1.5  backdrop-blur-md  px-2.5 py-1">
+        
+          <OdometerNumber 
+            value={Math.round(progress)} 
+            className="text-[11px] text-[#F5F0E8] font-bold"
+          />
+          <span className="text-[11px] text-[#F5F0E8] font-bold select-none">%</span>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -244,10 +244,10 @@ export default function ReservationsPage() {
   if (!bookingType) {
     return (
       <div className="order-minimal-page">
-        <Link href="/" className="minimal-back-btn">
+        <a href="/" className="minimal-back-btn">
           <ArrowLeft size={20} />
           <span>Back</span>
-        </Link>
+        </a>
 
         <div className="order-minimal-bg" />
         

@@ -17,8 +17,9 @@ const Review = mongoose.models.Review || mongoose.model('Review', ReviewSchema);
 export async function PATCH(req, { params }) {
   await dbConnect();
   try {
+    const { id } = await params;
     const body = await req.json();
-    const review = await Review.findByIdAndUpdate(params.id, body, { new: true });
+    const review = await Review.findByIdAndUpdate(id, body, { new: true });
     if (!review) {
       return NextResponse.json({ success: false, error: 'Review not found' }, { status: 404 });
     }

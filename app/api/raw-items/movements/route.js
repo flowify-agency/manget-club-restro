@@ -42,7 +42,10 @@ export async function POST(req) {
       referenceId,
     });
 
-    // Adjust the current stock level
+    // Adjust the current stock level (prevent negative inventory from manual adjustments)
+    if (rawItem.currentStock + qtyNum < 0) {
+      return NextResponse.json({ success: false, error: 'Cannot deduct more than current stock level' }, { status: 400 });
+    }
     rawItem.currentStock += qtyNum;
     await rawItem.save();
 

@@ -1,8 +1,8 @@
-/* Premium Tech-Noir HUD QR Scanner Stylesheet - Void Red */
+/* Premium Minimalist Light QR Scanner Stylesheet - Crimson Red */
 
 .admin-scanner-page {
   font-family: var(--font-body), sans-serif;
-  color: #f4f4f5;
+  color: var(--admin-text-primary);
   animation: fadeInScanner 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   max-width: 600px;
   margin: 0 auto;
@@ -16,7 +16,7 @@
 
 /* Header & Beacon */
 .scanner-header {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--admin-border);
   padding-bottom: 1.25rem;
 }
 
@@ -31,23 +31,23 @@
 .beacon-ping {
   width: 5px;
   height: 5px;
-  background-color: #ef4444;
+  background-color: var(--admin-accent);
   border-radius: 50%;
-  box-shadow: 0 0 8px #ef4444;
+  box-shadow: 0 0 8px var(--admin-accent);
   animation: pingActive 1.6s infinite ease-in-out;
 }
 
 @keyframes pingActive {
   0% { transform: scale(0.9); opacity: 0.5; }
-  50% { transform: scale(1.4); opacity: 1; box-shadow: 0 0 12px #ef4444; }
+  50% { transform: scale(1.4); opacity: 1; box-shadow: 0 0 12px var(--admin-accent); }
   100% { transform: scale(0.9); opacity: 0.5; }
 }
 
 /* Tab Bar Selector (Thumb Optimized) */
 .scanner-tab-bar {
   display: flex;
-  background: rgba(10, 10, 10, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--admin-bg-surface);
+  border: 1px solid var(--admin-border);
   border-radius: 16px;
   padding: 4px;
   gap: 4px;
@@ -63,7 +63,7 @@
   border: 1px solid transparent;
   border-radius: 12px;
   padding: 0.85rem 1rem;
-  color: #71717a;
+  color: var(--admin-text-secondary);
   font-size: 10px;
   font-weight: 800;
   text-transform: uppercase;
@@ -73,14 +73,14 @@
 }
 
 .scanner-tab-btn:hover {
-  color: #d4d4d8;
+  color: var(--admin-text-primary);
 }
 
 .scanner-tab-btn.active {
-  background: rgba(239, 68, 68, 0.06);
-  border-color: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  background: var(--admin-accent-glow) !important;
+  border-color: rgba(239, 68, 68, 0.2) !important;
+  color: var(--admin-accent) !important;
+  box-shadow: none !important;
 }
 
 /* Tactical HUD Viewfinder Brackets */

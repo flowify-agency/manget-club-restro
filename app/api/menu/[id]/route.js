@@ -5,7 +5,8 @@ import { NextResponse } from 'next/server';
 export async function GET(req, { params }) {
   await dbConnect();
   try {
-    const item = await MenuItem.findById(params.id);
+    const { id } = await params;
+    const item = await MenuItem.findById(id);
     if (!item) {
       return NextResponse.json({ success: false, error: 'Item not found' }, { status: 404 });
     }
@@ -18,8 +19,9 @@ export async function GET(req, { params }) {
 export async function PATCH(req, { params }) {
   await dbConnect();
   try {
+    const { id } = await params;
     const body = await req.json();
-    const item = await MenuItem.findByIdAndUpdate(params.id, body, { new: true });
+    const item = await MenuItem.findByIdAndUpdate(id, body, { new: true });
     if (!item) {
       return NextResponse.json({ success: false, error: 'Item not found' }, { status: 404 });
     }
@@ -32,7 +34,8 @@ export async function PATCH(req, { params }) {
 export async function DELETE(req, { params }) {
   await dbConnect();
   try {
-    const deleted = await MenuItem.findByIdAndDelete(params.id);
+    const { id } = await params;
+    const deleted = await MenuItem.findByIdAndDelete(id);
     if (!deleted) {
       return NextResponse.json({ success: false, error: 'Item not found' }, { status: 404 });
     }

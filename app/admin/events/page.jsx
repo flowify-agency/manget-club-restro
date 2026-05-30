@@ -273,7 +273,7 @@ export default function AdminEventsPage() {
           </div>
           
           <div className="admin-header-actions">
-            <button onClick={() => setShowVerifier(true)} className="admin-action-btn-glass" style={{ border: 'none', cursor: 'pointer' }}>
+            <button onClick={() => setShowVerifier(true)} className="admin-action-btn-glass">
               <QrCode size={14} />
               <span>Ticket Verifier</span>
             </button>
@@ -291,7 +291,6 @@ export default function AdminEventsPage() {
             className={`pb-3 text-xs font-bold uppercase tracking-wider relative transition-all duration-200 ${
               activeTab === 'active' ? 'text-emerald-500 font-extrabold' : 'text-zinc-500 hover:text-zinc-300'
             }`}
-            style={{ background: 'transparent', border: 'none', cursor: 'pointer', outline: 'none' }}
           >
             Active Events
             <span className={`ml-2 px-1.5 py-0.5 text-[9px] rounded font-extrabold transition-all ${
@@ -312,7 +311,6 @@ export default function AdminEventsPage() {
             className={`pb-3 text-xs font-bold uppercase tracking-wider relative transition-all duration-200 ${
               activeTab === 'hidden' ? 'text-rose-500 font-extrabold' : 'text-zinc-500 hover:text-zinc-300'
             }`}
-            style={{ background: 'transparent', border: 'none', cursor: 'pointer', outline: 'none' }}
           >
             Hidden Events
             <span className={`ml-2 px-1.5 py-0.5 text-[9px] rounded font-extrabold transition-all ${
@@ -485,19 +483,19 @@ export default function AdminEventsPage() {
                 animate={{ x: 0 }}
                 exit={{ x: '100%' }}
                 transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-                style={{ width: '100%', maxWidth: '600px', zIndex: 1 }}
+                className="event-form-drawer-wrap"
               >
                 <BorderGlow
                   className="admin-form-modal"
                   edgeSensitivity={40}
                   glowColor="142 70 45"
-                  backgroundColor="#030303"
+                  backgroundColor="var(--admin-bg-surface)"
                   borderRadius={0}
                   glowRadius={30}
                   glowIntensity={1.5}
                   coneSpread={20}
                   animated={true}
-                  colors={['#10b829', '#022c07', '#030303']}
+                  colors={['var(--admin-accent)', 'var(--admin-bg-void)', 'var(--admin-bg-surface)']}
                 >
                   <button
                     type="button"
@@ -509,7 +507,7 @@ export default function AdminEventsPage() {
                     <X size={18} />
                   </button>
 
-                  <h2 className="text-white londrina-shadow-regular uppercase" style={{ letterSpacing: '-0.02em' }}>
+                  <h2 className="text-white londrina-shadow-regular uppercase">
                     {editingId ? 'Edit Event' : 'New Event'}
                   </h2>
 
@@ -539,15 +537,15 @@ export default function AdminEventsPage() {
                     </div>
 
                     {!editingId && (
-                      <div className="form-group" style={{ flexDirection: 'row', alignItems: 'center', gap: '0.6rem', marginTop: '0.5rem', marginBottom: '0.5rem' }}>
+                      <div className="form-group repeated-events-row">
                         <input 
                           type="checkbox" 
                           id="repeated-toggle" 
                           checked={isRepeated} 
                           onChange={(e) => setIsRepeated(e.target.checked)} 
-                          style={{ width: 'auto', padding: 0, accentColor: '#10b829', cursor: 'pointer' }}
+                          className="repeated-checkbox"
                         />
-                        <label htmlFor="repeated-toggle" style={{ margin: 0, cursor: 'pointer', color: '#10b829', fontWeight: '800' }}>
+                        <label htmlFor="repeated-toggle" className="repeated-label">
                           Repeated Events
                         </label>
                       </div>
@@ -578,35 +576,19 @@ export default function AdminEventsPage() {
                         </div>
                       </div>
                     ) : (
-                      <div style={{ background: 'rgba(255,255,255,0.01)', border: '1px solid #18181b', padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '0.5rem', borderRadius: '12px' }}>
-                        <label style={{ fontSize: '0.65rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: '#10b829', fontWeight: '800' }}>Repeated Configurations</label>
+                      <div className="repeated-config-panel">
+                        <label className="repeated-config-title">Repeated Configurations</label>
                         
                         <div className="form-group">
                           <label>Select Days *</label>
-                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                          <div className="repeated-days-grid">
                             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day, dIdx) => (
                               <label 
                                 key={dIdx} 
-                                style={{ 
-                                  display: 'flex', 
-                                  alignItems: 'center', 
-                                  justifyContent: 'center', 
-                                  width: '42px', 
-                                  height: '42px', 
-                                  background: repeatedConfig.days.includes(dIdx) ? '#10b829' : 'transparent', 
-                                  color: repeatedConfig.days.includes(dIdx) ? '#000000' : '#ffffff', 
-                                  border: repeatedConfig.days.includes(dIdx) ? '1px solid #10b829' : '1px solid #18181b', 
-                                  cursor: 'pointer', 
-                                  borderRadius: '8px', 
-                                  fontWeight: '900',
-                                  fontSize: '0.75rem',
-                                  textTransform: 'uppercase',
-                                  transition: 'all 0.2s ease'
-                                }}
+                                className={`day-select-btn ${repeatedConfig.days.includes(dIdx) ? 'active' : ''}`}
                               >
                                 <input 
                                   type="checkbox" 
-                                  style={{ display: 'none' }}
                                   checked={repeatedConfig.days.includes(dIdx)}
                                   onChange={(e) => {
                                     if (e.target.checked) setRepeatedConfig(prev => ({ ...prev, days: [...prev.days, dIdx] }));
@@ -622,25 +604,12 @@ export default function AdminEventsPage() {
                         <div className="admin-form-row">
                           <div className="form-group">
                             <label>Duration (Weeks) *</label>
-                            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                            <div className="repeated-days-grid">
                               {[1, 2, 4, 8, 52].map(num => (
                                 <button
                                   key={num}
                                   onClick={(e) => { e.preventDefault(); setRepeatedConfig(prev => ({ ...prev, weeks: num })); }}
-                                  style={{
-                                    flex: 1,
-                                    minWidth: '60px',
-                                    padding: '12px 4px',
-                                    background: repeatedConfig.weeks === num ? '#10b829' : 'rgba(255, 255, 255, 0.01)',
-                                    color: repeatedConfig.weeks === num ? '#000000' : '#a1a1aa',
-                                    border: repeatedConfig.weeks === num ? '1px solid #10b829' : '1px solid #18181b',
-                                    cursor: 'pointer',
-                                    borderRadius: '8px',
-                                    fontWeight: '800',
-                                    fontSize: '0.7rem',
-                                    letterSpacing: '0.05em',
-                                    transition: 'all 0.2s ease'
-                                  }}
+                                  className={`duration-select-btn ${repeatedConfig.weeks === num ? 'active' : ''}`}
                                 >
                                   {num === 52 ? 'LIFETIME' : `${num} ${num === 1 ? 'WK' : 'WKS'}`}
                                 </button>
@@ -692,14 +661,14 @@ export default function AdminEventsPage() {
 
                     <div className="form-group">
                       <label>Event Cover Image</label>
-                      <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                        <label className="event-upload-area" style={{ width: '100%' }}>
+                      <div className="flex gap-2 items-center">
+                        <label className="event-upload-area w-full">
                           <input
                             type="file"
                             accept="image/*"
                             onChange={handleFileUpload}
                             disabled={saving || uploading}
-                            style={{ display: 'none' }}
+                            className="hidden"
                           />
                           <div className="event-upload-placeholder">
                             <ImageIcon size={18} />
@@ -709,35 +678,16 @@ export default function AdminEventsPage() {
                       </div>
                       
                       {formData.images && formData.images.length > 0 && (
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))', gap: '10px', marginTop: '10px' }}>
+                        <div className="preview-images-grid">
                           {formData.images.map((imgUrl, idx) => (
-                            <div key={idx} style={{ position: 'relative', borderRadius: '8px', overflow: 'hidden', border: '1px solid #18181b', aspectRatio: '1/1', background: '#09090b' }}>
+                            <div key={idx} className="preview-image-item">
                               <img 
                                 src={imgUrl} 
                                 alt={`Preview ${idx + 1}`} 
-                                style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
                               />
                               <button
                                 onClick={(e) => { e.preventDefault(); removeImage(idx); }}
-                                style={{ 
-                                  position: 'absolute', 
-                                  top: '6px', 
-                                  right: '6px', 
-                                  background: 'rgba(0,0,0,0.7)', 
-                                  border: '1px solid #18181b', 
-                                  color: '#ef4444', 
-                                  width: '24px', 
-                                  height: '24px', 
-                                  borderRadius: '6px', 
-                                  cursor: 'pointer', 
-                                  display: 'flex', 
-                                  alignItems: 'center', 
-                                  justifyContent: 'center', 
-                                  fontSize: '10px',
-                                  transition: 'all 0.2s ease'
-                                }}
-                                onMouseEnter={(e) => e.target.style.background = '#ef4444'}
-                                onMouseLeave={(e) => e.target.style.background = 'rgba(0,0,0,0.7)'}
+                                className="remove-preview-img-btn"
                               >
                                 ✕
                               </button>
@@ -789,16 +739,6 @@ export default function AdminEventsPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              style={{
-                position: 'fixed',
-                top: 0,
-                left: 0,
-                width: '100%',
-                height: '100vh',
-                background: 'rgba(5, 5, 5, 0.75)',
-                backdropFilter: 'blur(8px)',
-                zIndex: 999,
-              }}
               onClick={() => setShowVerifier(false)}
             >
               <motion.div
@@ -806,60 +746,19 @@ export default function AdminEventsPage() {
                 animate={{ x: 0 }}
                 exit={{ x: '100%' }}
                 transition={{ type: 'spring', damping: 26, stiffness: 220 }}
-                style={{
-                  position: 'fixed',
-                  top: 0,
-                  right: 0,
-                  width: '100%',
-                  maxWidth: '580px',
-                  height: '100vh',
-                  zIndex: 1000,
-                  background: '#050505',
-                  borderLeft: '1px solid rgba(16, 184, 41, 0.2)',
-                  boxShadow: '-15px 0 40px rgba(0,0,0,0.9)',
-                  overflowY: 'auto',
-                }}
+                className="verifier-drawer"
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Floating Close Button */}
                 <button
                   onClick={() => setShowVerifier(false)}
-                  style={{
-                    position: 'absolute',
-                    top: '24px',
-                    right: '24px',
-                    background: 'rgba(255,255,255,0.02)',
-                    border: '1px solid rgba(255,255,255,0.06)',
-                    color: '#a1a1aa',
-                    width: '38px',
-                    height: '38px',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    fontSize: '22px',
-                    fontWeight: 'normal',
-                    zIndex: 1100,
-                    transition: 'all 0.2s ease',
-                    outline: 'none',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.target.style.background = 'rgba(239, 68, 68, 0.1)';
-                    e.target.style.borderColor = 'rgba(239, 68, 68, 0.2)';
-                    e.target.style.color = '#ef4444';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.target.style.background = 'rgba(255,255,255,0.02)';
-                    e.target.style.borderColor = 'rgba(255,255,255,0.06)';
-                    e.target.style.color = '#a1a1aa';
-                  }}
+                  className="verifier-close-btn"
                 >
                   ×
                 </button>
                 
                 {/* Embedded Verifier */}
-                <div style={{ padding: '24px 16px' }}>
+                <div className="verifier-body">
                   <TicketVerifier />
                 </div>
               </motion.div>

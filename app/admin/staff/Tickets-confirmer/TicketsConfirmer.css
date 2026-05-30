@@ -1,9 +1,9 @@
-/* ─── Staff Ticket Confirmer ─── */
+/* ─── Staff Ticket Confirmer (Light Theme) ─── */
 
 .staff-page {
   min-height: 100vh;
-  background-color: var(--color-void);
-  color: var(--color-text-primary);
+  background-color: var(--admin-bg-void);
+  color: var(--admin-text-primary);
   font-family: var(--font-body);
   padding: 2rem;
   position: relative;
@@ -15,7 +15,7 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 50% 20%, rgba(155, 89, 240, 0.05) 0%, transparent 50%);
+    radial-gradient(ellipse at 50% 20%, rgba(239, 68, 68, 0.03) 0%, transparent 50%);
   pointer-events: none;
 }
 
@@ -44,11 +44,12 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   margin-bottom: 0.5rem;
+  color: var(--admin-text-primary);
 }
 
 .staff-subtitle {
   font-size: 0.8rem;
-  color: var(--color-text-muted);
+  color: var(--admin-text-muted);
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
@@ -56,11 +57,12 @@
 /* ─── Mode Toggle ─── */
 .staff-mode-toggle {
   display: flex;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--admin-bg-surface);
+  border: 1px solid var(--admin-border);
   border-radius: 12px;
   padding: 4px;
   margin-bottom: 2rem;
+  box-shadow: var(--admin-shadow);
 }
 
 .staff-mode-btn {
@@ -68,7 +70,7 @@
   padding: 12px;
   background: none;
   border: none;
-  color: var(--color-text-muted);
+  color: var(--admin-text-secondary);
   font-family: var(--font-heading);
   font-size: 0.8rem;
   font-weight: 600;
@@ -84,9 +86,9 @@
 }
 
 .staff-mode-btn.active {
-  background: rgba(215, 38, 56, 0.15);
-  color: var(--color-gold);
-  border: 1px solid rgba(215, 38, 56, 0.2);
+  background: var(--admin-accent-glow);
+  color: var(--admin-accent);
+  border: 1px solid rgba(239, 68, 68, 0.2);
 }
 
 /* ─── Scanner View ─── */
@@ -94,10 +96,10 @@
   position: relative;
   border-radius: 16px;
   overflow: hidden;
-  background: #000;
+  background: #000000;
   margin-bottom: 2rem;
   aspect-ratio: 4/3;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--admin-border);
 }
 
 .scanner-container video {
@@ -129,7 +131,7 @@
   position: absolute;
   width: 30px;
   height: 30px;
-  border-color: var(--color-gold);
+  border-color: var(--admin-accent);
   border-style: solid;
   border-width: 0;
 }
@@ -163,7 +165,7 @@
   left: 10%;
   right: 10%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+  background: linear-gradient(90deg, transparent, var(--admin-accent), transparent);
   animation: scanLine 2s ease-in-out infinite;
 }
 
@@ -180,14 +182,14 @@
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: var(--color-text-muted);
+  color: var(--admin-text-muted);
   font-size: 0.85rem;
   gap: 1rem;
 }
 
 .scanner-start-btn {
   padding: 12px 24px;
-  background: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-light) 100%);
+  background: var(--admin-accent);
   color: white;
   border: none;
   border-radius: 10px;
@@ -201,7 +203,8 @@
 }
 
 .scanner-start-btn:hover {
-  box-shadow: 0 8px 25px rgba(215, 38, 56, 0.3);
+  background: var(--admin-border-focus);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
 }
 
 /* ─── Manual Input ─── */
@@ -213,11 +216,11 @@
 
 .manual-input {
   flex: 1;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--admin-bg-surface);
+  border: 1px solid var(--admin-border);
   border-radius: 12px;
   padding: 16px 18px;
-  color: var(--color-text-primary);
+  color: var(--admin-text-primary);
   font-family: 'Courier New', monospace;
   font-size: 1rem;
   letter-spacing: 0.1em;
@@ -226,63 +229,38 @@
 }
 
 .manual-input:focus {
-  border-color: var(--color-gold);
-  box-shadow: 0 0 0 3px rgba(215, 38, 56, 0.1);
+  border-color: var(--admin-border-focus);
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.08);
 }
 
 .manual-input::placeholder {
-  color: var(--color-text-muted);
+  color: var(--admin-text-muted);
   font-family: var(--font-body);
   letter-spacing: 0.05em;
 }
 
-.manual-verify-btn {
-  padding: 16px 24px;
-  background: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-light) 100%);
-  color: white;
-  border: none;
-  border-radius: 12px;
-  font-family: var(--font-heading);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  white-space: nowrap;
-}
-
-.manual-verify-btn:hover {
-  box-shadow: 0 8px 25px rgba(215, 38, 56, 0.3);
-}
-
-.manual-verify-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  box-shadow: none;
-}
-
 /* ─── Result Card ─── */
 .result-card {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--admin-bg-surface);
+  border: 1px solid var(--admin-border);
   border-radius: 16px;
   padding: 2rem;
   margin-bottom: 1.5rem;
+  box-shadow: var(--admin-shadow);
 }
 
 .result-card.success {
-  border-color: rgba(34, 197, 94, 0.3);
-  background: rgba(34, 197, 94, 0.04);
+  border-color: rgba(16, 185, 129, 0.2);
+  background: rgba(16, 185, 129, 0.04);
 }
 
 .result-card.error {
-  border-color: rgba(239, 68, 68, 0.3);
+  border-color: rgba(239, 68, 68, 0.2);
   background: rgba(239, 68, 68, 0.04);
 }
 
 .result-card.warning {
-  border-color: rgba(245, 158, 11, 0.3);
+  border-color: rgba(245, 158, 11, 0.2);
   background: rgba(245, 158, 11, 0.04);
 }
 
@@ -304,15 +282,18 @@
 }
 
 .result-status-icon.success {
-  background: rgba(34, 197, 94, 0.15);
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b829;
 }
 
 .result-status-icon.error {
   background: rgba(239, 68, 68, 0.15);
+  color: var(--admin-accent);
 }
 
 .result-status-icon.warning {
   background: rgba(245, 158, 11, 0.15);
+  color: #d97706;
 }
 
 .result-status-text h3 {
@@ -320,11 +301,12 @@
   font-size: 1.1rem;
   font-weight: 700;
   margin-bottom: 2px;
+  color: var(--admin-text-primary);
 }
 
 .result-status-text p {
   font-size: 0.8rem;
-  color: var(--color-text-muted);
+  color: var(--admin-text-secondary);
 }
 
 .result-details {
@@ -343,64 +325,14 @@
   font-size: 0.6rem;
   letter-spacing: 0.25em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
+  color: var(--admin-text-secondary);
   font-family: var(--font-heading);
 }
 
 .result-detail-value {
   font-size: 0.9rem;
   font-weight: 600;
-}
-
-.checkin-btn {
-  display: block;
-  width: 100%;
-  padding: 16px;
-  margin-top: 1.5rem;
-  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
-  color: white;
-  border: none;
-  border-radius: 12px;
-  font-family: var(--font-heading);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.checkin-btn:hover {
-  box-shadow: 0 8px 25px rgba(34, 197, 94, 0.3);
-  transform: translateY(-2px);
-}
-
-.checkin-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-.clear-btn {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  background: none;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: var(--color-text-muted);
-  border-radius: 10px;
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-family: var(--font-heading);
-}
-
-.clear-btn:hover {
-  border-color: rgba(255, 255, 255, 0.15);
-  color: var(--color-text-secondary);
+  color: var(--admin-text-primary);
 }
 
 @media (max-width: 480px) {

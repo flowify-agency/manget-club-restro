@@ -2,6 +2,8 @@ import './globals.css';
 import ConditionalFooter from './components/ConditionalFooter';
 import ClickSpark from './components/ClickSpark';
 import ConditionalMenu from './components/ConditionalMenu';
+import PageVisitLogger from './components/PageVisitLogger';
+import { Suspense } from 'react';
 
 export const metadata = {
   title: 'Best Restaurant & Nightclub in Patna | Magnet Club & Restro',
@@ -112,6 +114,9 @@ export default function RootLayout({ children }) {
           sparkCount={8}
           duration={400}
         >
+          <Suspense fallback={null}>
+            <PageVisitLogger />
+          </Suspense>
           <ConditionalMenu
             menuItems={menuItems}
             socialItems={socialItems}

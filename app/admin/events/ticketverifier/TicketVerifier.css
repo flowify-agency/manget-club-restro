@@ -1,9 +1,9 @@
-/* ─── Ticket Verifier Styles ─── */
+/* ─── Ticket Verifier Styles (Light Theme) ─── */
 
 .staff-page {
   min-height: 100vh;
-  background-color: var(--color-void);
-  color: var(--color-text-primary);
+  background-color: var(--admin-bg-void);
+  color: var(--admin-text-primary);
   font-family: var(--font-body);
   padding: 2rem;
   position: relative;
@@ -15,7 +15,7 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 50% 20%, rgba(16, 184, 41, 0.05) 0%, transparent 50%);
+    radial-gradient(ellipse at 50% 20%, rgba(239, 68, 68, 0.03) 0%, transparent 50%);
   pointer-events: none;
 }
 
@@ -44,13 +44,12 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   margin-bottom: 0.5rem;
-  color: #10b829;
-  text-shadow: 0 0 10px rgba(16, 184, 41, 0.3);
+  color: var(--admin-text-primary);
 }
 
 .staff-subtitle {
   font-size: 0.8rem;
-  color: var(--color-text-muted);
+  color: var(--admin-text-muted);
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
@@ -58,8 +57,8 @@
 /* ─── Mode Toggle ─── */
 .staff-mode-toggle {
   display: flex;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--admin-bg-surface);
+  border: 1px solid var(--admin-border);
   border-radius: 100px;
   padding: 6px;
   margin-bottom: 3rem;
@@ -67,6 +66,7 @@
   max-width: 400px;
   margin-left: auto;
   margin-right: auto;
+  box-shadow: var(--admin-shadow);
 }
 
 .staff-mode-btn {
@@ -74,7 +74,7 @@
   padding: 14px 20px;
   background: none;
   border: none;
-  color: var(--color-text-muted);
+  color: var(--admin-text-secondary);
   font-family: var(--font-heading);
   font-size: 0.8rem;
   font-weight: 700;
@@ -101,7 +101,7 @@
   left: 6px;
   width: calc(50% - 6px);
   height: calc(100% - 12px);
-  background: #10b829;
+  background: var(--admin-accent);
   border-radius: 100px;
   z-index: 1;
   transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -116,10 +116,10 @@
   position: relative;
   border-radius: 16px;
   overflow: hidden;
-  background: #000;
+  background: #000000;
   margin-bottom: 2rem;
   aspect-ratio: 4/3;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--admin-border);
 }
 
 .scanner-container video {
@@ -134,7 +134,7 @@
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: var(--color-text-muted);
+  color: var(--admin-text-muted);
   font-size: 0.85rem;
   gap: 1rem;
 }
@@ -144,8 +144,8 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(to bottom, transparent, #10b829, transparent);
-  box-shadow: 0 0 20px #10b829;
+  background: linear-gradient(to bottom, transparent, var(--admin-accent), transparent);
+  box-shadow: 0 0 20px var(--admin-accent);
   z-index: 10;
   pointer-events: none;
   animation: scanMove 2s ease-in-out infinite;
@@ -160,7 +160,7 @@
 
 .scanner-start-btn {
   padding: 12px 24px;
-  background: linear-gradient(135deg, #10b829 0%, rgba(16, 184, 41, 0.8) 100%);
+  background: var(--admin-accent);
   color: white;
   border: none;
   border-radius: 10px;
@@ -174,7 +174,8 @@
 }
 
 .scanner-start-btn:hover {
-  box-shadow: 0 8px 25px rgba(16, 184, 41, 0.3);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+  background: var(--admin-border-focus);
 }
 
 /* ─── Manual Input ─── */
@@ -186,11 +187,11 @@
 
 .manual-input {
   flex: 1;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--admin-bg-surface);
+  border: 1px solid var(--admin-border);
   border-radius: 12px;
   padding: 16px 18px;
-  color: var(--color-text-primary);
+  color: var(--admin-text-primary);
   font-family: 'Courier New', monospace;
   font-size: 1rem;
   letter-spacing: 0.1em;
@@ -199,50 +200,26 @@
 }
 
 .manual-input:focus {
-  border-color: #10b829;
-  box-shadow: 0 0 0 3px rgba(16, 184, 41, 0.15);
+  border-color: var(--admin-border-focus);
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.08);
 }
 
 .manual-input::placeholder {
-  color: var(--color-text-muted);
+  color: var(--admin-text-muted);
   font-family: var(--font-body);
   letter-spacing: 0.05em;
 }
 
-.manual-verify-btn {
-  padding: 16px 24px;
-  background: linear-gradient(135deg, #10b829 0%, rgba(16, 184, 41, 0.8) 100%);
-  color: white;
-  border: none;
-  border-radius: 12px;
-  font-family: var(--font-heading);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  white-space: nowrap;
-}
-
-.manual-verify-btn:hover {
-  box-shadow: 0 8px 25px rgba(16, 184, 41, 0.3);
-}
-
-.manual-verify-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 /* ─── Result Card ─── */
 .result-card {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--admin-bg-surface);
+  border: 1px solid var(--admin-border);
   border-radius: 16px;
   padding: 2rem;
   margin-bottom: 1.5rem;
   position: relative;
   overflow: hidden;
+  box-shadow: var(--admin-shadow);
 }
 
 .used-watermark {
@@ -263,9 +240,9 @@
   white-space: nowrap;
 }
 
-.result-card.success { border-color: rgba(34, 197, 94, 0.3); background: rgba(34, 197, 94, 0.04); }
-.result-card.error { border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.04); }
-.result-card.warning { border-color: rgba(245, 158, 11, 0.3); background: rgba(245, 158, 11, 0.04); }
+.result-card.success { border-color: rgba(16, 185, 129, 0.2); background: rgba(16, 185, 129, 0.04); }
+.result-card.error { border-color: rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.04); }
+.result-card.warning { border-color: rgba(245, 158, 11, 0.2); background: rgba(245, 158, 11, 0.04); }
 
 .result-status {
   display: flex;
@@ -284,15 +261,16 @@
   font-size: 1.5rem;
 }
 
-.result-status-icon.success { background: rgba(34, 197, 94, 0.15); }
-.result-status-icon.error { background: rgba(239, 68, 68, 0.15); }
-.result-status-icon.warning { background: rgba(245, 158, 11, 0.15); }
+.result-status-icon.success { background: rgba(16, 185, 129, 0.15); color: #10b829; }
+.result-status-icon.error { background: rgba(239, 68, 68, 0.15); color: var(--admin-accent); }
+.result-status-icon.warning { background: rgba(245, 158, 11, 0.15); color: #d97706; }
 
 .result-status-text h3 {
   font-family: var(--font-heading);
   font-size: 1.1rem;
   font-weight: 700;
   margin-bottom: 2px;
+  color: var(--admin-text-primary);
 }
 
 .result-details {
@@ -311,53 +289,14 @@
   font-size: 0.6rem;
   letter-spacing: 0.25em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
+  color: var(--admin-text-secondary);
   font-family: var(--font-heading);
 }
 
 .result-detail-value {
   font-size: 0.9rem;
   font-weight: 600;
-}
-
-.checkin-btn {
-  display: block;
-  width: 100%;
-  padding: 16px;
-  margin-top: 1.5rem;
-  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
-  color: white;
-  border: none;
-  border-radius: 12px;
-  font-family: var(--font-heading);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.clear-btn {
-  display: block;
-  width: 100%;
-  padding: 14px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff;
-  border-radius: 12px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-family: var(--font-heading);
-}
-
-.clear-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.4);
+  color: var(--admin-text-primary);
 }
 
 @media (max-width: 600px) {
@@ -442,6 +381,7 @@
 
   .result-status-text p {
     font-size: 0.7rem;
+    color: var(--admin-text-secondary);
   }
 
   .result-details {
@@ -455,21 +395,6 @@
 
   .result-detail-value {
     font-size: 0.75rem;
-  }
-
-  .checkin-btn {
-    padding: 12px;
-    margin-top: 1rem;
-    font-size: 0.7rem;
-    border-radius: 8px;
-  }
-
-  .clear-btn {
-    padding: 12px;
-    font-size: 0.7rem;
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.25);
-    color: #fff;
   }
 
   .used-watermark {

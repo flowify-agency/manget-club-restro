@@ -125,9 +125,18 @@ export default function MagnetCorner() {
         gsap.set(el, { width: 80, height: 80, x: 0, y: 0, opacity: 1, scale: 1 });
         gsap.set(ring, { opacity: 1 });
 
-        const getTargetSize = () => window.innerWidth < 768 ? 300 : 500;
+        const getTargetSize = () => window.innerWidth < 768 ? 160 : 500;
         const getFeatureX = (percent) => {
+          if (window.innerWidth < 768) {
+            return window.innerWidth / 2 - getTargetSize() / 2 - 16;
+          }
           return window.innerWidth * percent - getTargetSize() / 2 - 16;
+        };
+        const getFeatureY = () => {
+          if (window.innerWidth < 768) {
+            return window.innerHeight * 0.22 - getTargetSize() / 2 - 16;
+          }
+          return window.innerHeight / 2 - getTargetSize() / 2 - 16;
         };
 
         const tl = gsap.timeline({
@@ -135,7 +144,7 @@ export default function MagnetCorner() {
             trigger: '#what-is-magnet',
             start: 'top bottom',
             end: 'center center',
-            scrub: 1,
+            scrub: 0.15,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               scrollProgressRef.current = self.progress;
@@ -160,7 +169,7 @@ export default function MagnetCorner() {
             trigger: '#features-section',
             start: 'top bottom',
             end: 'bottom bottom',
-            scrub: 1,
+            scrub: 0.15,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               // Add to progress so the 3D rotation continues seamlessly
@@ -179,6 +188,7 @@ export default function MagnetCorner() {
           },
           {
             x: () => getFeatureX(0.25),
+            y: () => getFeatureY(),
             ease: 'power1.inOut',
             duration: 1,
             immediateRender: false

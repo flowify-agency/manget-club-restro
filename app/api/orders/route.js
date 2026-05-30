@@ -1,5 +1,6 @@
 import dbConnect from '@/lib/mongodb';
 import Order from '@/lib/models/Order';
+import MenuItem from '@/lib/models/MenuItem';
 import { NextResponse } from 'next/server';
 
 export async function GET(req) {
@@ -39,6 +40,41 @@ export async function POST(req) {
     const body = await req.json();
     const order = new Order(body);
     await order.save();
+
+    // Deep Analytics Purchase Tracking Hook
+    try {
+      const itemIds = order.items.map(item => item.menuItemId);
+      for (const item of order.items) {
+        const otherItemIds = itemIds.filter(id => id !== item.menuItemId);
+        
+        // Find the item and update counters
+        const dbItem = await MenuItem.findById(item.menuItemId);
+        if (dbItem) {
+          if (!dbItem.analytics) {
+            dbItem.analytics = { viewsCount: 0, cartAddsCount: 0, ordersCount: 0, revenueGenerated: 0, coOccurrences: [] };
+          }
+          dbItem.analytics.ordersCount = (dbItem.analytics.ordersCount || 0) + item.quantity;
+          dbItem.analytics.revenueGenerated = (dbItem.analytics.revenueGenerated || 0) + (item.price * item.quantity);
+          
+          // Update co-occurrences (Matrix showing what items are bought together)
+          for (const otherId of otherItemIds) {
+            if (!dbItem.analytics.coOccurrences) {
+              dbItem.analytics.coOccurrences = [];
+            }
+            const existingCo = dbItem.analytics.coOccurrences.find(co => String(co.menuItemId) === String(otherId));
+            if (existingCo) {
+              existingCo.count += 1;
+            } else {
+              dbItem.analytics.coOccurrences.push({ menuItemId: otherId, count: 1 });
+            }
+          }
+          await dbItem.save();
+        }
+      }
+    } catch (anErr) {
+      console.error("Order analytics purchase tracking hook error:", anErr);
+    }
+
     return NextResponse.json({ success: true, data: order });
   } catch (error) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

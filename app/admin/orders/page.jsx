@@ -20,7 +20,10 @@ import {
   User, 
   Phone,
   Layers,
-  Sparkles
+  Sparkles,
+  QrCode,
+  Plus,
+  X
 } from "lucide-react";
 import "./Orders.css";
 
@@ -30,6 +33,14 @@ export default function AdminOrdersPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("active"); // active, completed, all
   const [selectedOrderId, setSelectedOrderId] = useState(null);
+
+  // Administrative order placement states
+  const [tables, setTables] = useState([]);
+  const [menuItems, setMenuItems] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [orderingTable, setOrderingTable] = useState(null);
+  const [adminCart, setAdminCart] = useState([]);
+  const [expandedCategory, setExpandedCategory] = useState(null);
   
   // Kitchen checklist local state cache
   const [checkedItems, setCheckedItems] = useState({});
@@ -39,6 +50,25 @@ export default function AdminOrdersPage() {
   const [animatingCompletedId, setAnimatingCompletedId] = useState(null);
 
   const prevOrdersCountRef = useRef(0);
+  const categoriesRef = useRef(null);
+
+  // Click outside categories grid collapses active dropdowns
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (categoriesRef.current && !categoriesRef.current.contains(event.target)) {
+        setExpandedCategory(null);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+
+  // Cached states to support smooth 1.2s exit animations
+  const [cachedOrder, setCachedOrder] = useState(null);
+  const [cachedOrderingTable, setCachedOrderingTable] = useState(null);
 
   // Fetch orders from REST API
   const fetchOrders = async (silent = false) => {
@@ -48,17 +78,6 @@ export default function AdminOrdersPage() {
       const data = await res.json();
       if (data.success) {
         setOrders(data.data);
-        
-        // Auto-select the first order if none is selected
-        if (data.data.length > 0 && !selectedOrderId) {
-          // Default to the first active order
-          const activeOrders = data.data.filter(o => o.status !== "completed");
-          if (activeOrders.length > 0) {
-            setSelectedOrderId(activeOrders[0]._id);
-          } else {
-            setSelectedOrderId(data.data[0]._id);
-          }
-        }
       }
     } catch (error) {
       console.error("Error fetching orders:", error);
@@ -67,9 +86,30 @@ export default function AdminOrdersPage() {
     }
   };
 
+  // Fetch tables and menu data for admin order placement
+  const fetchMenuData = async () => {
+    try {
+      const [tablesRes, menuRes, catsRes] = await Promise.all([
+        fetch('/api/tables').then(r => r.json()),
+        fetch('/api/menu?all=true').then(r => r.json()),
+        fetch('/api/categories').then(r => r.json()),
+      ]);
+      if (tablesRes.success) setTables(tablesRes.data);
+      if (menuRes.success) setMenuItems(menuRes.data);
+      if (catsRes.success) {
+        const sortedCats = [...catsRes.data].sort((a, b) => a.name.localeCompare(b.name));
+        setCategories(sortedCats);
+        // Collapsed by default
+      }
+    } catch (e) {
+      console.error("Error fetching admin menu data:", e);
+    }
+  };
+
   // Poll database every 4 seconds to silently retrieve new data without forcing reload
   useEffect(() => {
     fetchOrders(); // Initial full load
+    fetchMenuData(); // Load seating and menu items for admin placement
 
     const interval = setInterval(() => {
       fetchOrders(true); // Silent background fetch (no loading spinners)
@@ -286,12 +326,12 @@ export default function AdminOrdersPage() {
     switch (status) {
       case "pending":
       case "received":
-        return { label: "Start Cooking", status: "preparing", color: "bg-gold text-black hover:bg-gold/90" };
+        return { label: "Start Cooking", status: "preparing", color: "bg-zinc-900 text-white hover:bg-zinc-800" };
       case "preparing":
         return { label: "Mark Ready to Serve", status: "ready", color: "bg-emerald-600 text-white hover:bg-emerald-500" };
       case "ready":
       case "served":
-        return { label: "Complete & Archive", status: "completed", color: "bg-zinc-800 text-white hover:bg-zinc-700" };
+        return { label: "Complete & Archive", status: "completed", color: "bg-zinc-950 text-white hover:bg-zinc-900" };
       default:
         return null;
     }
@@ -327,17 +367,28 @@ export default function AdminOrdersPage() {
     return filteredOrders.find(o => o._id === selectedOrderId) || null;
   }, [filteredOrders, selectedOrderId]);
 
-  // Synchronize selection with current filtered queue tab list
+  // Synchronize selection with current filtered queue tab list ONLY if one was already selected
   useEffect(() => {
-    if (filteredOrders.length > 0) {
+    if (selectedOrderId) {
       const exists = filteredOrders.some(o => o._id === selectedOrderId);
       if (!exists) {
-        setSelectedOrderId(filteredOrders[0]._id);
+        setSelectedOrderId(null);
       }
-    } else {
-      setSelectedOrderId(null);
     }
   }, [filteredOrders, selectedOrderId]);
+
+  // Cached states to support smooth 1.2s exit animations
+  useEffect(() => {
+    if (selectedOrder) {
+      setCachedOrder(selectedOrder);
+    }
+  }, [selectedOrder]);
+
+  useEffect(() => {
+    if (orderingTable) {
+      setCachedOrderingTable(orderingTable);
+    }
+  }, [orderingTable]);
 
   // Live order statistics counters
   const stats = useMemo(() => {
@@ -355,6 +406,71 @@ export default function AdminOrdersPage() {
     };
   }, [orders]);
 
+  const activeOrderByTable = (tableNum) => {
+    return orders.find(o => o.tableId?.toString() === tableNum?.toString() && o.status !== 'completed' && o.status !== 'cancelled');
+  };
+
+  const handleAddToCart = (item) => {
+    setAdminCart(prev => {
+      const exists = prev.find(i => i.menuItemId === item._id);
+      if (exists) {
+        return prev.map(i => i.menuItemId === item._id ? { ...i, quantity: i.quantity + 1 } : i);
+      }
+      return [...prev, { menuItemId: item._id, name: item.name, price: item.price, quantity: 1 }];
+    });
+  };
+
+  const handleUpdateQuantity = (itemId, delta) => {
+    setAdminCart(prev => {
+      const item = prev.find(i => i.menuItemId === itemId);
+      if (!item) return prev;
+      const newQty = item.quantity + delta;
+      if (newQty <= 0) {
+        return prev.filter(i => i.menuItemId !== itemId);
+      }
+      return prev.map(i => i.menuItemId === itemId ? { ...i, quantity: newQty } : i);
+    });
+  };
+
+  const handlePlaceAdminOrder = async () => {
+    if (adminCart.length === 0 || !orderingTable) return;
+    
+    setUpdatingId('place-order');
+    try {
+      const total = adminCart.reduce((sum, i) => sum + i.price * i.quantity, 0);
+      const payload = {
+        tableId: orderingTable.tableNumber.toString(),
+        items: adminCart.map(i => ({
+          menuItemId: i.menuItemId,
+          name: i.name,
+          price: Number(i.price),
+          quantity: i.quantity
+        })),
+        total: total,
+        paymentMethod: 'pay-counter',
+        notes: 'Admin placed order',
+        customerPhone: '+919999999999',
+      };
+      
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to place order');
+      
+      setAdminCart([]);
+      setOrderingTable(null);
+      await fetchOrders();
+    } catch (err) {
+      console.error(err);
+      alert(err.message || 'Could not place order');
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
   if (loading && orders.length === 0) {
     return (
       <div className="min-h-[500px] flex flex-col items-center justify-center text-zinc-400 font-sans uppercase tracking-[0.2em] text-xs">
@@ -365,32 +481,7 @@ export default function AdminOrdersPage() {
   }
 
   return (
-    <div className="orders-mgmt-container px-4 sm:px-6 py-6 font-sans text-white">
-      {/* ─── Top Control Dashboard Header ─── */}
-      <div className="flex justify-end items-center gap-3 mb-6">
-        {/* Global Action Switches */}
-        <button 
-          onClick={() => setSoundEnabled(!soundEnabled)}
-          className={`p-3 rounded-xl border transition-all flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider ${
-            soundEnabled 
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20' 
-              : 'bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-zinc-300'
-          }`}
-          title={soundEnabled ? "Mute New Order Alert" : "Unmute New Order Alert"}
-        >
-          {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
-          <span>{soundEnabled ? "Chime Active" : "Chime Muted"}</span>
-        </button>
-        
-        <button 
-          onClick={() => fetchOrders(true)} 
-          className="p-3 bg-zinc-900 border border-zinc-800 rounded-xl hover:bg-zinc-800 transition-all text-zinc-400"
-          title="Manual sync database state"
-        >
-          <RefreshCcw size={16} />
-        </button>
-      </div>
-
+    <div className="orders-mgmt-container px-4 sm:px-6 py-0 font-sans text-[var(--admin-text-primary)]">
 
 
       {/* ─── KDS Command Center Master-Detail Workspace ─── */}
@@ -399,16 +490,16 @@ export default function AdminOrdersPage() {
         {/* ─── LEFT COLUMN: Master Live Orders Queue List ─── */}
         <div className="flex flex-col h-full overflow-hidden">
           {/* Filters console */}
-          <div className="bg-zinc-950/60 border border-zinc-900 p-4 rounded-t-2xl border-b-0 space-y-4">
-            <div className="flex bg-zinc-900/80 p-1 rounded-xl border border-zinc-800">
+          <div className="bg-[var(--admin-bg-surface)] border border-[var(--admin-border)] p-4 rounded-t-2xl border-b-0 space-y-4">
+            <div className="flex bg-zinc-100 p-1 rounded-xl border border-zinc-200/60">
               {["active", "completed", "all"].map(tab => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`flex-1 py-2 rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all ${
+                  className={`flex-1 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all duration-200 ${
                     activeTab === tab 
-                      ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/15' 
-                      : 'text-zinc-500 hover:text-zinc-300'
+                      ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200/50' 
+                      : 'text-zinc-400 hover:text-zinc-700'
                   }`}
                 >
                   {tab}
@@ -417,19 +508,19 @@ export default function AdminOrdersPage() {
             </div>
             
             <div className="relative">
-              <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" />
+              <Search size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
               <input 
                 type="text" 
                 placeholder="Search table, sequence..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-xs focus:outline-none focus:border-gold transition-all text-white placeholder-zinc-500"
+                className="w-full bg-white border border-zinc-200 rounded-lg pl-9 pr-4 py-2 text-xs focus:outline-none focus:border-zinc-400 transition-all text-zinc-800 placeholder-zinc-400 shadow-sm"
               />
             </div>
           </div>
 
           {/* Queue List */}
-          <div className="kds-queue-container bg-zinc-950/20 border border-zinc-900 p-4 rounded-b-2xl flex-1 space-y-3">
+          <div className="kds-queue-container bg-[var(--admin-bg-surface)] border border-[var(--admin-border)] p-4 rounded-b-2xl flex-1 space-y-3">
             {filteredOrders.map((order) => {
               const minutesElapsed = Math.floor(
                 (currentTime - new Date(order.createdAt)) / 60000
@@ -442,7 +533,14 @@ export default function AdminOrdersPage() {
               return (
                 <div 
                   key={order._id}
-                  onClick={() => setSelectedOrderId(order._id)}
+                  onClick={() => {
+                    if (selectedOrderId === order._id) {
+                      setSelectedOrderId(null);
+                    } else {
+                      setSelectedOrderId(order._id);
+                      setOrderingTable(null); // Close placement if inspector is opened
+                    }
+                  }}
                   className={`kds-order-card p-4 flex flex-col gap-3 relative transition-all ${
                     selectedOrderId === order._id ? 'active-selected' : ''
                   } ${isDelayed ? 'delay-warning' : ''}`}
@@ -450,26 +548,28 @@ export default function AdminOrdersPage() {
                   <div className="flex justify-between items-start">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-white uppercase tracking-widest">
+                        <span className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
                           #{order.orderNumber || order._id.slice(-6).toUpperCase()}
                         </span>
                         {isDelayed && (
-                          <span className="bg-red-500/15 border border-red-500/30 text-red-500 text-[8px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">
+                          <span className="bg-red-50 text-red-600 border border-red-100 text-[8px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">
                             Delayed
                           </span>
                         )}
                       </div>
-                      <span className="text-[10px] text-zinc-500 block mt-1">
+                      <span className="text-[10px] text-zinc-500 block mt-1 font-medium">
                         Table {order.tableId} • {order.items.length} items
                       </span>
                     </div>
 
                     <div className="text-right">
-                      <span className="text-[10px] text-zinc-400 font-medium block">
+                      <span className="text-[10px] text-zinc-500 font-medium block">
                         {minutesElapsed <= 0 ? 'Just now' : `${minutesElapsed}m ago`}
                       </span>
-                      <span className={`text-[9px] font-bold uppercase tracking-widest block mt-1.5 ${
-                        order.paymentMethod === 'pay-now' ? 'text-emerald-500' : 'text-amber-500'
+                      <span className={`inline-block text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border mt-1.5 ${
+                        order.paymentMethod === 'pay-now' 
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-100' 
+                          : 'bg-amber-50 text-amber-700 border-amber-100'
                       }`}>
                         {order.paymentMethod === 'pay-now' ? 'Prepaid' : 'Pay Later'}
                       </span>
@@ -477,21 +577,21 @@ export default function AdminOrdersPage() {
                   </div>
 
                   {/* Tiny Item Summary Preview */}
-                  <p className="text-[10px] text-zinc-500 line-clamp-1 border-t border-zinc-900/50 pt-2 font-medium">
+                  <p className="text-[10px] text-zinc-500 line-clamp-1 border-t border-zinc-100 pt-2 font-medium">
                     {order.items.map(i => `${i.quantity}x ${i.name}`).join(", ")}
                   </p>
 
                   {/* Prep Status Color Badge */}
                   <div className="flex justify-between items-center mt-1">
-                    <span className={`text-[8px] font-bold uppercase tracking-widest px-2 py-0.5 rounded ${
-                      (order.status === 'pending' || order.status === 'received') ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20' :
-                      order.status === 'preparing' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' :
-                      order.status === 'completed' ? 'bg-zinc-800 text-zinc-500' :
-                      'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                    <span className={`text-[8px] font-bold uppercase tracking-widest px-2 py-0.5 rounded border ${
+                      (order.status === 'pending' || order.status === 'received') ? 'bg-amber-50 text-amber-700 border-amber-100' :
+                      order.status === 'preparing' ? 'bg-blue-50 text-blue-700 border-blue-100' :
+                      order.status === 'completed' ? 'bg-zinc-100 text-zinc-500 border-zinc-200' :
+                      'bg-emerald-50 text-emerald-700 border-emerald-100'
                     }`}>
                       {order.status === 'received' ? 'Received' : order.status}
                     </span>
-                    <span className="text-[10px] font-bold text-white">₹{order.total}</span>
+                    <span className="text-xs font-bold text-zinc-800">₹{order.total}</span>
                   </div>
                 </div>
               );
@@ -505,257 +605,508 @@ export default function AdminOrdersPage() {
           </div>
         </div>
 
-        {/* ─── RIGHT COLUMN: Detailed Selected Order Inspector ─── */}
-        <div className="kds-detail-container bg-zinc-950/60 border border-zinc-900 rounded-2xl p-6 flex flex-col justify-between overflow-y-auto relative">
-          {selectedOrder ? (
+        {/* ─── RIGHT COLUMN: Detailed Selected Order Inspector or Seating/Ordering view ─── */}
+        <div className="kds-detail-container bg-[var(--admin-bg-surface)] border border-[var(--admin-border)] rounded-2xl relative text-[var(--admin-text-primary)]">
+          
+          {/* ─── 1. Seating & Table Grid View (Default Layer) ─── */}
+          <div className={`kds-panel ${(!selectedOrder && !orderingTable) ? 'active' : ''}`}>
             <div className="flex flex-col h-full justify-between gap-6">
-              
-              {/* Completed drawing green tick animation */}
-              {animatingCompletedId === selectedOrder._id && (
-                <div className="absolute inset-0 bg-zinc-950/95 z-50 flex flex-col items-center justify-center rounded-2xl backdrop-blur-md transition-all duration-300">
-                  <div className="success-checkmark-wrapper">
-                    <svg className="checkmark-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
-                      <circle className="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
-                      <path className="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
-                    </svg>
-                  </div>
-                  <p className="text-sm font-bold uppercase tracking-[0.2em] text-emerald-400 mt-6 tracking-widest">
-                    Order Completed!
-                  </p>
-                  <p className="text-[9px] text-zinc-500 uppercase tracking-widest mt-1.5 font-medium">
-                    Loading Next Ticket...
-                  </p>
-                </div>
-              )}
-              
               <div>
-                {/* ─── Inspector Header ─── */}
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-zinc-900">
-                  <div>
-                    <div className="flex items-center gap-3">
-                      <h2 className="text-xl font-bold uppercase tracking-wide text-white">
-                        Table {selectedOrder.tableId}
-                      </h2>
-                      <span className="bg-zinc-900 border border-zinc-800 text-zinc-400 text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-md">
-                        #{selectedOrder.orderNumber || selectedOrder._id.slice(-6).toUpperCase()}
-                      </span>
-                    </div>
-                    <p className="text-[10px] text-zinc-500 mt-1 uppercase tracking-widest">
-                      Received at {new Date(selectedOrder.createdAt).toLocaleTimeString()}
-                    </p>
-                  </div>
+                
 
-                  <div className="flex items-center gap-2 w-full sm:w-auto">
-                    <button 
-                      onClick={() => printKOT(selectedOrder)}
-                      className="flex-1 sm:flex-none py-2 px-4 rounded-xl bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 transition-all text-[10px] font-bold uppercase tracking-wider text-zinc-300 flex items-center justify-center gap-2"
-                    >
-                      <Printer size={12} />
-                      <span>KOT</span>
-                    </button>
-                    
-                    <button 
-                      onClick={() => printBill(selectedOrder)}
-                      className="flex-1 sm:flex-none py-2 px-4 rounded-xl bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 transition-all text-[10px] font-bold uppercase tracking-wider text-zinc-300 flex items-center justify-center gap-2"
-                    >
-                      <Printer size={12} />
-                      <span>Invoice</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Order Cancelled Red HUD Banner */}
-                {selectedOrder.status === "cancelled" && (
-                  <div className="my-6 p-4 rounded-xl bg-red-500/5 border border-red-500/20 text-red-400 flex items-start gap-3">
-                    <AlertTriangle size={16} className="mt-0.5 shrink-0" />
-                    <div>
-                      <p className="text-[9px] font-bold uppercase tracking-widest mb-0.5">ORDER HAS BEEN CANCELLED</p>
-                      <p className="text-[11px] font-medium leading-relaxed">This ticket has been marked cancelled. No further kitchen actions are required. Inform customer to talk to Frontdesk.</p>
-                    </div>
-                  </div>
-                )}
-
-                {/* ─── Prep Timeline Stepper Progress ─── */}
-                {selectedOrder.status !== "cancelled" && (
-                  <div className="py-4">
-                    <div className="stepper-container">
-                      <div className="stepper-line-bg"></div>
+                {/* Seating Grid */}
+                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 max-h-[480px] overflow-y-auto pr-1">
+                  {tables.map(table => {
+                    const activeOrder = activeOrderByTable(table.tableNumber);
+                    const isActive = !!activeOrder;
+                    return (
                       <div 
-                        className="stepper-line-fill" 
-                        style={{ 
-                          width: `calc(${(getTimelineIndex(selectedOrder.status) / 3) * 100}% - ${(getTimelineIndex(selectedOrder.status) / 3) * 32}px)` 
+                        key={table._id}
+                        onClick={() => {
+                          if (isActive) {
+                            if (selectedOrderId === activeOrder._id) {
+                              setOrderingTable(table);
+                              setAdminCart([]);
+                              setExpandedCategory(null);
+                              setSelectedOrderId(null);
+                            } else {
+                              setSelectedOrderId(activeOrder._id);
+                              setOrderingTable(null);
+                            }
+                          } else {
+                            setOrderingTable(table);
+                            setAdminCart([]);
+                            setExpandedCategory(null);
+                          }
                         }}
-                      ></div>
-                      
-                      {[
-                        { label: "Received", desc: "Received" },
-                        { label: "Preparing", desc: "Preparing" },
-                        { label: "Ready", desc: "Ready" },
-                        { label: "Completed", desc: "Archived" }
-                      ].map((step, idx) => {
-                        const currentIndex = getTimelineIndex(selectedOrder.status);
-                        const isCompleted = idx < currentIndex;
-                        const isActive = idx === currentIndex;
-                        
-                        return (
-                          <div key={idx} className="flex flex-col items-center relative z-10 w-24">
-                            <div className={`step-node ${isCompleted ? 'completed' : isActive ? 'active' : ''}`}>
-                              {isCompleted ? <Check size={14} /> : <span className="text-[10px] font-bold">{idx + 1}</span>}
-                            </div>
-                            <span className={`step-label text-[8px] font-bold uppercase tracking-widest mt-2 block ${
-                              isActive ? 'text-white' : isCompleted ? 'text-emerald-400' : 'text-zinc-600'
-                            }`}>
-                              {step.label}
-                            </span>
+                        className={`kds-table-card ${isActive ? 'is-active' : ''}`}
+                      >
+                        <div className="flex justify-between items-center w-full">
+                          <div className="flex items-center gap-1.5">
+                            <span className={`status-indicator ${isActive ? 'occupied' : 'idle'}`}></span>
+                            <span className="text-[12px] text-zinc-900 uppercase tracking-wider font-bold">Table {table.tableNumber}</span>
                           </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+                          <span className="text-[10px] text-zinc-400 font-medium">
+                            {isActive ? 'Occupied' : 'Idle'}
+                          </span>
+                        </div>
 
-                {/* ─── Customer Notes / Requests ─── */}
-                {selectedOrder.notes && (
-                  <div className="mb-6 p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/10 text-emerald-400 flex items-start gap-3">
-                    <AlertTriangle size={16} className="mt-0.5 shrink-0" />
-                    <div>
-                      <p className="text-[9px] font-bold uppercase tracking-widest mb-0.5">Special Preparations Required</p>
-                      <p className="text-[11px] font-medium leading-relaxed">"{selectedOrder.notes}"</p>
-                    </div>
-                  </div>
-                )}
-
-                {/* ─── KITCHEN CHECKLIST ITEMS ─── */}
-                <div className="space-y-4 my-6">
-                  <div className="flex justify-between items-center">
-                    <p className="text-[10px] tracking-[0.2em] text-zinc-500 uppercase font-bold">Kitchen Checklist</p>
-                    <span className="text-[9px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
-                      Interactive
-                    </span>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    {selectedOrder.items.map((item, idx) => {
-                      const key = `${selectedOrder._id}-${item._id || item.menuItemId}-${idx}`;
-                      const isItemChecked = !!checkedItems[key];
-
-                      return (
-                        <div 
-                          key={idx}
-                          onClick={() => toggleItemChecked(selectedOrder._id, item._id || item.menuItemId, idx)}
-                          className={`chef-checkbox flex items-center gap-4 ${isItemChecked ? 'checked-item' : ''}`}
-                        >
-                          {/* Tactile quantity block acting as checklist toggle */}
-                          {isItemChecked ? (
-                            <div className="w-8 h-8 rounded-lg bg-emerald-500 border border-emerald-500 flex items-center justify-center shrink-0 text-zinc-950 font-bold transition-all">
-                              <Check size={14} strokeWidth={3} />
+                        <div className="mt-3.5 flex flex-col justify-end grow">
+                          {isActive ? (
+                            <div className="flex justify-between items-baseline">
+                              <span className="text-[9px] text-zinc-400 font-mono">#{activeOrder.orderNumber || activeOrder._id.slice(-6).toUpperCase()}</span>
+                              <span className="text-[13px] font-bold text-zinc-800">₹{activeOrder.total}</span>
                             </div>
                           ) : (
-                            <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0 text-zinc-400 font-bold text-[10px] transition-all">
-                              {item.quantity}x
+                            <div className="flex justify-between items-center text-[10px] text-zinc-400 font-medium">
+                              <span>Available</span>
+                              <span className="text-[10px] font-semibold text-zinc-500">{table.seatingCapacity} Seats</span>
                             </div>
                           )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {tables.length === 0 && (
+                    <div className="text-center py-20 text-zinc-600 text-xs italic font-medium">
+                      No tables registered in seating logs.
+                    </div>
+                  )}
+                </div>
+              </div>
 
-                          <div className="flex-1 flex justify-between items-center">
-                            <div>
-                              <p className="text-xs font-bold text-white uppercase tracking-tight">
-                                {item.name}
-                              </p>
-                              <p className="text-[9px] text-zinc-500 font-medium mt-0.5">
-                                ₹{item.price} each
-                              </p>
+              {/* Seating status counts */}
+              <div className="pt-4 border-t border-[var(--admin-border)]">
+                <div className="flex justify-between items-center text-[9px] text-zinc-500 font-bold uppercase tracking-wider">
+                  <span>Total Tables: {tables.length}</span>
+                  <span>Occupied: {tables.filter(t => activeOrderByTable(t.tableNumber)).length}</span>
+                  <span>Idle: {tables.filter(t => !activeOrderByTable(t.tableNumber)).length}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ─── 2. Menu Ordering Placement Interface Panel ─── */}
+          <div className={`kds-panel ${orderingTable ? 'active' : ''}`} style={{ overflow: 'hidden' }}>
+            {cachedOrderingTable && (
+              <div className="flex flex-col h-full justify-between overflow-hidden">
+                
+                {/* ─── Fixed Header ─── */}
+                <div className="shrink-0 mb-4">
+                  <button 
+                    className="text-zinc-500 hover:text-zinc-800 text-[9px] uppercase tracking-widest font-black mb-4 flex items-center gap-1.5 transition-all"
+                    onClick={() => { setOrderingTable(null); setAdminCart([]); }}
+                  >
+                    ← Cancel Selection
+                  </button>
+
+                  <div className="flex justify-between items-center pb-4 border-b border-zinc-200">
+                    <div>
+                      <h2 className="text-xl font-bold uppercase tracking-wide text-[var(--admin-text-primary)]">
+                        Table {cachedOrderingTable.tableNumber}
+                      </h2>
+             
+                    </div>
+
+                  </div>
+                </div>
+
+                {/* ─── Scrollable Body (Category grid) ─── */}
+                <div className="flex-1 overflow-y-auto pr-1 mb-4">
+                  {/* Category Grid: 2-columns styled as absolute-positioned floating dropdowns */}
+                  <div ref={categoriesRef} className="grid grid-cols-2 gap-3 mb-6 items-start relative">
+                    {categories.map((cat, idx) => {
+                      const isExpanded = expandedCategory?.trim().toLowerCase() === cat.name?.trim().toLowerCase();
+                      const categoryItems = menuItems.filter(
+                        item => item.category?.trim().toLowerCase() === cat.name?.trim().toLowerCase()
+                      );
+
+                      return (
+                        <div key={cat._id} className="relative flex flex-col">
+                          <button
+                            onClick={() => setExpandedCategory(isExpanded ? null : cat.name)}
+                            className={`p-4 border rounded-2xl flex items-center justify-between transition-all cursor-pointer font-bold uppercase tracking-wider text-[11px] w-full ${
+                              isExpanded 
+                                ? 'active-category-btn text-white shadow-sm' 
+                                : 'bg-zinc-50 border-zinc-200 hover:border-zinc-300 hover:bg-zinc-100 text-zinc-800'
+                            }`}
+                          >
+                            <span>{cat.name}</span>
+                            <span className="text-[7.5px] opacity-75">{isExpanded ? '▲' : '▼'}</span>
+                          </button>
+
+                          {/* Dropdown Items: Floating directly from below the specific category button */}
+                          {isExpanded && (
+                            <div className={`${idx % 2 === 0 ? 'category-dropdown-left' : 'category-dropdown-right'} space-y-2.5 animate-in slide-in-from-top-2 duration-300`}>
+                             
+                              <div className="grid grid-cols-1 gap-2.5">
+                                {categoryItems.map(item => {
+                                  const cartItem = adminCart.find(i => i.menuItemId === item._id);
+                                  return (
+                                    <div 
+                                      key={item._id} 
+                                      onClick={() => handleAddToCart(item)}
+                                      className={`relative overflow-hidden cursor-pointer rounded-xl p-3 border transition-all duration-200 flex items-center justify-between gap-3 select-none ${
+                                        cartItem 
+                                          ? 'bg-zinc-50 border-zinc-900 shadow-sm' 
+                                          : 'bg-white border-zinc-200 shadow-sm hover:shadow-md hover:border-zinc-300 hover:bg-zinc-50/50 text-[var(--admin-text-primary)]'
+                                      }`}
+                                    >
+                                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                                        <div className="flex-1 min-w-0">
+                                          <div className="flex items-center gap-1.5">
+                                            <span className="text-[11px] font-bold text-[var(--admin-text-primary)] uppercase tracking-tight block truncate leading-tight">
+                                              {item.name}
+                                            </span>
+                                          </div>
+                                          {item.description && (
+                                            <p className="text-[8.5px] text-zinc-500 line-clamp-1 leading-normal mt-0.5 font-medium">
+                                              {item.description}
+                                            </p>
+                                          )}
+                                        </div>
+                                      </div>
+
+                                      <div className="flex items-center gap-2 shrink-0">
+                                        <span className="text-[10px] font-mono font-bold text-[var(--admin-text-primary)]">
+                                          ₹{item.price}
+                                        </span>
+                                        
+                                        {cartItem && (
+                                          <div className="flex items-center gap-1 active-cart-controls">
+                                            <button
+                                              onClick={(e) => {
+                                                e.stopPropagation(); // Avoid incrementing click
+                                                handleUpdateQuantity(item._id, -1);
+                                              }}
+                                              className="w-4 h-4 rounded bg-white border border-zinc-200 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 text-zinc-600 font-bold text-[10px] flex items-center justify-center transition-all"
+                                              title="Reduce"
+                                            >
+                                              -
+                                            </button>
+                                            <span className="bg-zinc-900 text-white px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider shadow-sm cart-badge-active">
+                                              {cartItem.quantity}x
+                                            </span>
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                              {categoryItems.length === 0 && (
+                                <div className="text-center py-6 text-zinc-500 text-[9px] italic font-bold uppercase tracking-wider">
+                                  No items catalogued.
+                                </div>
+                              )}
                             </div>
-                            
-                            <div className="text-right">
-                              <span className="text-xs font-bold text-white block">
-                                ₹{item.price * item.quantity}
-                              </span>
-                            </div>
-                          </div>
+                          )}
                         </div>
                       );
                     })}
                   </div>
                 </div>
-              </div>
 
-              {/* ─── Inspector Bottom POS Footer ─── */}
-              <div className="pt-6 border-t border-zinc-900 space-y-6">
-                
-                {/* Billing totals */}
-                <div className="space-y-2.5">
-                  <div className="flex justify-between items-center pt-2 border-t border-zinc-900/50">
-                    <span className="text-sm font-bold uppercase tracking-[0.2em] text-white">Total</span>
-                    <span className="text-xl font-bold tracking-tight text-white">₹{selectedOrder.total}</span>
-                  </div>
-                </div>
-
-                {/* ─── Action Controls Console ─── */}
-                <div className="pt-4 border-t border-zinc-800 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
-                  
-                  {/* Dynamic payment badge */}
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400">
-                      {selectedOrder.paymentMethod === 'pay-now' ? <Coins size={14} /> : <Receipt size={14} />}
+                {/* ─── Fixed Footer ─── */}
+                {adminCart.length > 0 && (
+                  <div className="shrink-0 pt-4 border-t border-zinc-200 bg-[var(--admin-bg-surface)] space-y-4">
+                    {/* Horizontal Items Review Queue */}
+                    <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
+                      {adminCart.map(item => (
+                        <div key={item.menuItemId} className="flex items-center gap-1.5 bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-1 shrink-0">
+                          <span className="text-[9px] font-bold text-zinc-700 truncate max-w-[80px]">
+                            {item.name}
+                          </span>
+                          <span className="text-[8px] bg-zinc-900 text-white px-1.5 py-0.5 rounded font-bold">
+                            {item.quantity}x
+                          </span>
+                        </div>
+                      ))}
                     </div>
+
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <span className="text-[8px] text-zinc-500 uppercase tracking-widest font-bold">Total Items</span>
+                        <p className="text-xs font-bold text-[var(--admin-text-primary)] mt-0.5">{adminCart.reduce((sum, i) => sum + i.quantity, 0)} Items Selected</p>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[8px] text-zinc-500 uppercase tracking-widest font-bold">Subtotal Amount</span>
+                        <p className="text-lg font-black text-[var(--admin-text-primary)] mt-0.5">₹{adminCart.reduce((sum, i) => sum + i.price * i.quantity, 0)}</p>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={handlePlaceAdminOrder}
+                      disabled={updatingId === 'place-order'}
+                      className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-emerald-600/10 flex items-center justify-center gap-2"
+                    >
+                      {updatingId === 'place-order' ? (
+                        <div className="w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin"></div>
+                      ) : (
+                        <Check size={14} strokeWidth={2.5} />
+                      )}
+                      <span>Continue & Place Order</span>
+                    </button>
+                  </div>
+                )}
+
+              </div>
+            )}
+          </div>
+
+          {/* ─── 3. Detailed Selected Order Inspector Panel ─── */}
+          <div className={`kds-panel ${selectedOrder ? 'active' : ''}`} style={{ overflow: 'hidden' }}>
+            {cachedOrder && (
+              <div className="flex flex-col h-full justify-between overflow-hidden">
+                
+                {/* Completed drawing green tick animation */}
+                {animatingCompletedId === cachedOrder._id && (
+                  <div className="absolute inset-0 bg-[var(--admin-bg-surface)]/95 z-50 flex flex-col items-center justify-center rounded-2xl backdrop-blur-md transition-all duration-300">
+                    <div className="success-checkmark-wrapper">
+                      <svg className="checkmark-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                        <circle className="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+                        <path className="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                      </svg>
+                    </div>
+                    <p className="text-sm font-bold uppercase tracking-[0.2em] text-emerald-600 mt-6">
+                      Order Completed!
+                    </p>
+                    <p className="text-[9px] text-zinc-500 uppercase tracking-widest mt-1.5 font-medium">
+                      Loading Next Ticket...
+                    </p>
+                  </div>
+                )}
+                
+                {/* ─── Fixed Header ─── */}
+                <div className="shrink-0 mb-4">
+                  {/* Back to tables HUD & Visual Close button */}
+                  <div className="flex justify-between items-center mb-4">
+                    <button 
+                      className="py-1.5 px-3 rounded-lg bg-[var(--admin-bg-void)] border border-[var(--admin-border)] hover:bg-zinc-200 text-zinc-600 hover:text-zinc-900 text-[9px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all"
+                      onClick={() => setSelectedOrderId(null)}
+                    >
+                      ← Back to Seating Grid
+                    </button>
+                    <button 
+                      className="p-2 rounded-lg bg-[var(--admin-bg-void)] border border-[var(--admin-border)] hover:bg-zinc-200 text-zinc-500 hover:text-zinc-900 transition-all flex items-center justify-center"
+                      onClick={() => setSelectedOrderId(null)}
+                      title="Close Inspector"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-[var(--admin-border)]">
                     <div>
-                      <p className="text-[8px] text-zinc-500 uppercase tracking-widest font-bold">Billing Status</p>
-                      <p className="text-[10px] font-bold uppercase text-white tracking-wider mt-0.5">
-                        {selectedOrder.paymentMethod === 'pay-now' ? 'PREPAID ONLINE' : 'PAY TO WAITER'}
+                      <div className="flex items-center gap-3">
+                        <h2 className="text-xl font-bold uppercase tracking-wide text-[var(--admin-text-primary)]">
+                          Table {cachedOrder.tableId}
+                        </h2>
+                        <span className="bg-zinc-100 border border-zinc-200 text-zinc-600 text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-md shadow-sm">
+                          #{cachedOrder.orderNumber || cachedOrder._id.slice(-6).toUpperCase()}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-zinc-500 mt-1 uppercase tracking-widest">
+                        Received at {new Date(cachedOrder.createdAt).toLocaleTimeString()}
                       </p>
                     </div>
+
+                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                      <button 
+                        onClick={() => printKOT(cachedOrder)}
+                        className="flex-1 sm:flex-none py-1.5 px-3.5 rounded-lg bg-white border border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 transition-all text-[10px] font-semibold uppercase tracking-wider text-zinc-700 flex items-center justify-center gap-1.5 shadow-sm"
+                      >
+                        <Printer size={11} className="text-zinc-500" />
+                        <span>KOT</span>
+                      </button>
+                      
+                      <button 
+                        onClick={() => printBill(cachedOrder)}
+                        className="flex-1 sm:flex-none py-1.5 px-3.5 rounded-lg bg-white border border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 transition-all text-[10px] font-semibold uppercase tracking-wider text-zinc-700 flex items-center justify-center gap-1.5 shadow-sm"
+                      >
+                        <Printer size={11} className="text-zinc-500" />
+                        <span>Invoice</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* ─── Scrollable Checklist & Progress Body ─── */}
+                <div className="flex-1 overflow-y-auto pr-1 space-y-4 mb-4">
+                  {/* Order Cancelled Red HUD Banner */}
+                  {cachedOrder.status === "cancelled" && (
+                    <div className="p-4 rounded-xl bg-red-50/50 border border-red-200 text-red-700 flex items-start gap-3 shadow-sm">
+                      <AlertTriangle size={15} className="mt-0.5 shrink-0 text-red-600" />
+                      <div>
+                        <p className="text-[9px] font-bold uppercase tracking-widest mb-0.5">ORDER HAS BEEN CANCELLED</p>
+                        <p className="text-[10px] font-medium leading-relaxed">This ticket has been marked cancelled. No further kitchen actions are required. Inform customer to talk to Frontdesk.</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Prep Timeline Stepper Progress */}
+                  {cachedOrder.status !== "cancelled" && (
+                    <div className="py-2">
+                      <div className="stepper-container">
+                        <div className="stepper-line-bg"></div>
+                        <div 
+                          className="stepper-line-fill" 
+                          style={{ 
+                            width: `calc(${(getTimelineIndex(cachedOrder.status) / 3) * 100}% - ${(getTimelineIndex(cachedOrder.status) / 3) * 32}px)` 
+                          }}
+                        ></div>
+                        
+                        {[
+                          { label: "Received", desc: "Received" },
+                          { label: "Preparing", desc: "Preparing" },
+                          { label: "Ready", desc: "Ready" },
+                          { label: "Completed", desc: "Archived" }
+                        ].map((step, idx) => {
+                          const currentIndex = getTimelineIndex(cachedOrder.status);
+                          const isCompleted = idx < currentIndex;
+                          const isActive = idx === currentIndex;
+                          
+                          return (
+                            <div key={idx} className="flex flex-col items-center relative z-10 w-24">
+                              <div className={`step-node ${isCompleted ? 'completed' : isActive ? 'active' : ''}`}>
+                                {isCompleted ? <Check size={14} /> : <span className="text-[10px] font-bold">{idx + 1}</span>}
+                              </div>
+                              <span className={`step-label text-[8px] font-bold uppercase tracking-widest mt-2 block ${
+                                isActive ? 'text-zinc-900' : isCompleted ? 'text-zinc-800' : 'text-zinc-400'
+                              }`}>
+                                {step.label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Customer Notes / Requests */}
+                  {cachedOrder.notes && (
+                    <div className="p-4 rounded-xl bg-amber-50 border border-amber-200/60 text-amber-800 flex items-start gap-3 shadow-sm">
+                      <AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-600" />
+                      <div>
+                        <p className="text-[9px] font-bold uppercase tracking-widest mb-0.5 text-amber-800">Special Preparations Required</p>
+                        <p className="text-[10px] font-semibold leading-relaxed text-zinc-700">"{cachedOrder.notes}"</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* KITCHEN CHECKLIST ITEMS */}
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <p className="text-[10px] tracking-[0.2em] text-zinc-500 uppercase font-bold">Kitchen Checklist</p>
+                      <span className="text-[9px] text-[var(--admin-text-secondary)] bg-[var(--admin-bg-void)] border border-[var(--admin-border)] px-2 py-0.5 rounded font-bold uppercase tracking-wider">
+                        Interactive
+                      </span>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      {cachedOrder.items.map((item, idx) => {
+                        const key = `${cachedOrder._id}-${item._id || item.menuItemId}-${idx}`;
+                        const isItemChecked = !!checkedItems[key];
+
+                        return (
+                          <div 
+                            key={idx}
+                            onClick={() => toggleItemChecked(cachedOrder._id, item._id || item.menuItemId, idx)}
+                            className={`chef-checkbox flex items-center gap-4 ${isItemChecked ? 'checked-item' : ''}`}
+                          >
+                            {/* Tactile quantity block acting as checklist toggle */}
+                            {isItemChecked ? (
+                              <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-900 flex items-center justify-center shrink-0 text-white font-bold transition-all">
+                                <Check size={14} strokeWidth={3} />
+                              </div>
+                            ) : (
+                              <div className="w-8 h-8 rounded-lg bg-zinc-50 border border-zinc-200 flex items-center justify-center shrink-0 text-zinc-500 font-bold text-[10px] transition-all shadow-sm">
+                                {item.quantity}x
+                              </div>
+                            )}
+
+                            <div className="flex-1 flex justify-between items-center">
+                              <div>
+                                <p className="text-xs font-bold text-[var(--admin-text-primary)] uppercase tracking-tight">
+                                  {item.name}
+                                </p>
+                                <p className="text-[9px] text-zinc-500 font-medium mt-0.5">
+                                  ₹{item.price} each
+                                </p>
+                              </div>
+                              
+                              <div className="text-right">
+                                <span className="text-xs font-bold text-[var(--admin-text-primary)] block">
+                                  ₹{item.price * item.quantity}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* ─── Fixed POS Action Footer ─── */}
+                <div className="shrink-0 pt-4 border-t border-[var(--admin-border)] bg-[var(--admin-bg-surface)]">
+                  {/* Billing totals */}
+                  <div className="flex justify-between items-center pb-4 border-b border-zinc-100">
+                    <span className="text-sm font-bold uppercase tracking-[0.2em] text-[var(--admin-text-primary)]">Total</span>
+                    <span className="text-xl font-bold tracking-tight text-[var(--admin-text-primary)]">₹{cachedOrder.total}</span>
                   </div>
 
-                  {/* Prep Status Transition Trigger */}
-                  <div className="flex items-center gap-3">
-                    {selectedOrder.status !== "completed" && selectedOrder.status !== "cancelled" && (
-                      <button
-                        onClick={() => updateStatus(selectedOrder._id, "cancelled")}
-                        disabled={updatingId === selectedOrder._id}
-                        className="py-3 px-6 rounded-xl font-bold uppercase tracking-wider text-xs border border-red-500/30 text-red-500 hover:bg-red-500/10 transition-all flex items-center justify-center gap-2"
-                      >
-                        <span>Cancel Order</span>
-                      </button>
-                    )}
+                  {/* Action Controls Console */}
+                  <div className="pt-4 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
                     
-                    {getNextStatusInfo(selectedOrder.status) && (
-                      <button
-                        onClick={() => updateStatus(selectedOrder._id, getNextStatusInfo(selectedOrder.status).status)}
-                        disabled={updatingId === selectedOrder._id}
-                        className={`py-3 px-6 rounded-xl font-bold uppercase tracking-wider text-xs shadow-lg transition-all flex items-center justify-center gap-2 ${
-                          getNextStatusInfo(selectedOrder.status).color
-                        }`}
-                      >
-                        {updatingId === selectedOrder._id ? (
-                          <div className="w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin"></div>
-                        ) : (
-                          getNextStatusInfo(selectedOrder.status).status === 'preparing' ? <ChefHat size={14} /> : <CheckCircle2 size={14} />
-                        )}
-                        <span>{getNextStatusInfo(selectedOrder.status).label}</span>
-                      </button>
-                    )}
+                    {/* Dynamic payment badge */}
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-[var(--admin-bg-void)] border border-[var(--admin-border)] flex items-center justify-center text-[var(--admin-text-secondary)]">
+                        {cachedOrder.paymentMethod === 'pay-now' ? <Coins size={14} /> : <Receipt size={14} />}
+                      </div>
+                      <div>
+                        <p className="text-[8px] text-zinc-500 uppercase tracking-widest font-bold">Billing Status</p>
+                        <p className="text-[10px] font-bold uppercase text-[var(--admin-text-primary)] tracking-wider mt-0.5">
+                          {cachedOrder.paymentMethod === 'pay-now' ? 'PREPAID ONLINE' : 'PAY TO WAITER'}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Prep Status Transition Trigger */}
+                    <div className="flex items-center gap-3">
+                      {cachedOrder.status !== "completed" && cachedOrder.status !== "cancelled" && (
+                        <button
+                          onClick={() => updateStatus(cachedOrder._id, "cancelled")}
+                          disabled={updatingId === cachedOrder._id}
+                          className="py-2.5 px-5 rounded-xl font-bold uppercase tracking-wider text-xs border border-red-500/30 text-red-500 hover:bg-red-50/10 transition-all flex items-center justify-center gap-2"
+                        >
+                          <span>Cancel Order</span>
+                        </button>
+                      )}
+                      
+                      {getNextStatusInfo(cachedOrder.status) && (
+                        <button
+                          onClick={() => updateStatus(cachedOrder._id, getNextStatusInfo(cachedOrder.status).status)}
+                          disabled={updatingId === cachedOrder._id}
+                          className={`py-2.5 px-5 rounded-xl font-bold uppercase tracking-wider text-xs shadow-lg transition-all flex items-center justify-center gap-2 ${
+                            getNextStatusInfo(cachedOrder.status).color
+                          }`}
+                        >
+                          {updatingId === cachedOrder._id ? (
+                            <div className="w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin"></div>
+                          ) : (
+                            getNextStatusInfo(cachedOrder.status).status === 'preparing' ? <ChefHat size={14} /> : <CheckCircle2 size={14} />
+                          )}
+                          <span>{getNextStatusInfo(cachedOrder.status).label}</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
 
               </div>
-
-            </div>
-          ) : (
-            <div className="h-full flex flex-col items-center justify-center text-center p-8 space-y-4">
-              <div className="relative flex items-center justify-center">
-                <span className="absolute inline-flex h-3 w-3 rounded-full bg-emerald-400 opacity-75 animate-ping"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </div>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">
-                  Waiting for orders
-                </p>
-                <p className="text-[9px] text-zinc-600 uppercase tracking-widest mt-1.5 font-medium">
-                  Kitchen is synchronized & ready for new tickets
-                </p>
-              </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
       </div>

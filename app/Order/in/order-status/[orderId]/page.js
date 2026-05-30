@@ -1,18 +1,20 @@
 "use client";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useCart } from "@/lib/cart";
 import {
   RefreshCw, StickyNote, Star, AlertCircle, 
   ChevronRight, ArrowLeft, Check, MapPin, 
   Clock, Package, ChefHat, MessageSquare, Phone,
-  Menu, ShoppingBag, History, BookOpen, X, Home
+  Menu, ShoppingBag, History, BookOpen, X, Home,
+  Salad, Activity, Birdhouse, ArrowRight
 } from "lucide-react";
 import MenuItemImage from "@/app/components/MenuItemImage";
 import Image from "next/image";
 import { motion, AnimatePresence } from "motion/react";
 import Magnet from "@/app/components/Magnet";
+import "../../dine-in.css";
 
 const statusSteps = [
   { key: "pending", label: "Received", icon: Clock },
@@ -72,6 +74,33 @@ export default function OrderStatusPage() {
   
   const order = demoOrder || orderFromDb;
   const cartContext = useCart();
+
+  const [reserveParam, setReserveParam] = useState(null);
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const resVal = params.get('reserve') || params.get('r');
+      if (resVal) {
+        setReserveParam(resVal);
+      }
+    }
+  }, []);
+
+  const formattedTableDisplay = useMemo(() => {
+    const tableId = order?.tableId || "1";
+    try {
+      const decoded = decodeURIComponent(tableId);
+      return decoded.replace(/^table[\s-_]*/i, "").trim();
+    } catch (e) {
+      return tableId.replace(/^table[\s-_]*/i, "").trim();
+    }
+  }, [order?.tableId]);
+
+  const cartCount = useMemo(() => {
+    const tableId = order?.tableId;
+    if (!tableId) return 0;
+    return cartContext.getCartCount(tableId) || 0;
+  }, [order?.tableId, cartContext]);
   
   const [showChat, setShowChat] = useState(false);
   const [chatMessage, setChatMessage] = useState("");
@@ -111,8 +140,47 @@ export default function OrderStatusPage() {
 
   if (order === undefined) {
     return (
-     <div className="h-[100dvh] bg-white text-black font-sans max-w-md mx-auto selection:bg-red-50 flex flex-col overflow-hidden relative">
-        <div className="loader-2" style={{margin:"auto"}}></div> 
+      <div className="h-dvh bg-[#FCFCFD] text-[#09090b] font-sans max-w-md mx-auto selection:bg-red-500/10 flex flex-col overflow-hidden relative">
+        <div className="dine-menu-grid" />
+        <div className="scanner-glow-bg" />
+
+        {/* Skeleton Navbar */}
+        <header className="shrink-0 z-40 bg-white/90 backdrop-blur-xl px-6 py-4 flex items-center justify-between border-b border-zinc-100">
+          <div className="flex flex-col">
+            <div className="inline-block">
+              <span className="block text-2xl tracking-[0.16em] text-zinc-900 uppercase leading-none font-black font-sans select-none animate-pulse">
+                MANGET
+              </span>
+              <span className="block text-[8px] font-bold tracking-[0.25em] text-red-650/40 uppercase mt-1 font-sans select-none">
+                CLUB & RESTRO
+              </span>
+            </div>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-zinc-50 border border-zinc-200/60 flex items-center justify-center shrink-0 animate-pulse" />
+        </header>
+
+        {/* Skeleton Content */}
+        <div className="flex-1 overflow-y-auto px-6 py-8 flex flex-col items-center">
+          {/* Skeleton Status Circle */}
+          <div className="w-48 h-48 rounded-full border border-zinc-100 flex items-center justify-center relative mb-6 animate-pulse">
+            <div className="w-36 h-36 rounded-full bg-zinc-50 border border-zinc-100 flex items-center justify-center">
+              <div className="w-16 h-16 rounded-full bg-zinc-100" />
+            </div>
+          </div>
+          
+          <div className="h-4 w-28 bg-zinc-150 rounded mb-2 animate-pulse" />
+          <div className="h-2 w-16 bg-zinc-100 rounded mb-12 animate-pulse" />
+
+          {/* Skeleton Timeline */}
+          <div className="w-full space-y-6 animate-pulse">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="flex items-center gap-4">
+                <div className="w-10 h-10 rounded-full bg-zinc-100" />
+                <div className="h-3.5 w-20 bg-zinc-150 rounded" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
@@ -178,9 +246,11 @@ export default function OrderStatusPage() {
   const progressPercentage = ((currentStepIndex + 1) / statusSteps.length) * 100;
 
   return (
-    <div className="min-h-dvh bg-white text-black font-sans selection:bg-black selection:text-white">
+    <div className="min-h-dvh bg-[#FCFCFD] text-[#09090b] font-sans selection:bg-black selection:text-white flex flex-col overflow-x-hidden relative">
+      <div className="dine-menu-grid" />
+      <div className="scanner-glow-bg" />
       {/* Header */}
-      <header className="shrink-0 z-40 bg-white/90 backdrop-blur-md px-6 py-4 flex items-center justify-between border-b border-zinc-100 sticky top-0">
+      <header className="shrink-0 z-40 bg-white/90 backdrop-blur-xl px-6 py-4 flex items-center justify-between border-b border-zinc-100 sticky top-0">
         <div className="flex flex-col">
           <Magnet padding={50} magnetStrength={2}>
             <Link href="/">
@@ -190,10 +260,10 @@ export default function OrderStatusPage() {
                 transition={{ duration: 1.2, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
                 className="inline-block cursor-pointer"
               >
-                <span className="block text-2xl font-black tracking-[0.16em] text-zinc-950 uppercase leading-none font-sans select-none">
+                <span className="block text-2xl tracking-[0.16em] text-zinc-900 uppercase leading-none font-black font-sans select-none">
                   MANGET
                 </span>
-                <span className="block text-[8px] font-bold tracking-[0.25em] text-zinc-400 uppercase mt-1 font-sans select-none">
+                <span className="block text-[8px] font-bold tracking-[0.25em] text-red-600 uppercase mt-1 font-sans select-none">
                   CLUB & RESTRO
                 </span>
               </motion.div>
@@ -207,10 +277,10 @@ export default function OrderStatusPage() {
               if (navigator.vibrate) navigator.vibrate(25);
               setMenuOpen(true);
             }}
-            className="w-10 h-10 rounded-xl bg-transparent text-zinc-950 flex items-center justify-center active:scale-90 hover:bg-zinc-50 transition-all cursor-pointer shrink-0"
+            className="w-10 h-10 rounded-xl text-zinc-700 flex items-center justify-center active:scale-90 hover:bg-zinc-100/50 hover:border-zinc-300 transition-all cursor-pointer shrink-0"
             aria-label="Open Menu"
           >
-            <Menu size={22} className="text-zinc-950" />
+            <Menu size={20} className="text-zinc-700" />
           </button>
         </Magnet>
       </header>
@@ -312,7 +382,7 @@ export default function OrderStatusPage() {
             {order.notes && (
               <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-100 italic">
                 <p className="text-[10px] text-zinc-500 flex items-start gap-2">
-                  <StickyNote size={12} className="mt-0.5 flex-shrink-0" />
+                  <StickyNote size={12} className="mt-0.5 shrink-0" />
                   "{order.notes}"
                 </p>
               </div>
@@ -344,7 +414,7 @@ export default function OrderStatusPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-100 bg-zinc-950/60 backdrop-blur-md flex items-end justify-center pointer-events-auto"
+            className="fixed inset-0 z-100 bg-zinc-950/20 backdrop-blur-xs flex items-end justify-center pointer-events-auto"
             onClick={() => setMenuOpen(false)}
           >
             <motion.div
@@ -352,7 +422,7 @@ export default function OrderStatusPage() {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 220 }}
-              className="w-full max-w-md bg-white rounded-t-[2.5rem] p-8 pb-10 flex flex-col gap-6 relative border-t border-zinc-100 shadow-[0_-12px_40px_rgba(0,0,0,0.15)]"
+              className="w-full max-w-md bg-white rounded-t-[2.5rem] p-6 pb-10 flex flex-col gap-6 relative border-t border-zinc-150 shadow-[0_-12px_40px_rgba(9,9,11,0.06)]"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Drag Handle Indicator */}
@@ -364,112 +434,120 @@ export default function OrderStatusPage() {
                   if (navigator.vibrate) navigator.vibrate(15);
                   setMenuOpen(false);
                 }}
-                className="absolute top-6 right-6 w-8 h-8 rounded-full bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-500 active:scale-90 hover:text-black transition-all"
+                className="absolute top-6 right-6 w-8 h-8 rounded-full bg-zinc-50 border border-zinc-150 flex items-center justify-center text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 active:scale-90 transition-all"
               >
                 <X size={16} />
               </button>
 
               {/* Header Title */}
               <div className="flex flex-col gap-1">
-                <span className="text-[10px] tracking-[0.25em] uppercase font-black text-red-500">
-                  Magnet Restro
+                <span className="text-[10px] tracking-[0.25em] uppercase font-black text-red-600">
+                  Magnet Club & Restro
                 </span>
-                <h2 className="text-2xl font-black uppercase tracking-tight text-zinc-900">
+                <h2 className="text-2xl font-black uppercase tracking-wide text-zinc-800 font-heading">
                   Dine-In Options
                 </h2>
               </div>
 
               {/* Seating Info Badge */}
-              <div className="bg-zinc-50 border border-zinc-100 p-4 rounded-2xl flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-zinc-900 flex items-center justify-center text-white">
-                    <span className="text-xs font-black">#</span>
-                  </div>
+              <div className=" pl-2 rounded-2xl flex items-center justify-between">
+                <div className="flex flex-col items-start justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">Connected Seating</p>
-                    <p className="text-xs font-black text-zinc-900 uppercase">Table {order.tableId}</p>
+                    <p className="text-[9px] font-bold uppercase text-zinc-450 tracking-wider">Connected Seating</p>
+                    <p className="text-xs font-black text-zinc-750 uppercase tracking-wider">Table {formattedTableDisplay}</p>
                   </div>
-                </div>
-                <div className="px-3 py-1 rounded-full bg-red-50 border border-red-100 text-red-600 text-[9px] font-black uppercase tracking-wider animate-pulse">
-                  Live Sync
+                  <div className="cursor-pointer text-[10px] font-semibold text-red-600 uppercase tracking-wider" onClick={() => { if (navigator.vibrate) navigator.vibrate(30); setMenuOpen(false); router.push(`/Order/in/`); }}>Change The Table?</div>
                 </div>
               </div>
 
               {/* Navigation Options List */}
               <div className="flex flex-col gap-2.5">
-                {/* Option 1: Main Menu */}
+                {/* Option 1: Checkout Cart */}
                 <button
                   onClick={() => {
                     if (navigator.vibrate) navigator.vibrate(30);
                     setMenuOpen(false);
-                    router.push(`/Order/in/m/${order.tableId}`);
+                    router.push(`/Order/in/m/${order?.tableId || "1"}/c/${order?.tableId || "1"}${reserveParam ? `?reserve=${reserveParam}` : ''}`);
                   }}
-                  className="w-full p-4 rounded-2xl bg-zinc-50 hover:bg-zinc-100 active:bg-zinc-200 border border-zinc-100/60 flex items-center justify-between transition-all group"
+                  className="w-full p-2 rounded-2xl bg-zinc-50/50 hover:bg-zinc-50 active:bg-zinc-100/80  hover:border-red-500/20 flex items-center justify-between transition-all duration-300 group shadow-xs"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center group-hover:bg-red-500 transition-colors">
-                      <BookOpen size={18} />
+                    <div className="w-10 h-10 rounded-xl text-zinc-500 flex items-center justify-center group-hover:bg-red-600 group-hover:text-white group-hover:shadow-[0_4px_12px_rgba(220,38,38,0.25)] transition-all duration-300">
+                      <Salad size={18} />
                     </div>
                     <div className="text-left">
-                      <p className="text-xs font-black uppercase tracking-tight text-zinc-900 group-hover:text-red-500 transition-colors">
-                        Browse Menu
-                      </p>
-                      <p className="text-[9px] font-medium text-zinc-400 mt-0.5">
-                        Back to main dishes, starters, and drinks selection
+                      <p className="text-xs font-bold uppercase tracking-wide text-zinc-800 group-hover:text-red-600 transition-colors" style={{ fontFamily: "'Syncopate', sans-serif" }}>
+                        Checkout Cart ({cartCount})
                       </p>
                     </div>
                   </div>
-                  <span className="text-zinc-400 group-hover:translate-x-1 group-hover:text-red-500 transition-all font-black text-sm">→</span>
+                  <ArrowRight size={16} className="text-zinc-400 group-hover:translate-x-1 group-hover:text-red-600 transition-all duration-300" />
                 </button>
 
-                {/* Option 2: All Orders */}
+                {/* Option 2: Active Order Status */}
                 <button
                   onClick={() => {
                     if (navigator.vibrate) navigator.vibrate(30);
                     setMenuOpen(false);
                     router.push("/Order/in/my-orders");
                   }}
-                  className="w-full p-4 rounded-2xl bg-zinc-50 hover:bg-zinc-100 active:bg-zinc-200 border border-zinc-100/60 flex items-center justify-between transition-all group"
+                  className="w-full p-2 rounded-2xl bg-zinc-50/50 hover:bg-zinc-50 active:bg-zinc-100/80  hover:border-red-500/20 flex items-center justify-between transition-all duration-300 group shadow-xs"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-red-50 text-red-500 flex items-center justify-center group-hover:bg-red-500 group-hover:text-white transition-colors">
-                      <ShoppingBag size={18} />
+                    <div className="w-10 h-10 rounded-xl text-zinc-500 flex items-center justify-center group-hover:bg-red-600 group-hover:text-white group-hover:shadow-[0_4px_12px_rgba(220,38,38,0.25)] transition-all duration-300">
+                      <Activity size={18} />
                     </div>
                     <div className="text-left">
-                      <p className="text-xs font-black uppercase tracking-tight text-zinc-900 group-hover:text-red-500 transition-colors">
-                        All Orders
-                      </p>
-                      <p className="text-[9px] font-medium text-zinc-400 mt-0.5">
-                        Track live preparation and view past dining history
+                      <p className="text-xs font-bold uppercase tracking-wide text-zinc-800 group-hover:text-red-600 transition-colors" style={{ fontFamily: "'Syncopate', sans-serif" }}>
+                        Active Order Status
                       </p>
                     </div>
                   </div>
-                  <span className="text-zinc-400 group-hover:translate-x-1 group-hover:text-red-500 transition-all font-black text-sm">→</span>
+                  <ArrowRight size={16} className="text-zinc-400 group-hover:translate-x-1 group-hover:text-red-600 transition-all duration-300" />
                 </button>
 
-                {/* Option 3: Take Me Home */}
+                {/* Option 3: My Order History */}
+                <button
+                  onClick={() => {
+                    if (navigator.vibrate) navigator.vibrate(30);
+                    setMenuOpen(false);
+                    router.push("/Order/my-orders");
+                  }}
+                  className="w-full p-2 rounded-2xl bg-zinc-50/50 hover:bg-zinc-50 active:bg-zinc-100/80  hover:border-red-500/20 flex items-center justify-between transition-all duration-300 group shadow-xs"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl text-zinc-500 flex items-center justify-center group-hover:bg-red-600 group-hover:text-white group-hover:shadow-[0_4px_12px_rgba(220,38,38,0.25)] transition-all duration-300">
+                      <History size={18} />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-xs font-bold uppercase tracking-wide text-zinc-800 group-hover:text-red-600 transition-colors" style={{ fontFamily: "'Syncopate', sans-serif" }}>
+                        My Order History
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight size={16} className="text-zinc-400 group-hover:translate-x-1 group-hover:text-red-600 transition-all duration-300" />
+                </button>
+
+                {/* Option 4: Take Me Home */}
                 <button
                   onClick={() => {
                     if (navigator.vibrate) navigator.vibrate(30);
                     setMenuOpen(false);
                     router.push("/");
                   }}
-                  className="w-full p-4 rounded-2xl bg-zinc-50 hover:bg-zinc-100 active:bg-zinc-200 border border-zinc-100/60 flex items-center justify-between transition-all group"
+                  className="w-full p-2 rounded-2xl bg-zinc-50/50 hover:bg-zinc-50 active:bg-zinc-100/80  hover:border-red-500/20 flex items-center justify-between transition-all duration-300 group shadow-xs"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center group-hover:bg-red-500 transition-colors">
-                      <Home size={18} />
+                    <div className="w-10 h-10 rounded-xl text-zinc-500 flex items-center justify-center group-hover:bg-red-600 group-hover:text-white group-hover:shadow-[0_4px_12px_rgba(220,38,38,0.25)] transition-all duration-300">
+                      <Birdhouse size={18} />
                     </div>
                     <div className="text-left">
-                      <p className="text-xs font-black uppercase tracking-tight text-zinc-900 group-hover:text-red-500 transition-colors">
+                      <p className="text-xs font-bold uppercase tracking-wide text-zinc-800 group-hover:text-red-600 transition-colors" style={{ fontFamily: "'Syncopate', sans-serif" }}>
                         Take Me Home
-                      </p>
-                      <p className="text-[9px] font-medium text-zinc-400 mt-0.5">
-                        Back to main landing page and reservations
                       </p>
                     </div>
                   </div>
-                  <span className="text-zinc-400 group-hover:translate-x-1 group-hover:text-red-500 transition-all font-black text-sm">→</span>
+                  <ArrowRight size={16} className="text-zinc-400 group-hover:translate-x-1 group-hover:text-red-600 transition-all duration-300" />
                 </button>
               </div>
             </motion.div>

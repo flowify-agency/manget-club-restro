@@ -338,6 +338,12 @@
     right: 0;
   }
 
+  .sm-prelayers {
+    width: 100%;
+    left: 0;
+    right: 0;
+  }
+
   .staggered-menu-wrapper[data-open] .sm-logo-img {
     filter: invert(100%);
   }
@@ -348,6 +354,18 @@
     width: 100%;
     left: 0;
     right: 0;
+  }
+
+  .sm-prelayers {
+    width: 100%;
+    left: 0;
+    right: 0;
+  }
+
+  .sm-panel-item {
+    font-size: 2.25rem;
+    padding-right: 2.2em;
+    letter-spacing: -1px;
   }
 
   .staggered-menu-wrapper[data-open] .sm-logo-img {

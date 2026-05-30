@@ -155,7 +155,8 @@ export default function ReservationsPage() {
           zoneName: bookingType === 'table' ? formData.zoneName : null,
           tableNumber: bookingType === 'table' ? (selectedTable ? selectedTable.tableNumber : `T-${Math.floor(Math.random() * 20) + 1}`) : null,
           eventType: bookingType === 'private_space' ? formData.eventType : null,
-          specialRequests: formData.specialRequests
+          specialRequests: formData.specialRequests,
+          referredBy: (typeof window !== 'undefined' && sessionStorage.getItem('booking_referred_by')) || null
         })
       });
 

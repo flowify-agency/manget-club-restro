@@ -37,7 +37,7 @@ export default function WhatIsMagnetSection() {
         trigger: container,
         start: 'top bottom',
         end: 'center center',
-        scrub: 1.5,  // matches MagnetCorner's scrub for perfect sync
+        scrub: 0.15,  // matches MagnetCorner's scrub for perfect sync
       },
     });
 
@@ -73,7 +73,7 @@ export default function WhatIsMagnetSection() {
         trigger: container,
         start: 'center center',
         end: 'center+=100 center',
-        scrub: 1,
+        scrub: 0.15,
       },
     });
 
@@ -128,7 +128,7 @@ export default function WhatIsMagnetSection() {
         style={{ opacity: 0, willChange: 'transform, opacity' }}
       >
         <h2
-          className="text-5xl md:text-7xl lg:text-8xl font-black uppercase text-gold-gradient tracking-tighter leading-[1.1] md:leading-[0.9]"
+          className="text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-black uppercase text-gold-gradient tracking-tighter leading-[1.1] md:leading-[0.9]"
           style={{ fontFamily: "'Syncopate', sans-serif" }}
         >
           About Us<br />Magnet?
@@ -138,11 +138,13 @@ export default function WhatIsMagnetSection() {
       {/* Description text — fades in after assembly */}
       <div
         ref={descRef}
-        className="absolute bottom-20 left-1/2 -translate-x-1/2 text-center z-30"
+        className="absolute bottom-20 left-1/2 -translate-x-1/2 text-center z-30 w-full max-w-md"
         style={{ opacity: 0 }}
       >
-        <p className="text-text-secondary font-body max-w-lg px-6 md:px-0 text-sm md:text-base">
-          
+        <p className="text-white/90 font-body px-6 text-xs sm:text-sm md:text-base leading-relaxed drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+          The Best restaurant with the biggest club in Bihar Magnet, best for everything
+          <br />
+          Event • Party • Restro • Club
         </p>
       </div>
     </section>

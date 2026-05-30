@@ -150,7 +150,7 @@ function SeatingStatusPanel() {
 
   if (loading) {
     return (
-      <div className="h-[100dvh] bg-white text-black font-sans max-w-md mx-auto flex flex-col items-center justify-center overflow-hidden">
+      <div className="h-dvh bg-white text-black font-sans max-w-md mx-auto flex flex-col items-center justify-center overflow-hidden">
         <div className="menu-loader"></div>
         <p className="text-[10px] uppercase font-bold tracking-[0.2em] text-zinc-400 mt-4 animate-pulse">
           Scanning Live Seating...
@@ -160,7 +160,7 @@ function SeatingStatusPanel() {
   }
 
   return (
-    <div className="h-[100dvh] bg-white text-black font-sans max-w-md mx-auto flex flex-col overflow-hidden relative shadow-2xl border-x border-zinc-150">
+    <div className="h-dvh bg-white text-black font-sans max-w-md mx-auto flex flex-col overflow-hidden relative shadow-2xl border-x border-zinc-150">
       
       {/* Header */}
       <header className="shrink-0 bg-white/90 backdrop-blur-md px-6 py-4 flex items-center justify-between border-b border-zinc-100 z-10">
@@ -266,7 +266,7 @@ function SeatingStatusPanel() {
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.25, delay: idx * 0.03 }}
                 onClick={() => handleTableSelect(table)}
-                className={`p-4 rounded-[1.5rem] border transition-all duration-300 flex items-center justify-between cursor-pointer ${
+                className={`p-4 rounded-3xl border transition-all duration-300 flex items-center justify-between cursor-pointer ${
                   isReserved
                     ? "bg-zinc-50/50 border-zinc-100 opacity-60 cursor-not-allowed"
                     : "bg-white border-zinc-150 shadow-[0_2px_8px_rgba(0,0,0,0.015)] hover:border-emerald-500/20 active:scale-[0.98]"
@@ -343,7 +343,7 @@ function SeatingStatusPanel() {
 export default function AvailableTablesPage() {
   return (
     <Suspense fallback={
-      <div className="h-[100dvh] bg-white text-black font-sans max-w-md mx-auto flex flex-col items-center justify-center overflow-hidden">
+      <div className="h-dvh bg-white text-black font-sans max-w-md mx-auto flex flex-col items-center justify-center overflow-hidden">
         <div className="menu-loader"></div>
         <p className="text-[10px] uppercase font-bold tracking-[0.2em] text-zinc-400 mt-4 animate-pulse">
           Loading Seating Console...

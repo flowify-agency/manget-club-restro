@@ -668,6 +668,7 @@ export default function TableBookingPage() {
           // Step 3: Create table reservation in MongoDB
           try {
             const generatedEmail = `${bookingForm.name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'guest'}@magnet.com`;
+            const referredBy = (typeof window !== 'undefined' && sessionStorage.getItem('booking_referred_by')) || new URLSearchParams(window.location.search).get('where') || null;
             
             const res = await fetch('/api/reservations', {
               method: 'POST',
@@ -683,7 +684,8 @@ export default function TableBookingPage() {
                 zoneName: selectedTable?.zoneName || 'Main Dining Room',
                 tableNumber: selectedTable?.tableNumber || 'Auto-Assigned',
                 eventType: 'Casual Dining',
-                specialRequests: specialRequests || `Razorpay Paid Cover: ₹${coverAmount}. Order: ${response.razorpay_order_id}`
+                specialRequests: specialRequests || `Razorpay Paid Cover: ₹${coverAmount}. Order: ${response.razorpay_order_id}`,
+                referredBy
               })
             });
 

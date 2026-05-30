@@ -50,6 +50,10 @@ export default function AdminReservationsPage() {
   const [statusFilter, setStatusFilter] = useState("all"); // "all", "confirmed", "completed", "cancelled", "pending"
   const [actionLoading, setActionLoading] = useState(null); // Tracks ID of reservation updating
 
+  // Sorting & Row Selection States
+  const [sortConfig, setSortConfig] = useState({ key: 'date', direction: 'desc' });
+  const [selectedRowIds, setSelectedRowIds] = useState([]);
+
   // Fetch reservations from API
   const fetchReservations = async () => {
     try {
@@ -96,6 +100,63 @@ export default function AdminReservationsPage() {
     }
   };
 
+  // Sort and Selection Helpers
+  const requestSort = (key) => {
+    let direction = 'asc';
+    if (sortConfig.key === key && sortConfig.direction === 'asc') {
+      direction = 'desc';
+    }
+    setSortConfig({ key, direction });
+  };
+
+  const renderSortArrow = (key) => {
+    if (sortConfig.key !== key) return <span className="sort-arrow-inactive"> ↑↓</span>;
+    return sortConfig.direction === 'asc' ? <span className="sort-arrow-active"> ↑</span> : <span className="sort-arrow-active"> ↓</span>;
+  };
+
+  const toggleSelectRow = (id) => {
+    setSelectedRowIds(prev => 
+      prev.includes(id) ? prev.filter(rowId => rowId !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectAll = (itemsToSelect) => {
+    if (selectedRowIds.length === itemsToSelect.length) {
+      setSelectedRowIds([]);
+    } else {
+      setSelectedRowIds(itemsToSelect.map(item => item._id));
+    }
+  };
+
+  const handleBulkUpdateStatus = async (status) => {
+    if (selectedRowIds.length === 0) return;
+    setActionLoading('bulk');
+    let successCount = 0;
+    try {
+      for (const id of selectedRowIds) {
+        const res = await fetch("/api/reservations", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, status })
+        });
+        if (res.ok) {
+          successCount++;
+        }
+      }
+      // Update local state without full reload
+      setReservations(prev => 
+        prev.map(r => selectedRowIds.includes(r._id) ? { ...r, status } : r)
+      );
+      setSelectedRowIds([]);
+      alert(`Successfully updated ${successCount} reservations to ${status.toUpperCase()}.`);
+    } catch (error) {
+      console.error("Bulk status update failed:", error);
+      alert("Failed to complete bulk update.");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   // Filter reservations based on active tab and search/filter inputs
   const filteredReservations = reservations.filter(r => {
     // 1. Tab filter
@@ -116,6 +177,33 @@ export default function AdminReservationsPage() {
     }
 
     return true;
+  });
+
+  // Sorted reservations
+  const sortedReservations = [...filteredReservations].sort((a, b) => {
+    let aValue = a[sortConfig.key];
+    let bValue = b[sortConfig.key];
+    
+    if (sortConfig.key === 'id') {
+      aValue = getShortId(a._id);
+      bValue = getShortId(b._id);
+    } else if (sortConfig.key === 'duration') {
+      aValue = getDuration(a);
+      bValue = getDuration(b);
+    } else if (sortConfig.key === 'deposit') {
+      aValue = getDuration(a) * 1000;
+      bValue = getDuration(b) * 1000;
+    }
+    
+    if (typeof aValue === 'string') {
+      return sortConfig.direction === 'asc' 
+        ? aValue.localeCompare(bValue) 
+        : bValue.localeCompare(aValue);
+    }
+    
+    if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
+    if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
+    return 0;
   });
 
   // Calculate statistics for Private Space tab
@@ -244,7 +332,7 @@ export default function AdminReservationsPage() {
 
           {/* Database Table layout */}
           {loading ? (
-            <div className="loader-container" style={{ minHeight: "200px" }}>
+            <div className="loader-container">
               <div className="loader"></div>
             </div>
           ) : filteredReservations.length === 0 ? (
@@ -256,26 +344,80 @@ export default function AdminReservationsPage() {
             </div>
           ) : (
             <div className="res-table-wrapper">
+              {selectedRowIds.length > 0 && (
+                <div className="table-bulk-actions-bar">
+                  <span className="bulk-actions-count">{selectedRowIds.length} reservations selected</span>
+                  <div className="bulk-actions-btn-group">
+                    <button 
+                      onClick={() => handleBulkUpdateStatus("confirmed")} 
+                      className="bulk-action-btn primary-action"
+                      disabled={actionLoading === 'bulk'}
+                    >
+                      Bulk Confirm
+                    </button>
+                    <button 
+                      onClick={() => handleBulkUpdateStatus("completed")} 
+                      className="bulk-action-btn primary-action"
+                      disabled={actionLoading === 'bulk'}
+                    >
+                      Bulk Complete
+                    </button>
+                    <button 
+                      onClick={() => handleBulkUpdateStatus("cancelled")} 
+                      className="bulk-action-btn danger-action"
+                      disabled={actionLoading === 'bulk'}
+                    >
+                      Bulk Cancel
+                    </button>
+                    <button 
+                      onClick={() => setSelectedRowIds([])} 
+                      className="bulk-action-btn secondary-action"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <table className="res-table">
                 <thead>
                   <tr>
-                    <th>ID</th>
+                    <th className="sticky-col checkbox-cell">
+                      <input 
+                        type="checkbox"
+                        checked={sortedReservations.length > 0 && selectedRowIds.length === sortedReservations.length}
+                        onChange={() => toggleSelectAll(sortedReservations)}
+                        className="table-checkbox"
+                      />
+                    </th>
+                    <th onClick={() => requestSort('id')} className="sortable-header">ID {renderSortArrow('id')}</th>
                     <th>Customer Name & Contact</th>
-                    <th>Date & Time Slot</th>
-                    <th>Duration</th>
-                    <th>Deposit Amount</th>
-                    <th>Status</th>
+                    <th onClick={() => requestSort('date')} className="sortable-header">Date & Time Slot {renderSortArrow('date')}</th>
+                    <th onClick={() => requestSort('duration')} className="sortable-header">Duration {renderSortArrow('duration')}</th>
+                    <th onClick={() => requestSort('deposit')} className="sortable-header">Deposit Amount {renderSortArrow('deposit')}</th>
+                    <th onClick={() => requestSort('status')} className="sortable-header">Status {renderSortArrow('status')}</th>
                     <th>Tactical Control</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredReservations.map(res => {
+                  {sortedReservations.map(res => {
                     const shortId = getShortId(res._id);
                     const duration = getDuration(res);
                     const isMutating = actionLoading === res._id;
+                    const isSelected = selectedRowIds.includes(res._id);
 
                     return (
-                      <tr key={res._id}>
+                      <tr key={res._id} className={isSelected ? 'row-selected' : ''}>
+                        {/* Checkbox selector */}
+                        <td className="sticky-col checkbox-cell">
+                          <input 
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => toggleSelectRow(res._id)}
+                            className="table-checkbox"
+                          />
+                        </td>
+
                         {/* Short ticket ID tag */}
                         <td>
                           <span className="res-id-tag">{shortId}</span>
@@ -292,7 +434,7 @@ export default function AdminReservationsPage() {
                         {/* Date & Time slot */}
                         <td>
                           <div className="flex flex-col">
-                            <span className="text-white font-medium">
+                            <span className="res-date-display font-medium">
                               {new Date(res.date).toLocaleDateString("en-US", {
                                 weekday: "short",
                                 month: "short",

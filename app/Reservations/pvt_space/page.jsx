@@ -322,10 +322,10 @@ export default function PrivateSpaceCelebrationPage() {
         description: `Private Space Booking - ${hours} Hour(s) on ${formattedDate}`,
         order_id: orderData.order.id,
         handler: async function (response) {
-          // Step 3: Payment successful, create reservation
           try {
             const generatedEmail = `${bookingForm.name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'guest'}@magnet.com`;
             const formattedTimeSlot = `${selectedTimeSlot.label} (${hours} Hours)`;
+            const referredBy = (typeof window !== 'undefined' && sessionStorage.getItem('booking_referred_by')) || new URLSearchParams(window.location.search).get('where') || null;
 
             const res = await fetch('/api/reservations', {
               method: 'POST',
@@ -339,7 +339,8 @@ export default function PrivateSpaceCelebrationPage() {
                 timeSlot: formattedTimeSlot,
                 guestsCount: 15,
                 eventType: 'Private Space',
-                specialRequests: `Razorpay Paid: ₹${totalAmount}. Order: ${response.razorpay_order_id}`
+                specialRequests: `Razorpay Paid: ₹${totalAmount}. Order: ${response.razorpay_order_id}`,
+                referredBy
               })
             });
 
@@ -482,6 +483,7 @@ export default function PrivateSpaceCelebrationPage() {
 
     try {
       const formattedTimeSlot = `${formData.startTime} (${formData.duration} Hours)`;
+      const referredBy = (typeof window !== 'undefined' && sessionStorage.getItem('booking_referred_by')) || new URLSearchParams(window.location.search).get('where') || null;
       
       const res = await fetch('/api/reservations', {
         method: 'POST',
@@ -495,7 +497,8 @@ export default function PrivateSpaceCelebrationPage() {
           timeSlot: formattedTimeSlot,
           guestsCount: formData.guestsCount,
           eventType: formData.eventType,
-          specialRequests: formData.specialRequests || `Duration: ${formData.duration} hours. Starting at ${formData.startTime}`
+          specialRequests: formData.specialRequests || `Duration: ${formData.duration} hours. Starting at ${formData.startTime}`,
+          referredBy
         })
       });
 

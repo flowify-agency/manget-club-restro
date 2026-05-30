@@ -57,7 +57,8 @@ export async function POST(req) {
       zoneName,
       tableNumber,
       eventType,
-      specialRequests
+      specialRequests,
+      referredBy
     } = body;
 
     // Validation
@@ -106,7 +107,8 @@ export async function POST(req) {
       zoneName: bookingType === 'table' ? zoneName : null,
       tableNumber: bookingType === 'table' ? tableNumber : null,
       eventType: eventType || null,
-      specialRequests: specialRequests || ''
+      specialRequests: specialRequests || '',
+      referredBy: referredBy || null
     });
 
     return Response.json({ success: true, reservation });

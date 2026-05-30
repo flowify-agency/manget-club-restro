@@ -44,17 +44,33 @@ export default function AdminLayout({ children }) {
   const overflowNav = [
     { label: 'Events', href: '/admin/events', icon: CalendarSearch },
     { label: 'Reservations', href: '/admin/reservations', icon: BookMarked },
+    { label: 'Product Insights', href: '/admin/analytics', icon: LayoutDashboard },
   ];
 
-  // Full navItems for desktop sidebar
-  const navItems = [
-    { label: 'Scanner', href: '/admin/scanner', icon: Scan },
-    { label: 'Orders', href: '/admin/orders', icon: CupSoda },
-    { label: 'Menu Mgmt', href: '/admin/menu', icon: Logs },
-    { label: 'Raw Items', href: '/admin/raw-items', icon:   ListChevronsUpDown, },
-    { label: 'Events', href: '/admin/events', icon: CalendarSearch
-     },
-    { label: 'Reservations', href: '/admin/reservations', icon: BookMarked },
+  // Full navGroups for grouped desktop sidebar dividers per guidelines
+  const navGroups = [
+    {
+      title: 'Operations',
+      items: [
+        { label: 'Scanner', href: '/admin/scanner', icon: Scan },
+        { label: 'Orders', href: '/admin/orders', icon: CupSoda },
+      ]
+    },
+    {
+      title: 'Management',
+      items: [
+        { label: 'Menu Mgmt', href: '/admin/menu', icon: Logs },
+        { label: 'Raw Items', href: '/admin/raw-items', icon: ListChevronsUpDown },
+        { label: 'Product Insights', href: '/admin/analytics', icon: LayoutDashboard },
+      ]
+    },
+    {
+      title: 'Logistics',
+      items: [
+        { label: 'Events', href: '/admin/events', icon: CalendarSearch },
+        { label: 'Reservations', href: '/admin/reservations', icon: BookMarked },
+      ]
+    }
   ];
 
   useEffect(() => {
@@ -125,7 +141,7 @@ export default function AdminLayout({ children }) {
 
   if (checkingAuth) {
     return (
-      <div className="loader-container" style={{ background: '#020202' }}>
+      <div className="loader-container auth-loading-container">
         <div className="loader"></div>
       </div>
     );
@@ -192,40 +208,39 @@ export default function AdminLayout({ children }) {
         </div>
         
         <div className="admin-nav-links">
-          {navItems.map(item => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href;
-            return (
-              <Link 
-                key={item.href} 
-                href={item.href}
-                className={`admin-nav-link ${isActive ? 'active' : ''}`}
-              >
-                <Icon size={14} className="nav-icon" />
-                <span className="flex-1">{item.label}</span>
-                {getBadgeCount(item.label) > 0 && (
-                  <span className="admin-nav-badge">
-                    {getBadgeCount(item.label)}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
+          {navGroups.map(group => (
+            <div key={group.title} className="nav-group-section">
+              <div className="nav-group-title">{group.title}</div>
+              <div className="nav-group-items">
+                {group.items.map(item => {
+                  const Icon = item.icon;
+                  const isActive = pathname === item.href;
+                  return (
+                    <Link 
+                      key={item.href} 
+                      href={item.href}
+                      className={`admin-nav-link ${isActive ? 'active' : ''}`}
+                    >
+                      <Icon size={20} className="nav-icon" />
+                      <span className="nav-label-text flex-1">{item.label}</span>
+                      {getBadgeCount(item.label) > 0 && (
+                        <span className="admin-nav-badge">
+                          {getBadgeCount(item.label)}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
 
           <button 
             onClick={handleLogout}
-            className="admin-nav-link"
-            style={{ 
-              marginTop: '2rem', 
-              background: 'none', 
-              border: 'none', 
-              cursor: 'pointer', 
-              textAlign: 'left',
-              width: '100%'
-            }}
+            className="admin-nav-link logout-btn"
           >
-            <LogOut size={14} className="nav-icon" />
-            <span>Log Out</span>
+            <LogOut size={20} className="nav-icon" />
+            <span className="nav-label-text">Log Out</span>
           </button>
         </div>
 
@@ -258,7 +273,7 @@ export default function AdminLayout({ children }) {
                         href={item.href}
                         className={`mobile-more-item ${isActive ? 'active' : ''}`}
                       >
-                        <div className="mobile-more-icon-wrap" style={{ position: 'relative' }}>
+                        <div className="mobile-more-icon-wrap">
                           <Icon size={18} />
                           {getBadgeCount(item.label) > 0 && (
                             <span className="mobile-drawer-badge">

@@ -5,7 +5,10 @@ import BlurText from './components/BlurText';
 import MagnetCorner from './components/MagnetCorner';
 import HeroSection from './components/HeroSection';
 import WhatIsMagnetSection from './components/WhatIsMagnetSection';
+import FeaturedDishesSection from './components/FeaturedDishesSection';
 import FeaturesSection from './components/FeaturesSection';
+import AmbianceGallery from './components/AmbianceGallery';
+import ReviewsSection from './components/ReviewsSection';
 import LoadingScreen from './components/LoadingScreen';
 
 export default function Page() {
@@ -26,7 +29,10 @@ export default function Page() {
           <main>
             <HeroSection />
             <WhatIsMagnetSection />
+            <FeaturedDishesSection />
             <FeaturesSection />
+            <AmbianceGallery />
+            <ReviewsSection />
 
             {/* SEO Content Section */}
             <section className="px-6 py-24 md:px-16 lg:px-24 bg-void text-text-primary border-t border-white/5 relative overflow-hidden">

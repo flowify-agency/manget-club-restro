@@ -55,8 +55,8 @@ export async function PATCH(req, { params }) {
               if (rawItem) {
                 const deductQty = ingredient.quantity * item.quantity;
                 
-                // Deduct stock levels
-                rawItem.currentStock -= deductQty;
+                // Deduct stock levels (capped at 0 to prevent negative inventory)
+                rawItem.currentStock = Math.max(0, rawItem.currentStock - deductQty);
                 await rawItem.save();
 
                 // Create stock movement audit log

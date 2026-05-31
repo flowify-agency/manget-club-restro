@@ -123,7 +123,10 @@ export default function AdminLayout({ children }) {
 
   const handleLogin = (e) => {
     e.preventDefault();
-    if (username === 'Thilak' && password === '8008439762') {
+    if (
+      (username === 'Thilak' && password === '8008439762') ||
+      ((username.toLowerCase() === 'manget' || username.toLowerCase() === 'magnet') && password === '9241221332')
+    ) {
       sessionStorage.setItem('admin_authenticated', 'true');
       setIsAuthenticated(true);
       setError('');

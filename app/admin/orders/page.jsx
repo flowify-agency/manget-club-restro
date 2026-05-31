@@ -223,33 +223,189 @@ export default function AdminOrdersPage() {
         <head>
           <title>KOT - #${order.orderNumber || order._id.slice(-6).toUpperCase()}</title>
           <style>
-            body { font-family: 'Courier New', Courier, monospace; padding: 24px; width: 280px; background: #fff; color: #000; }
-            .header { text-align: center; border-bottom: 2px dashed #000; padding-bottom: 12px; margin-bottom: 12px; }
-            .header h3 { margin: 0 0 6px 0; font-size: 18px; letter-spacing: 2px; }
-            .header p { margin: 4px 0; font-size: 12px; }
-            .items { width: 100%; border-collapse: collapse; margin: 12px 0; }
-            .items td { padding: 6px 0; font-size: 14px; font-weight: bold; }
-            .notes { border-top: 2px dashed #000; margin-top: 12px; padding-top: 12px; font-size: 12px; }
-            @media print { body { padding: 0; margin: 0; } }
+            @page {
+              size: 80mm auto;
+              margin: 0;
+            }
+            body { 
+              font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+              padding: 10px 14px; 
+              width: 80mm; 
+              background: #fff; 
+              color: #000; 
+              margin: 0; 
+              box-sizing: border-box;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+            .brand {
+              text-align: center;
+              margin-bottom: 12px;
+              border-bottom: 2px dashed #000;
+              padding-bottom: 10px;
+            }
+            .brand-logo {
+              display: inline-block;
+              padding: 2px 10px;
+              background: #000;
+              color: #fff;
+              font-size: 14px;
+              font-weight: 900;
+              border-radius: 4px;
+              margin-bottom: 4px;
+              text-align: center;
+              text-transform: uppercase;
+            }
+            .brand-name {
+              font-size: 14px;
+              font-weight: 800;
+              letter-spacing: 2px;
+              margin: 0;
+              text-transform: uppercase;
+            }
+            .brand-sub {
+              font-size: 9px;
+              font-weight: 700;
+              letter-spacing: 1px;
+              color: #555;
+              margin-top: 1px;
+            }
+            .metadata {
+              font-size: 11px;
+              border-bottom: 1px solid #000;
+              padding-bottom: 8px;
+              margin-bottom: 12px;
+            }
+            .meta-row {
+              display: flex;
+              justify-content: space-between;
+              margin: 3px 0;
+            }
+            .meta-row.large {
+              font-size: 14px;
+              margin-bottom: 6px;
+            }
+            .meta-label {
+              font-weight: 500;
+              color: #555;
+            }
+            .meta-value {
+              font-weight: 700;
+              color: #000;
+            }
+            .meta-value.bold {
+              font-size: 15px;
+              font-weight: 900;
+            }
+            .font-mono {
+              font-family: monospace;
+            }
+            .items-table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-bottom: 10px;
+            }
+            .items-table th {
+              font-size: 10px;
+              font-weight: 800;
+              letter-spacing: 1px;
+              text-transform: uppercase;
+              color: #333;
+              border-bottom: 1px dashed #000;
+              padding-bottom: 6px;
+              text-align: left;
+            }
+            .items-table td {
+              padding: 8px 0;
+              font-size: 13px;
+              font-weight: 700;
+              border-bottom: 1px solid #eee;
+              color: #000;
+            }
+            .item-qty {
+              font-weight: 900;
+              margin-right: 8px;
+              display: inline-block;
+              background: #000;
+              color: #fff;
+              border-radius: 4px;
+              padding: 1px 6px;
+              font-size: 11px;
+            }
+            .kot-notes {
+              border: 1px solid #000;
+              padding: 8px;
+              margin-top: 12px;
+              background: #fdfdfd;
+            }
+            .kot-notes strong {
+              display: block;
+              font-size: 9px;
+              letter-spacing: 1px;
+              margin-bottom: 3px;
+              text-transform: uppercase;
+            }
+            .kot-notes p {
+              margin: 0;
+              font-size: 12px;
+              font-weight: 800;
+              line-height: 1.4;
+            }
+            @media print { 
+              body { 
+                padding: 10px 14px; 
+                margin: 0; 
+                width: 80mm;
+              } 
+            }
           </style>
         </head>
         <body onload="window.print(); window.close();">
-          <div class="header">
-            <h3>KITCHEN TICKET</h3>
-            <p>Table: ${order.tableId}</p>
-            <p>ID: #${order.orderNumber || order._id.slice(-6).toUpperCase()}</p>
-            <p>${new Date(order.createdAt).toLocaleString()}</p>
+          <div class="brand">
+            <div class="brand-logo">KOT</div>
+            <h1 class="brand-name">Kitchen Ticket</h1>
+            <div class="brand-sub">ORDER DISPATCH</div>
           </div>
-          <table class="items">
-            ${order.items.map(item => `
+          
+          <div class="metadata">
+            <div class="meta-row large">
+              <span class="meta-label">TABLE:</span>
+              <span class="meta-value bold">${order.tableId}</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">TICKET ID:</span>
+              <span class="meta-value font-mono">#${order.orderNumber || order._id.slice(-6).toUpperCase()}</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">TIME:</span>
+              <span class="meta-value">${new Date(order.createdAt).toLocaleString()}</span>
+            </div>
+          </div>
+
+          <table class="items-table">
+            <thead>
               <tr>
-                <td>${item.quantity}x ${item.name}</td>
+                <th>ITEM Description</th>
               </tr>
-            `).join('')}
+            </thead>
+            <tbody>
+              ${order.items.map(item => `
+                <tr>
+                  <td>
+                    <span class="item-qty">${item.quantity}x</span>
+                    <span class="item-name">${item.name}</span>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
           </table>
-          <div class="notes">
-            <p>Notes: ${order.notes || 'None'}</p>
-          </div>
+
+          ${order.notes ? `
+            <div class="kot-notes">
+              <strong>SPECIAL INSTRUCTIONS</strong>
+              <p>${order.notes}</p>
+            </div>
+          ` : ''}
         </body>
       </html>
     `;
@@ -267,43 +423,226 @@ export default function AdminOrdersPage() {
         <head>
           <title>Bill - #${order.orderNumber || order._id.slice(-6).toUpperCase()}</title>
           <style>
-            body { font-family: 'Courier New', Courier, monospace; padding: 24px; width: 280px; background: #fff; color: #000; }
-            .header { text-align: center; border-bottom: 2px dashed #000; padding-bottom: 12px; margin-bottom: 12px; }
-            .header h3 { margin: 0 0 6px 0; font-size: 16px; letter-spacing: 1px; }
-            .header p { margin: 4px 0; font-size: 12px; }
-            .items { width: 100%; border-collapse: collapse; margin-top: 8px; }
-            .items td { padding: 6px 0; font-size: 12px; }
-            .totals { border-top: 2px dashed #000; margin-top: 12px; padding-top: 12px; }
-            .totals-row { display: flex; justify-content: space-between; font-size: 12px; margin: 4px 0; }
-            .totals-row.grand { font-size: 15px; font-weight: bold; border-top: 1px solid #000; padding-top: 6px; margin-top: 6px; }
-            .footer { text-align: center; margin-top: 24px; border-top: 1px solid #000; padding-top: 12px; font-size: 11px; }
-            @media print { body { padding: 0; margin: 0; } }
+            @page {
+              size: 80mm auto;
+              margin: 0;
+            }
+            body { 
+              font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+              padding: 10px 14px; 
+              width: 80mm; 
+              background: #fff; 
+              color: #000; 
+              margin: 0; 
+              box-sizing: border-box;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+            .brand {
+              text-align: center;
+              margin-bottom: 12px;
+              border-bottom: 2px dashed #000;
+              padding-bottom: 10px;
+            }
+            .brand-logo {
+              display: inline-block;
+              max-width: 140px;
+              max-height: 50px;
+              height: auto;
+              margin-bottom: 6px;
+            }
+            .brand-name {
+              font-size: 15px;
+              font-weight: 850;
+              letter-spacing: 3px;
+              margin: 0;
+              text-transform: uppercase;
+            }
+            .brand-sub {
+              font-size: 9px;
+              font-weight: 700;
+              letter-spacing: 2px;
+              color: #555;
+              margin-top: 1px;
+            }
+            .metadata {
+              font-size: 11px;
+              border-bottom: 1px solid #000;
+              padding-bottom: 8px;
+              margin-bottom: 12px;
+            }
+            .meta-row {
+              display: flex;
+              justify-content: space-between;
+              margin: 3px 0;
+            }
+            .meta-row.large {
+              font-size: 14px;
+              margin-bottom: 6px;
+            }
+            .meta-label {
+              font-weight: 500;
+              color: #555;
+            }
+            .meta-value {
+              font-weight: 700;
+              color: #000;
+            }
+            .meta-value.bold {
+              font-size: 15px;
+              font-weight: 900;
+            }
+            .font-mono {
+              font-family: monospace;
+            }
+            .items-table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-bottom: 10px;
+            }
+            .items-table th {
+              font-size: 10px;
+              font-weight: 800;
+              letter-spacing: 1px;
+              text-transform: uppercase;
+              color: #333;
+              border-bottom: 1px dashed #000;
+              padding-bottom: 6px;
+            }
+            .items-table td {
+              padding: 8px 0;
+              font-size: 12px;
+              vertical-align: middle;
+              border-bottom: 1px solid #eee;
+              color: #000;
+            }
+            .item-desc {
+              display: flex;
+              align-items: center;
+            }
+            .item-qty {
+              font-weight: 800;
+              margin-right: 8px;
+              color: #333;
+            }
+            .item-name {
+              font-weight: 600;
+            }
+            .align-left {
+              text-align: left;
+            }
+            .align-right {
+              text-align: right;
+            }
+            .totals-section {
+              border-top: 1px dashed #000;
+              border-bottom: 2px solid #000;
+              padding: 8px 0;
+              margin-bottom: 12px;
+            }
+            .total-row {
+              display: flex;
+              justify-content: space-between;
+              font-size: 12px;
+              margin: 3px 0;
+            }
+            .grand-total {
+              font-size: 15px;
+              font-weight: 900;
+              color: #000;
+            }
+            .receipt-footer {
+              text-align: center;
+              margin-top: 16px;
+            }
+            .payment-badge {
+              display: inline-block;
+              border: 1.5px solid #000;
+              padding: 4px 12px;
+              font-size: 9px;
+              font-weight: 800;
+              letter-spacing: 1.5px;
+              margin-bottom: 10px;
+              text-transform: uppercase;
+              border-radius: 4px;
+            }
+            .thank-you {
+              font-size: 11px;
+              font-style: italic;
+              margin: 6px 0 2px 0;
+              color: #222;
+            }
+            .tagline {
+              font-size: 8px;
+              letter-spacing: 2px;
+              color: #555;
+              margin: 0;
+              text-transform: uppercase;
+            }
+            @media print { 
+              body { 
+                padding: 10px 14px; 
+                margin: 0; 
+                width: 80mm;
+              } 
+            }
           </style>
         </head>
         <body onload="window.print(); window.close();">
-          <div class="header">
-            <h3>MAGNET CLUB & RESTRO</h3>
-            <p>Table: ${order.tableId}</p>
-            <p>Order ID: #${order.orderNumber || order._id.slice(-6).toUpperCase()}</p>
-            <p>${new Date(order.createdAt).toLocaleString()}</p>
+          <div class="brand">
+            <img class="brand-logo" src="${window.location.origin}/of_logo-modified.png" alt="Logo" />
+            <h1 class="brand-name">Magnet</h1>
+            <div class="brand-sub">CLUB & RESTRO</div>
           </div>
-          <table class="items">
-            ${order.items.map(item => `
-              <tr>
-                <td>${item.quantity}x ${item.name}</td>
-                <td style="text-align: right;">₹${item.price * item.quantity}</td>
-              </tr>
-            `).join('')}
-          </table>
-          <div class="totals">
-            <div class="totals-row grand">
-              <span>GRAND TOTAL</span>
-              <span>₹${grandTotal}</span>
+          
+          <div class="metadata">
+            <div class="meta-row large">
+              <span class="meta-label">TABLE:</span>
+              <span class="meta-value bold">${order.tableId}</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">ORDER ID:</span>
+              <span class="meta-value font-mono">#${order.orderNumber || order._id.slice(-6).toUpperCase()}</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">DATE:</span>
+              <span class="meta-value">${new Date(order.createdAt).toLocaleString()}</span>
             </div>
           </div>
-          <div class="footer">
-            <p>Payment: ${order.paymentMethod === 'pay-now' ? 'Prepaid Online' : order.paymentMethod === 'pay-counter' ? 'Pay at Counter' : 'Pay at Table'}</p>
-            <p>Thank you for dining with us</p>
+
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th class="align-left">ITEM Description</th>
+                <th class="align-right">AMOUNT</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${order.items.map(item => `
+                <tr>
+                  <td class="align-left">
+                    <span class="item-qty">${item.quantity}x</span>
+                    <span class="item-name">${item.name}</span>
+                  </td>
+                  <td class="align-right font-mono">₹${item.price * item.quantity}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div class="totals-section">
+            <div class="total-row grand-total">
+              <span>GRAND TOTAL</span>
+              <span class="font-mono">₹${grandTotal}</span>
+            </div>
+          </div>
+
+          <div class="receipt-footer">
+            <div class="payment-badge">
+              ${order.paymentMethod === 'pay-now' ? 'PREPAID ONLINE' : order.paymentMethod === 'pay-counter' ? 'PAY AT COUNTER' : 'PAY AT TABLE'}
+            </div>
+            <p class="thank-you">Thank you for dining with us</p>
+            <p class="tagline">we hope to see you again</p>
           </div>
         </body>
       </html>

@@ -20,7 +20,7 @@ export async function POST(request) {
     const sanitizedName = originalName.replace(/[^a-zA-Z0-9.\-_]/g, '');
     const newFilename = `${uniqueSuffix}-${sanitizedName}`;
 
-    const uploadDir = join(process.cwd(), 'public', 'uploads');
+    const uploadDir = join(process.cwd(), '..', 'manget-club-restro-uploads');
     const path = join(uploadDir, newFilename);
 
     try {
@@ -31,7 +31,7 @@ export async function POST(request) {
 
     await writeFile(path, buffer);
 
-    const fileUrl = `/uploads/${newFilename}`;
+    const fileUrl = `/api/uploads/${newFilename}`;
 
     return NextResponse.json({ success: true, url: fileUrl });
   } catch (error) {

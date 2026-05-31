@@ -139,7 +139,12 @@ export default function AdminEventsPage() {
       venue: event.venue || 'Magnet Club & Restro, G.V Mall, Boring Road, Patna',
     });
     setEditingId(event._id);
-    setIsRepeated(false);
+    setIsRepeated(event.isRecurring || false);
+    setRepeatedConfig({
+      days: event.recurringDays || [],
+      weeks: 4,
+      time: event.time || '6:00 PM - 11:00 PM'
+    });
     setShowForm(true);
   };
 
@@ -536,20 +541,18 @@ export default function AdminEventsPage() {
                       />
                     </div>
 
-                    {!editingId && (
-                      <div className="form-group repeated-events-row">
-                        <input 
-                          type="checkbox" 
-                          id="repeated-toggle" 
-                          checked={isRepeated} 
-                          onChange={(e) => setIsRepeated(e.target.checked)} 
-                          className="repeated-checkbox"
-                        />
-                        <label htmlFor="repeated-toggle" className="repeated-label">
-                          Repeated Events
-                        </label>
-                      </div>
-                    )}
+                    <div className="form-group repeated-events-row">
+                      <input 
+                        type="checkbox" 
+                        id="repeated-toggle" 
+                        checked={isRepeated} 
+                        onChange={(e) => setIsRepeated(e.target.checked)} 
+                        className="repeated-checkbox"
+                      />
+                      <label htmlFor="repeated-toggle" className="repeated-label">
+                        Repeated Events
+                      </label>
+                    </div>
 
                     {!isRepeated ? (
                       <div className="admin-form-row">

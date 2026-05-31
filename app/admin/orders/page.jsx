@@ -416,7 +416,16 @@ export default function AdminOrdersPage() {
   // Print Customer Invoice
   const printBill = (order) => {
     const printWindow = window.open("", "_blank");
-    const grandTotal = order.total;
+    const subTotal = order.total;
+    const totalQty = order.items.reduce((sum, item) => sum + item.quantity, 0);
+
+    // CGST & SGST @ 2.5% each
+    const cgst = Math.round((subTotal * 0.025) * 100) / 100;
+    const sgst = Math.round((subTotal * 0.025) * 100) / 100;
+    const totalWithTax = subTotal + cgst + sgst;
+    const grandTotal = Math.round(totalWithTax);
+    const roundOff = Math.round((grandTotal - totalWithTax) * 100) / 100;
+    const roundOffStr = roundOff >= 0 ? `+${roundOff.toFixed(2)}` : roundOff.toFixed(2);
 
     const content = `
       <html>
@@ -454,16 +463,21 @@ export default function AdminOrdersPage() {
             .brand-name {
               font-size: 15px;
               font-weight: 850;
-              letter-spacing: 3px;
+              letter-spacing: 2px;
               margin: 0;
               text-transform: uppercase;
             }
-            .brand-sub {
+            .brand-address, .brand-phone, .brand-gst {
               font-size: 9px;
-              font-weight: 700;
-              letter-spacing: 2px;
-              color: #555;
-              margin-top: 1px;
+              margin: 2px 0;
+              color: #333;
+              font-weight: 600;
+              line-height: 1.3;
+            }
+            .brand-gst {
+              font-size: 10px;
+              font-weight: 750;
+              color: #000;
             }
             .metadata {
               font-size: 11px;
@@ -476,10 +490,6 @@ export default function AdminOrdersPage() {
               justify-content: space-between;
               margin: 3px 0;
             }
-            .meta-row.large {
-              font-size: 14px;
-              margin-bottom: 6px;
-            }
             .meta-label {
               font-weight: 500;
               color: #555;
@@ -489,7 +499,7 @@ export default function AdminOrdersPage() {
               color: #000;
             }
             .meta-value.bold {
-              font-size: 15px;
+              font-size: 12px;
               font-weight: 900;
             }
             .font-mono {
@@ -498,58 +508,42 @@ export default function AdminOrdersPage() {
             .items-table {
               width: 100%;
               border-collapse: collapse;
-              margin-bottom: 10px;
+              margin-bottom: 8px;
             }
             .items-table th {
               font-size: 10px;
               font-weight: 800;
-              letter-spacing: 1px;
               text-transform: uppercase;
-              color: #333;
-              border-bottom: 1px dashed #000;
-              padding-bottom: 6px;
+              color: #000;
+              border-top: 1px solid #000;
+              border-bottom: 1px solid #000;
+              padding: 4px 0;
             }
             .items-table td {
-              padding: 8px 0;
-              font-size: 12px;
-              vertical-align: middle;
-              border-bottom: 1px solid #eee;
+              padding: 6px 0;
+              font-size: 11px;
+              vertical-align: top;
               color: #000;
-            }
-            .item-desc {
-              display: flex;
-              align-items: center;
-            }
-            .item-qty {
-              font-weight: 800;
-              margin-right: 8px;
-              color: #333;
-            }
-            .item-name {
-              font-weight: 600;
             }
             .align-left {
               text-align: left;
+            }
+            .align-center {
+              text-align: center;
             }
             .align-right {
               text-align: right;
             }
             .totals-section {
+              border-top: 1px solid #000;
+              border-bottom: 1px solid #000;
+              padding: 6px 0;
+              margin-bottom: 8px;
+            }
+            .grand-total-row td {
               border-top: 1px dashed #000;
-              border-bottom: 2px solid #000;
-              padding: 8px 0;
-              margin-bottom: 12px;
-            }
-            .total-row {
-              display: flex;
-              justify-content: space-between;
-              font-size: 12px;
-              margin: 3px 0;
-            }
-            .grand-total {
-              font-size: 15px;
+              padding-top: 6px;
               font-weight: 900;
-              color: #000;
             }
             .receipt-footer {
               text-align: center;
@@ -591,58 +585,88 @@ export default function AdminOrdersPage() {
         <body onload="window.print(); window.close();">
           <div class="brand">
             <img class="brand-logo" src="${window.location.origin}/of_logo-modified.png" alt="Logo" />
-            <h1 class="brand-name">Magnet</h1>
-            <div class="brand-sub">CLUB & RESTRO</div>
+            <h1 class="brand-name">Magnet Club & Restro</h1>
+            <p class="brand-address">Boring Road, GV Mall Upper Ground Floor, Patna - 800001</p>
+            <p class="brand-phone">Ph No: 8789063369</p>
+            <p class="brand-gst">GSTIN: 10CKJPD4763L1Z6</p>
           </div>
           
           <div class="metadata">
-            <div class="meta-row large">
-              <span class="meta-label">TABLE:</span>
-              <span class="meta-value bold">${order.tableId}</span>
+            <div class="meta-row">
+              <span class="meta-label">Date:</span>
+              <span class="meta-value">${new Date(order.createdAt).toLocaleDateString('en-GB')} ${new Date(order.createdAt).toLocaleTimeString('en-US', {hour12: false, hour: '2-digit', minute:'2-digit'})}</span>
             </div>
             <div class="meta-row">
-              <span class="meta-label">ORDER ID:</span>
-              <span class="meta-value font-mono">#${order.orderNumber || order._id.slice(-6).toUpperCase()}</span>
+              <span class="meta-label">Dine In:</span>
+              <span class="meta-value bold">Table ${order.tableId}</span>
             </div>
             <div class="meta-row">
-              <span class="meta-label">DATE:</span>
-              <span class="meta-value">${new Date(order.createdAt).toLocaleString()}</span>
+              <span class="meta-label">Bill No.:</span>
+              <span class="meta-value font-mono">${order.orderNumber || order._id.slice(-6).toUpperCase()}</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Cashier:</span>
+              <span class="meta-value">Admin</span>
             </div>
           </div>
 
           <table class="items-table">
             <thead>
               <tr>
-                <th class="align-left">ITEM Description</th>
-                <th class="align-right">AMOUNT</th>
+                <th class="align-left" style="width: 8%;">No.</th>
+                <th class="align-left" style="width: 47%;">Item</th>
+                <th class="align-center" style="width: 10%;">Qty.</th>
+                <th class="align-right" style="width: 15%;">Price</th>
+                <th class="align-right" style="width: 20%;">Amount</th>
               </tr>
             </thead>
             <tbody>
-              ${order.items.map(item => `
+              ${order.items.map((item, idx) => `
                 <tr>
-                  <td class="align-left">
-                    <span class="item-qty">${item.quantity}x</span>
-                    <span class="item-name">${item.name}</span>
-                  </td>
-                  <td class="align-right font-mono">₹${item.price * item.quantity}</td>
+                  <td class="align-left">${idx + 1}</td>
+                  <td class="align-left">${item.name}</td>
+                  <td class="align-center">${item.quantity}</td>
+                  <td class="align-right">${item.price.toFixed(2)}</td>
+                  <td class="align-right font-mono">${(item.price * item.quantity).toFixed(2)}</td>
                 </tr>
               `).join('')}
             </tbody>
           </table>
 
           <div class="totals-section">
-            <div class="total-row grand-total">
-              <span>GRAND TOTAL</span>
-              <span class="font-mono">₹${grandTotal}</span>
-            </div>
+            <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+              <tr>
+                <td style="text-align: left; font-weight: bold;">Total Qty: ${totalQty}</td>
+                <td style="text-align: right; width: 40%;">Sub Total</td>
+                <td style="text-align: right; width: 25%;" class="font-mono">₹${subTotal.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td style="text-align: right;">CGST 2.5%</td>
+                <td style="text-align: right;" class="font-mono">₹${cgst.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td style="text-align: right;">SGST 2.5%</td>
+                <td style="text-align: right;" class="font-mono">₹${sgst.toFixed(2)}</td>
+              </tr>
+              <tr style="color: #555; font-size: 10px;">
+                <td></td>
+                <td style="text-align: right;">Round off</td>
+                <td style="text-align: right;" class="font-mono">${roundOffStr}</td>
+              </tr>
+              <tr class="grand-total-row">
+                <td colspan="2" style="text-align: right; font-weight: 900; font-size: 14px; padding-top: 6px;">Grand Total</td>
+                <td style="text-align: right; font-weight: 900; font-size: 14px; padding-top: 6px;" class="font-mono">₹${grandTotal.toFixed(2)}</td>
+              </tr>
+            </table>
           </div>
 
           <div class="receipt-footer">
             <div class="payment-badge">
               ${order.paymentMethod === 'pay-now' ? 'PREPAID ONLINE' : order.paymentMethod === 'pay-counter' ? 'PAY AT COUNTER' : 'PAY AT TABLE'}
             </div>
-            <p class="thank-you">Thank you for dining with us</p>
-            <p class="tagline">we hope to see you again</p>
+            <p class="thank-you">Thanks & Visit Again..!!</p>
           </div>
         </body>
       </html>

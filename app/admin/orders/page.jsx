@@ -856,35 +856,83 @@ export default function AdminOrdersPage() {
     
     setUpdatingId('place-order');
     try {
-      const total = adminCart.reduce((sum, i) => sum + i.price * i.quantity, 0);
-      const payload = {
-        tableId: orderingTable.tableNumber.toString(),
-        items: adminCart.map(i => ({
-          menuItemId: i.menuItemId,
-          name: i.name,
-          price: Number(i.price),
-          quantity: i.quantity
-        })),
-        total: total,
-        paymentMethod: 'pay-counter',
-        notes: 'Admin placed order',
-        customerPhone: '+919999999999',
-      };
+      const activeOrder = activeOrderByTable(orderingTable.tableNumber);
       
-      const res = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to place order');
+      if (activeOrder) {
+        // Merge items into the existing active order
+        const updatedItems = [...activeOrder.items];
+        
+        for (const cartItem of adminCart) {
+          const existingItemIndex = updatedItems.findIndex(
+            item => item.menuItemId?.toString() === cartItem.menuItemId?.toString()
+          );
+          
+          if (existingItemIndex > -1) {
+            // Keep existing structure and add to quantity
+            updatedItems[existingItemIndex] = {
+              ...updatedItems[existingItemIndex],
+              quantity: updatedItems[existingItemIndex].quantity + cartItem.quantity
+            };
+          } else {
+            // Append as new order item
+            updatedItems.push({
+              menuItemId: cartItem.menuItemId,
+              name: cartItem.name,
+              price: Number(cartItem.price),
+              quantity: cartItem.quantity
+            });
+          }
+        }
+        
+        // Recalculate total for the existing order
+        const newTotal = updatedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        
+        const payload = {
+          items: updatedItems,
+          total: newTotal,
+          // Reset status to 'preparing' if it was 'ready' to ensure kitchen handles new items
+          status: activeOrder.status === 'ready' ? 'preparing' : activeOrder.status
+        };
+        
+        const res = await fetch(`/api/orders/${activeOrder._id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to update order');
+      } else {
+        // Place a fresh new order
+        const total = adminCart.reduce((sum, i) => sum + i.price * i.quantity, 0);
+        const payload = {
+          tableId: orderingTable.tableNumber.toString(),
+          items: adminCart.map(i => ({
+            menuItemId: i.menuItemId,
+            name: i.name,
+            price: Number(i.price),
+            quantity: i.quantity
+          })),
+          total: total,
+          paymentMethod: 'pay-counter',
+          notes: 'Admin placed order',
+          customerPhone: '+919999999999',
+        };
+        
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to place order');
+      }
       
       setAdminCart([]);
       setOrderingTable(null);
       await fetchOrders();
     } catch (err) {
       console.error(err);
-      alert(err.message || 'Could not place order');
+      alert(err.message || 'Could not process order');
     } finally {
       setUpdatingId(null);
     }
@@ -1072,9 +1120,24 @@ export default function AdminOrdersPage() {
 
                         <div className="mt-3.5 flex flex-col justify-end grow">
                           {isActive ? (
-                            <div className="flex justify-between items-baseline">
-                              <span className="text-[9px] text-zinc-400 font-mono">#{activeOrder.orderNumber || activeOrder._id.slice(-6).toUpperCase()}</span>
-                              <span className="text-[13px] font-bold text-zinc-800">₹{activeOrder.total}</span>
+                            <div className="space-y-2">
+                              <div className="flex justify-between items-baseline">
+                                <span className="text-[9px] text-zinc-400 font-mono">#{activeOrder.orderNumber || activeOrder._id.slice(-6).toUpperCase()}</span>
+                                <span className="text-[13px] font-bold text-zinc-800">₹{activeOrder.total}</span>
+                              </div>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation(); // Avoid opening the order inspector
+                                  setOrderingTable(table);
+                                  setAdminCart([]);
+                                  setExpandedCategory(null);
+                                  setSelectedOrderId(null);
+                                }}
+                                className="w-full py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-[9px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1 shadow-sm mt-1"
+                              >
+                                <Plus size={10} strokeWidth={2.5} />
+                                <span>Add Item</span>
+                              </button>
                             </div>
                           ) : (
                             <div className="flex justify-between items-center text-[10px] text-zinc-400 font-medium">
@@ -1380,9 +1443,13 @@ export default function AdminOrdersPage() {
                       {updatingId === 'place-order' ? (
                         <div className="w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin"></div>
                       ) : (
-                        <Check size={14} strokeWidth={2.5} />
+                        <Plus size={14} strokeWidth={2.5} />
                       )}
-                      <span>Continue & Place Order</span>
+                      <span>
+                        {cachedOrderingTable && activeOrderByTable(cachedOrderingTable.tableNumber)
+                          ? 'Add to Existing Order'
+                          : 'Continue & Place Order'}
+                      </span>
                     </button>
                   </div>
                 )}
@@ -1449,6 +1516,24 @@ export default function AdminOrdersPage() {
                     </div>
 
                     <div className="flex items-center gap-2 w-full sm:w-auto">
+                      {cachedOrder.status !== "completed" && cachedOrder.status !== "cancelled" && (
+                        <button 
+                          onClick={() => {
+                            const orderTableObj = tables.find(t => t.tableNumber?.toString() === cachedOrder.tableId?.toString());
+                            if (orderTableObj) {
+                              setOrderingTable(orderTableObj);
+                              setAdminCart([]);
+                              setExpandedCategory(null);
+                              setSelectedOrderId(null);
+                            }
+                          }}
+                          className="flex-1 sm:flex-none py-1.5 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-all text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-1 shadow-md shadow-emerald-600/10"
+                        >
+                          <Plus size={11} strokeWidth={2.5} />
+                          <span>Add Item</span>
+                        </button>
+                      )}
+                      
                       <button 
                         onClick={() => printKOT(cachedOrder)}
                         className="flex-1 sm:flex-none py-1.5 px-3.5 rounded-lg bg-white border border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 transition-all text-[10px] font-semibold uppercase tracking-wider text-zinc-700 flex items-center justify-center gap-1.5 shadow-sm"

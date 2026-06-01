@@ -7,7 +7,7 @@ export const metadata = {
   openGraph: {
     title: 'Top 10 Restaurants in Patna for Family Dining (2026)',
     description: 'Looking for the best family restaurant in Patna? Discover the top places where you can enjoy great ambiance and delicious multi-cuisine menus.',
-    url: 'https://magnetclub.com/Blog/top-10-restaurants-in-patna-for-family-dining',
+    url: 'https://magnetclubandrestro.com/Blog/top-10-restaurants-in-patna-for-family-dining',
     siteName: 'Magnet Club & Restro',
     type: 'article',
   }
@@ -23,7 +23,7 @@ export default function BlogPost() {
             "@context": "https://schema.org",
             "@type": "BlogPosting",
             "headline": "Top 10 Restaurants in Patna for Family Dining (2026 Guide)",
-            "image": "https://magnetclub.com/imgs/of_logo.jpg",
+            "image": "https://magnetclubandrestro.com/imgs/of_logo.jpg",
             "author": {
               "@type": "Organization",
               "name": "Magnet Club & Restro"
@@ -33,7 +33,7 @@ export default function BlogPost() {
               "name": "Magnet Club & Restro",
               "logo": {
                 "@type": "ImageObject",
-                "url": "https://magnetclub.com/imgs/magnet-logo-white.svg"
+                "url": "https://magnetclubandrestro.com/imgs/magnet-logo-white.svg"
               }
             },
             "datePublished": "2026-10-15",

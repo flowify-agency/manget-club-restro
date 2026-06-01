@@ -1,31 +1,31 @@
 export default function sitemap() {
   return [
     {
-      url: 'https://magnetclub.com',
+      url: 'https://magnetclubandrestro.com',
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 1,
     },
     {
-      url: 'https://magnetclub.com/Reservations',
+      url: 'https://magnetclubandrestro.com/Reservations',
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
-      url: 'https://magnetclub.com/Order',
+      url: 'https://magnetclubandrestro.com/Order',
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
-      url: 'https://magnetclub.com/Contact',
+      url: 'https://magnetclubandrestro.com/Contact',
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.5,
     },
     {
-      url: 'https://magnetclub.com/Tickets',
+      url: 'https://magnetclubandrestro.com/Tickets',
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.5,

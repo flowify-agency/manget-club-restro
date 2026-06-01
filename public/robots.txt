@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://magnetclub.com/sitemap.xml
+Sitemap: https://magnetclubandrestro.com/sitemap.xml

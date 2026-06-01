@@ -6,21 +6,22 @@ import PageVisitLogger from './components/PageVisitLogger';
 import { Suspense } from 'react';
 
 export const metadata = {
+  metadataBase: new URL('https://magnetclubandrestro.com'),
   title: 'Best Restaurant & Nightclub in Patna | Magnet Club & Restro',
   description:
     'Experience the best restaurant, cafe, and nightclub in Patna. Visit Magnet Club & Restro on Boring Road for luxury dining, rooftop views, and DJ nights. Book your table now!',
   keywords:
     'Magnet Club, Restro, luxury dining, nightclub, fine dining, DJ sets, nightlife, best restaurant in Patna, cafe near me Patna, clubs in Patna, Boring Road restaurants',
   alternates: {
-    canonical: 'https://magnetclub.com',
+    canonical: 'https://magnetclubandrestro.com',
     languages: {
-      'en-IN': 'https://magnetclub.com',
+      'en-IN': 'https://magnetclubandrestro.com',
     },
   },
   openGraph: {
     title: 'Magnet Club & Restro | Premium Dining & Nightlife in Patna',
     description: 'Experience the best restaurant, cafe, and nightclub in Patna on Boring Road.',
-    url: 'https://magnetclub.com',
+    url: 'https://magnetclubandrestro.com',
     siteName: 'Magnet Club & Restro',
     images: [
       {
@@ -77,7 +78,7 @@ export default function RootLayout({ children }) {
               "@context": "https://schema.org",
               "@type": ["Restaurant", "NightClub"],
               "name": "Magnet Club & Restro",
-              "url": "https://magnetclub.com",
+              "url": "https://magnetclubandrestro.com",
               "telephone": "+91-9241221332",
               "address": {
                 "@type": "PostalAddress",

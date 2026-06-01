@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-export function middleware(request) {
+export function proxy(request) {
   const url = request.nextUrl;
 
   // Protect all API endpoints except static asset delivery (/api/uploads)
@@ -47,6 +47,8 @@ export function middleware(request) {
 
   return NextResponse.next();
 }
+
+export default proxy;
 
 export const config = {
   matcher: '/api/:path*',

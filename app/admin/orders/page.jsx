@@ -27,6 +27,15 @@ import {
 } from "lucide-react";
 import "./Orders.css";
 
+const formatTableDisplay = (tableVal) => {
+  if (!tableVal) return "";
+  const valStr = String(tableVal).trim();
+  if (/^table\b/i.test(valStr)) {
+    return valStr.charAt(0).toUpperCase() + valStr.slice(1);
+  }
+  return `Table ${valStr}`;
+};
+
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -41,6 +50,7 @@ export default function AdminOrdersPage() {
   const [orderingTable, setOrderingTable] = useState(null);
   const [adminCart, setAdminCart] = useState([]);
   const [expandedCategory, setExpandedCategory] = useState(null);
+  const [menuSearchTerm, setMenuSearchTerm] = useState('');
   
   // Kitchen checklist local state cache
   const [checkedItems, setCheckedItems] = useState({});
@@ -967,7 +977,7 @@ export default function AdminOrdersPage() {
                         )}
                       </div>
                       <span className="text-[10px] text-zinc-500 block mt-1 font-medium">
-                        Table {order.tableId} • {order.items.length} items
+                        {formatTableDisplay(order.tableId)} • {order.items.length} items
                       </span>
                     </div>
 
@@ -1053,7 +1063,7 @@ export default function AdminOrdersPage() {
                         <div className="flex justify-between items-center w-full">
                           <div className="flex items-center gap-1.5">
                             <span className={`status-indicator ${isActive ? 'occupied' : 'idle'}`}></span>
-                            <span className="text-[12px] text-zinc-900 uppercase tracking-wider font-bold">Table {table.tableNumber}</span>
+                            <span className="text-[12px] text-zinc-900 uppercase tracking-wider font-bold">{formatTableDisplay(table.tableNumber)}</span>
                           </div>
                           <span className="text-[10px] text-zinc-400 font-medium">
                             {isActive ? 'Occupied' : 'Idle'}
@@ -1112,108 +1122,226 @@ export default function AdminOrdersPage() {
                   <div className="flex justify-between items-center pb-4 border-b border-zinc-200">
                     <div>
                       <h2 className="text-xl font-bold uppercase tracking-wide text-[var(--admin-text-primary)]">
-                        Table {cachedOrderingTable.tableNumber}
+                        {formatTableDisplay(cachedOrderingTable.tableNumber)}
                       </h2>
-             
                     </div>
-
                   </div>
                 </div>
 
-                {/* ─── Scrollable Body (Category grid) ─── */}
+                {/* ─── Menu Search Bar ─── */}
+                <div className="shrink-0 mb-4">
+                  <div className="relative">
+                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
+                    <input
+                      type="text"
+                      placeholder="Search menu items..."
+                      value={menuSearchTerm}
+                      onChange={(e) => setMenuSearchTerm(e.target.value)}
+                      className="w-full bg-zinc-50 border border-zinc-200 rounded-xl pl-9 pr-9 py-2.5 text-xs focus:outline-none focus:border-zinc-400 focus:bg-white transition-all text-zinc-800 placeholder-zinc-400 shadow-sm font-medium tracking-wide"
+                    />
+                    {menuSearchTerm && (
+                      <button
+                        onClick={() => setMenuSearchTerm('')}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 transition-colors"
+                      >
+                        <X size={14} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* ─── Scrollable Body (Sleek Accordion Category list or Search Results) ─── */}
                 <div className="flex-1 overflow-y-auto pr-1 mb-4">
-                  {/* Category Grid: 2-columns styled as absolute-positioned floating dropdowns */}
-                  <div ref={categoriesRef} className="grid grid-cols-2 gap-3 mb-6 items-start relative">
-                    {categories.map((cat, idx) => {
-                      const isExpanded = expandedCategory?.trim().toLowerCase() === cat.name?.trim().toLowerCase();
-                      const categoryItems = menuItems.filter(
-                        item => item.category?.trim().toLowerCase() === cat.name?.trim().toLowerCase()
-                      );
+                  {menuSearchTerm.trim() ? (
+                    /* Search results view: flat list, no category headings */
+                    <div className="border border-zinc-200/80 rounded-xl overflow-hidden bg-white shadow-sm divide-y divide-zinc-100">
+                      {menuItems
+                        .filter(item => {
+                          const q = menuSearchTerm.trim().toLowerCase();
+                          return item.name?.toLowerCase().includes(q) || 
+                                 item.category?.toLowerCase().includes(q);
+                        })
+                        .map(item => {
+                          const cartItem = adminCart.find(i => i.menuItemId === item._id);
+                          return (
+                            <div 
+                              key={item._id} 
+                              onClick={() => handleAddToCart(item)}
+                              className={`p-3.5 flex items-center justify-between gap-4 transition-all cursor-pointer ${
+                                cartItem 
+                                  ? 'bg-emerald-50/20 hover:bg-emerald-50/30 border-l-2 border-l-emerald-500' 
+                                  : 'hover:bg-zinc-50/50 border-l-2 border-l-transparent'
+                              }`}
+                            >
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-[12px] font-bold text-zinc-800 uppercase tracking-tight block truncate">
+                                    {item.name}
+                                  </span>
+                                  <span className="text-[7.5px] bg-zinc-100 text-zinc-500 px-1.5 py-0.5 rounded font-semibold uppercase tracking-wider shrink-0">
+                                    {item.category}
+                                  </span>
+                                </div>
+                                {item.description && (
+                                  <p className="text-[9.5px] text-zinc-500 line-clamp-2 mt-0.5 font-normal leading-relaxed">
+                                    {item.description}
+                                  </p>
+                                )}
+                              </div>
 
-                      return (
-                        <div key={cat._id} className="relative flex flex-col">
-                          <button
-                            onClick={() => setExpandedCategory(isExpanded ? null : cat.name)}
-                            className={`p-4 border rounded-2xl flex items-center justify-between transition-all cursor-pointer font-bold uppercase tracking-wider text-[11px] w-full ${
-                              isExpanded 
-                                ? 'active-category-btn text-white shadow-sm' 
-                                : 'bg-zinc-50 border-zinc-200 hover:border-zinc-300 hover:bg-zinc-100 text-zinc-800'
-                            }`}
-                          >
-                            <span>{cat.name}</span>
-                            <span className="text-[7.5px] opacity-75">{isExpanded ? '▲' : '▼'}</span>
-                          </button>
+                              <div className="flex items-center gap-3.5 shrink-0 select-none" onClick={(e) => e.stopPropagation()}>
+                                <span className="text-[11.5px] font-mono font-bold text-zinc-900">
+                                  ₹{item.price}
+                                </span>
+                                
+                                {cartItem ? (
+                                  <div className="flex items-center gap-1 bg-zinc-900 text-white rounded-lg p-0.5 shadow-md">
+                                    <button
+                                      onClick={() => handleUpdateQuantity(item._id, -1)}
+                                      className="w-5 h-5 rounded-md hover:bg-zinc-850 text-white font-bold text-xs flex items-center justify-center transition-all"
+                                      title="Reduce"
+                                    >
+                                      -
+                                    </button>
+                                    <span className="px-1.5 text-[9.5px] font-black tracking-wide">
+                                      {cartItem.quantity}
+                                    </span>
+                                    <button
+                                      onClick={() => handleAddToCart(item)}
+                                      className="w-5 h-5 rounded-md hover:bg-zinc-850 text-white font-bold text-xs flex items-center justify-center transition-all"
+                                      title="Add more"
+                                    >
+                                      +
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    onClick={() => handleAddToCart(item)}
+                                    className="px-3 py-1 rounded-lg border border-zinc-250 hover:border-zinc-800 text-zinc-700 hover:text-zinc-900 text-[10px] font-bold uppercase tracking-wider transition-all bg-white hover:bg-zinc-50 shadow-sm"
+                                  >
+                                    Add
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      {menuItems.filter(item => {
+                        const q = menuSearchTerm.trim().toLowerCase();
+                        return item.name?.toLowerCase().includes(q) || 
+                               item.category?.toLowerCase().includes(q);
+                      }).length === 0 && (
+                        <div className="text-center py-12 text-zinc-500 text-[11px] italic font-medium bg-white">
+                          No matching items found.
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    /* Default Accordion View */
+                    <div ref={categoriesRef} className="space-y-3 mb-6 relative">
+                      {categories.map((cat) => {
+                        const isExpanded = expandedCategory?.trim().toLowerCase() === cat.name?.trim().toLowerCase();
+                        const categoryItems = menuItems.filter(
+                          item => item.category?.trim().toLowerCase() === cat.name?.trim().toLowerCase()
+                        );
 
-                          {/* Dropdown Items: Floating directly from below the specific category button */}
-                          {isExpanded && (
-                            <div className={`${idx % 2 === 0 ? 'category-dropdown-left' : 'category-dropdown-right'} space-y-2.5 animate-in slide-in-from-top-2 duration-300`}>
-                             
-                              <div className="grid grid-cols-1 gap-2.5">
+                        return (
+                          <div key={cat._id} className="border border-zinc-150 rounded-xl overflow-hidden bg-white shadow-sm transition-all duration-200">
+                            <button
+                              onClick={() => setExpandedCategory(isExpanded ? null : cat.name)}
+                              className={`w-full px-4 py-3 flex items-center justify-between text-left transition-all ${
+                                isExpanded 
+                                  ? 'bg-zinc-50/60 border-b border-zinc-150 border-l-4 border-l-zinc-900' 
+                                  : 'hover:bg-zinc-50/40 border-l-4 border-l-transparent'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <span className="text-[12px] font-extrabold text-zinc-800 uppercase tracking-wider">{cat.name}</span>
+                                <span className="text-[9px] bg-zinc-100 text-zinc-650 px-2 py-0.5 rounded-full font-bold">
+                                  {categoryItems.length} {categoryItems.length === 1 ? 'item' : 'items'}
+                                </span>
+                              </div>
+                              <span className="text-zinc-400 text-xs transition-transform duration-200">
+                                {isExpanded ? '▲' : '▼'}
+                              </span>
+                            </button>
+
+                            {isExpanded && (
+                              <div className="divide-y divide-zinc-100 bg-white">
                                 {categoryItems.map(item => {
                                   const cartItem = adminCart.find(i => i.menuItemId === item._id);
                                   return (
                                     <div 
                                       key={item._id} 
                                       onClick={() => handleAddToCart(item)}
-                                      className={`relative overflow-hidden cursor-pointer rounded-xl p-3 border transition-all duration-200 flex items-center justify-between gap-3 select-none ${
+                                      className={`p-3.5 flex items-center justify-between gap-4 transition-all cursor-pointer ${
                                         cartItem 
-                                          ? 'bg-zinc-50 border-zinc-900 shadow-sm' 
-                                          : 'bg-white border-zinc-200 shadow-sm hover:shadow-md hover:border-zinc-300 hover:bg-zinc-50/50 text-[var(--admin-text-primary)]'
+                                          ? 'bg-emerald-50/20 hover:bg-emerald-50/30 border-l-2 border-l-emerald-500' 
+                                          : 'hover:bg-zinc-50/50 border-l-2 border-l-transparent'
                                       }`}
                                     >
-                                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                                        <div className="flex-1 min-w-0">
-                                          <div className="flex items-center gap-1.5">
-                                            <span className="text-[11px] font-bold text-[var(--admin-text-primary)] uppercase tracking-tight block truncate leading-tight">
-                                              {item.name}
-                                            </span>
-                                          </div>
-                                          {item.description && (
-                                            <p className="text-[8.5px] text-zinc-500 line-clamp-1 leading-normal mt-0.5 font-medium">
-                                              {item.description}
-                                            </p>
-                                          )}
+                                      <div className="min-w-0 flex-1">
+                                        <div className="flex items-center gap-2">
+                                          <span className="text-[12px] font-bold text-zinc-800 uppercase tracking-tight block truncate">
+                                            {item.name}
+                                          </span>
                                         </div>
+                                        {item.description && (
+                                          <p className="text-[9.5px] text-zinc-500 line-clamp-2 mt-0.5 font-normal leading-relaxed">
+                                            {item.description}
+                                          </p>
+                                        )}
                                       </div>
 
-                                      <div className="flex items-center gap-2 shrink-0">
-                                        <span className="text-[10px] font-mono font-bold text-[var(--admin-text-primary)]">
+                                      <div className="flex items-center gap-3.5 shrink-0 select-none" onClick={(e) => e.stopPropagation()}>
+                                        <span className="text-[11.5px] font-mono font-bold text-zinc-900">
                                           ₹{item.price}
                                         </span>
                                         
-                                        {cartItem && (
-                                          <div className="flex items-center gap-1 active-cart-controls">
+                                        {cartItem ? (
+                                          <div className="flex items-center gap-1 bg-zinc-900 text-white rounded-lg p-0.5 shadow-md">
                                             <button
-                                              onClick={(e) => {
-                                                e.stopPropagation(); // Avoid incrementing click
-                                                handleUpdateQuantity(item._id, -1);
-                                              }}
-                                              className="w-4 h-4 rounded bg-white border border-zinc-200 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 text-zinc-600 font-bold text-[10px] flex items-center justify-center transition-all"
+                                              onClick={() => handleUpdateQuantity(item._id, -1)}
+                                              className="w-5 h-5 rounded-md hover:bg-zinc-850 text-white font-bold text-xs flex items-center justify-center transition-all"
                                               title="Reduce"
                                             >
                                               -
                                             </button>
-                                            <span className="bg-zinc-900 text-white px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider shadow-sm cart-badge-active">
-                                              {cartItem.quantity}x
+                                            <span className="px-1.5 text-[9.5px] font-black tracking-wide">
+                                              {cartItem.quantity}
                                             </span>
+                                            <button
+                                              onClick={() => handleAddToCart(item)}
+                                              className="w-5 h-5 rounded-md hover:bg-zinc-850 text-white font-bold text-xs flex items-center justify-center transition-all"
+                                              title="Add more"
+                                            >
+                                              +
+                                            </button>
                                           </div>
+                                        ) : (
+                                          <button
+                                            onClick={() => handleAddToCart(item)}
+                                            className="px-3 py-1 rounded-lg border border-zinc-250 hover:border-zinc-800 text-zinc-700 hover:text-zinc-900 text-[10px] font-bold uppercase tracking-wider transition-all bg-white hover:bg-zinc-50 shadow-sm"
+                                          >
+                                            Add
+                                          </button>
                                         )}
                                       </div>
                                     </div>
                                   );
                                 })}
+                                {categoryItems.length === 0 && (
+                                  <div className="text-center py-6 text-zinc-500 text-[10px] italic font-medium">
+                                    No items catalogued.
+                                  </div>
+                                )}
                               </div>
-                              {categoryItems.length === 0 && (
-                                <div className="text-center py-6 text-zinc-500 text-[9px] italic font-bold uppercase tracking-wider">
-                                  No items catalogued.
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 {/* ─── Fixed Footer ─── */}
@@ -1309,7 +1437,7 @@ export default function AdminOrdersPage() {
                     <div>
                       <div className="flex items-center gap-3">
                         <h2 className="text-xl font-bold uppercase tracking-wide text-[var(--admin-text-primary)]">
-                          Table {cachedOrder.tableId}
+                          {formatTableDisplay(cachedOrder.tableId)}
                         </h2>
                         <span className="bg-zinc-100 border border-zinc-200 text-zinc-600 text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-md shadow-sm">
                           #{cachedOrder.orderNumber || cachedOrder._id.slice(-6).toUpperCase()}

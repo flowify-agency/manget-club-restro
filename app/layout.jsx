@@ -11,7 +11,7 @@ export const metadata = {
   description:
     'Experience the best restaurant, cafe, and nightclub in Patna. Visit Magnet Club & Restro on Boring Road for luxury dining, rooftop views, and DJ nights. Book your table now!',
   keywords:
-    'Magnet Club, Restro, luxury dining, nightclub, fine dining, DJ sets, nightlife, best restaurant in Patna, cafe near me Patna, clubs in Patna, Boring Road restaurants',
+    'Magnet Club, Magnet Club and Restro, Magnet Restro Patna, best restaurant in Patna, nightclub in Patna, clubs in Patna, Boring Road restaurants, GV Mall Patna, cafe near me Patna, luxury dining Patna, fine dining Patna, rooftop restaurant Patna, DJ night Patna, nightlife Patna, party place Patna, birthday party venue Patna, private dining Patna, family restaurant Patna, North Indian food Patna, continental food Patna, Sri Krishna Puri restaurants, best food in Patna, online food order Patna, table booking Patna, event tickets Patna',
   alternates: {
     canonical: 'https://magnetclubandrestro.com',
     languages: {
@@ -53,14 +53,16 @@ export default function RootLayout({ children }) {
   ];
 
   const socialItems = [
-    { label: 'Instagram', link: 'https://instagram.com' },
-    { label: 'Facebook', link: 'https://facebook.com' },
-    { label: 'Twitter', link: 'https://twitter.com' },
+    { label: 'Instagram', link: 'https://www.instagram.com/magnet__club__restro/' },
+    { label: 'Zomato', link: 'https://www.zomato.com/patna/magnet-club-restro-sri-krishnapuri' },
+    { label: 'Swiggy', link: 'https://www.swiggy.com/city/patna/magnet-club-and-restro-srikrishnapuri-rest1243039' },
   ];
 
   return (
     <html lang="en">
       <head>
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#D72638" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -105,8 +107,11 @@ export default function RootLayout({ children }) {
                 "reviewCount": "250"
               },
               "sameAs": [
-                "https://instagram.com",
-                "https://facebook.com"
+                "https://www.instagram.com/magnet__club__restro/",
+                "https://www.zomato.com/patna/magnet-club-restro-sri-krishnapuri",
+                "https://www.justdial.com/Patna/Magnet-Club-And-Restro-Sri-Krishnapuri/0612PX612-X612-251010223746-G6J6_BZDET",
+                "https://www.swiggy.com/city/patna/magnet-club-and-restro-srikrishnapuri-rest1243039",
+                "https://www.eazydiner.com/patna/magnet-club-restro-sri-krishna-puri-patna-709499"
               ]
             })
           }}

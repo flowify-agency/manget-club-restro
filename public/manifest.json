@@ -1,0 +1,19 @@
+{
+  "name": "Magnet Club & Restro",
+  "short_name": "Magnet Club",
+  "description": "Premium dining, cafe & nightclub in Patna. Order food, book tables, and get event tickets.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#D72638",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/of_logo-modified.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["food", "entertainment", "lifestyle"]
+}

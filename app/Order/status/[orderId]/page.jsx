@@ -218,7 +218,12 @@ export default function OrderStatusPage({ params }) {
 
         {/* Actions */}
         <div className="status-actions">
-          <Link href={`/Order/in/${order.tableId}`} className="status-action-btn primary">
+          {isCompleted && (
+            <Link href={`/Order/status/${orderId}/bill`} className="status-action-btn primary" style={{ background: '#10b981', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+              🧾 View Digital E-Bill
+            </Link>
+          )}
+          <Link href={`/Order/in/${order.tableId}`} className="status-action-btn secondary">
             + Order More
           </Link>
           <Link href="/Order/my-orders" className="status-action-btn secondary">

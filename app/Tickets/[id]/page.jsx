@@ -60,19 +60,26 @@ export default function TicketConfirmPage() {
     if (ticket && qrDataUrl && !downloadedRef.current) {
       downloadedRef.current = true;
       
-      // Fire confetti
-      confetti({
-        particleCount: 150,
-        spread: 80,
-        origin: { y: 0.6 },
-        colors: ['#D72638', '#5227FF', '#FFD700', '#ffffff'],
-        zIndex: 1000
-      });
+      const downloadKey = `ticket-downloaded-${id}`;
+      const alreadyDownloaded = localStorage.getItem(downloadKey);
+      
+      if (!alreadyDownloaded) {
+        localStorage.setItem(downloadKey, 'true');
+        
+        // Fire confetti
+        confetti({
+          particleCount: 150,
+          spread: 80,
+          origin: { y: 0.6 },
+          colors: ['#D72638', '#5227FF', '#FFD700', '#ffffff'],
+          zIndex: 1000
+        });
 
-      // Auto download ticket
-      handleDownload();
+        // Auto download ticket
+        handleDownload();
+      }
     }
-  }, [ticket, qrDataUrl]);
+  }, [ticket, qrDataUrl, id]);
 
   const handleDownload = useCallback(() => {
     if (!qrDataUrl || !ticket) return;

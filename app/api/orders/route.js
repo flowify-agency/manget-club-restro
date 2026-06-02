@@ -2,6 +2,7 @@ import dbConnect from '@/lib/mongodb';
 import Order from '@/lib/models/Order';
 import MenuItem from '@/lib/models/MenuItem';
 import { NextResponse } from 'next/server';
+import { sendWhatsAppMessage } from '../../../lib/whatsapp';
 
 export async function GET(req) {
   await dbConnect();
@@ -73,6 +74,22 @@ export async function POST(req) {
       }
     } catch (anErr) {
       console.error("Order analytics purchase tracking hook error:", anErr);
+    }
+
+    // Auto WhatsApp E-Bill Broadcast Hook
+    try {
+      if (order.customerPhone) {
+        const itemsString = order.items.map(item => `${item.name} x ${item.quantity}`).join(', ');
+        const statusUrl = `Magnetclubandrestro.com/Order/in/order-status/${order._id}`;
+        const messageText = `We received your order of ${itemsString}\n*We have started making Your Order!!*\n\nYou can check the order status here\n${statusUrl}`;
+        
+        // Background non-blocking execution
+        sendWhatsAppMessage(order.customerPhone, messageText).catch(waErr => {
+          console.error("Failed to send WhatsApp message inside order hook:", waErr);
+        });
+      }
+    } catch (waErr) {
+      console.error("WhatsApp Order Confirmation hook crash prevented:", waErr);
     }
 
     return NextResponse.json({ success: true, data: order });

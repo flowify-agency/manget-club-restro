@@ -17,7 +17,8 @@ import {
   Scan,
   Package,
   MoreHorizontal,
-  X
+  X,
+  MessageSquare
 } from 'lucide-react';
 import './Admin.css';
 
@@ -45,6 +46,7 @@ export default function AdminLayout({ children }) {
     { label: 'Events', href: '/admin/events', icon: CalendarSearch },
     { label: 'Reservations', href: '/admin/reservations', icon: BookMarked },
     { label: 'Product Insights', href: '/admin/analytics', icon: LayoutDashboard },
+    { label: 'WhatsApp', href: '/admin/whatsapp', icon: MessageSquare },
   ];
 
   // Full navGroups for grouped desktop sidebar dividers per guidelines
@@ -69,6 +71,12 @@ export default function AdminLayout({ children }) {
       items: [
         { label: 'Events', href: '/admin/events', icon: CalendarSearch },
         { label: 'Reservations', href: '/admin/reservations', icon: BookMarked },
+      ]
+    },
+    {
+      title: 'System',
+      items: [
+        { label: 'WhatsApp', href: '/admin/whatsapp', icon: MessageSquare },
       ]
     }
   ];

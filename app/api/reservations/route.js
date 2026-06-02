@@ -1,5 +1,6 @@
 import dbConnect from '../../../lib/mongodb';
 import Reservation from '../../../lib/models/Reservation';
+import { sendWhatsAppMessage } from '../../../lib/whatsapp';
 
 // Helper to parse timeSlot string (e.g. "1:00 PM - 3:00 PM (2 Hours)" or "1:00 PM (2 Hours)")
 // Returns { startHour, duration, endHour } in 24-hour format
@@ -111,6 +112,49 @@ export async function POST(req) {
       referredBy: referredBy || null
     });
 
+    // Auto WhatsApp Reservation Broadcast Hook
+    try {
+      if (reservation.phone) {
+        const subPath = reservation.bookingType === 'table' ? 'table' : 'pvt_space';
+        const reservationUrl = `magnetclubandrestro.com/Reservations/${subPath}/${reservation._id}`;
+        
+        const dateStr = new Date(reservation.date).toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        });
+
+        let messageText = '';
+        if (reservation.bookingType === 'table') {
+          messageText = `Thank you for booking a table at *Magnet Club & Restro*!\n\n` +
+                        `*Lead Guest:* ${reservation.name}\n` +
+                        `*Seating Zone:* ${reservation.zoneName || 'Main Floor'} (Table ${reservation.tableNumber || 'Auto-Assigned'})\n` +
+                        `*Date:* ${dateStr}\n` +
+                        `*Time Slot:* ${reservation.timeSlot}\n` +
+                        `*Total Guests:* ${reservation.guestsCount} People\n\n` +
+                        `Here is your Seating Pass / E-Ticket:\n` +
+                        `https://${reservationUrl}\n\n` +
+                        `Present this E-Ticket QR Code at the reception desk to check in. Visit magnetclubandrestro.com for exclusive deals.`;
+        } else {
+          messageText = `Thank you for booking a Private Space at *Magnet Club & Restro*!\n\n` +
+                        `*Lead Guest:* ${reservation.name}\n` +
+                        `*Event Occasion:* ${reservation.eventType || 'Private Celebration'}\n` +
+                        `*Date:* ${dateStr}\n` +
+                        `*Time Slot:* ${reservation.timeSlot}\n` +
+                        `*Total Guests:* ${reservation.guestsCount} People\n\n` +
+                        `Here is your Seating Pass / E-Ticket:\n` +
+                        `https://${reservationUrl}\n\n` +
+                        `Present this E-Ticket QR Code at the private space entry to check in. Visit magnetclubandrestro.com for exclusive upgrades.`;
+        }
+        
+        sendWhatsAppMessage(reservation.phone, messageText).catch(waErr => {
+          console.error("WhatsApp Reservation Confirmation send failed:", waErr);
+        });
+      }
+    } catch (waErr) {
+      console.error("WhatsApp Reservation hook crash prevented:", waErr);
+    }
+
     return Response.json({ success: true, reservation });
   } catch (err) {
     console.error('Reservation API Error:', err);
@@ -204,6 +248,52 @@ export async function PUT(req) {
 
     if (!id || !status) {
       return Response.json({ success: false, error: 'Missing id or status' }, { status: 400 });
+    }
+
+    // Intercept check-in completed/seated transition to trigger WhatsApp notification
+    if (status === 'completed') {
+      const existingRes = await Reservation.findById(id);
+      if (existingRes && existingRes.status !== 'completed' && existingRes.phone) {
+        try {
+          const subPath = existingRes.bookingType === 'table' ? 'table' : 'pvt_space';
+          const reservationUrl = `magnetclubandrestro.com/Reservations/${subPath}/${existingRes._id}/bill`;
+          
+          const dateStr = new Date(existingRes.date).toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+          });
+
+          let messageText = '';
+          if (existingRes.bookingType === 'table') {
+            messageText = `Welcome to *Magnet Club & Restro*! 🎉\n\n` +
+                          `Your table check-in is complete! We hope you have a spectacular dining experience.\n\n` +
+                          `*Lead Guest:* ${existingRes.name}\n` +
+                          `*Seating Zone:* ${existingRes.zoneName || 'Main Floor'} (Table ${existingRes.tableNumber || 'Assigned'})\n` +
+                          `*Date:* ${dateStr}\n` +
+                          `*Time Slot:* ${existingRes.timeSlot}\n\n` +
+                          `Here is your finalized E-Bill / Receipt:\n` +
+                          `https://${reservationUrl}\n\n` +
+                          `Thank you for choosing Magnet Club & Restro!`;
+          } else {
+            messageText = `Welcome to *Magnet Club & Restro*! 🎉\n\n` +
+                          `Your Private Space check-in is complete! Have a fantastic celebration.\n\n` +
+                          `*Lead Guest:* ${existingRes.name}\n` +
+                          `*Occasion:* ${existingRes.eventType || 'Private Space Celebration'}\n` +
+                          `*Date:* ${dateStr}\n` +
+                          `*Time Slot:* ${existingRes.timeSlot}\n\n` +
+                          `Here is your finalized E-Bill / Receipt:\n` +
+                          `https://${reservationUrl}\n\n` +
+                          `Thank you for choosing Magnet Club & Restro!`;
+          }
+
+          sendWhatsAppMessage(existingRes.phone, messageText).catch(waErr => {
+            console.error("WhatsApp Reservation Check-in E-bill send failed:", waErr);
+          });
+        } catch (waErr) {
+          console.error("WhatsApp Reservation Check-in hook error:", waErr);
+        }
+      }
     }
 
     const reservation = await Reservation.findByIdAndUpdate(

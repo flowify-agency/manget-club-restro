@@ -38,9 +38,8 @@ async function seed() {
   console.log('Generating 10 tables with seating capacity of 4...');
   const tablesToInsert = [];
   for (let i = 1; i <= 10; i++) {
-    const tableNumStr = i < 10 ? `0${i}` : `${i}`;
     tablesToInsert.push({
-      tableNumber: `Table ${tableNumStr}`,
+      tableNumber: String(i),
       seatingCapacity: 4, // 4 settings (seats)
       zoneId: mainDiningZone._id,
       zoneName: mainDiningZone.name

@@ -140,9 +140,11 @@ export default function UniversalScannerPage() {
     setResult(null);
 
     const isMongooseId = /^[0-9a-fA-F]{24}$/.test(scannedText);
+    const isReservationShortId = /^(TB|PL)\d{4}$/i.test(scannedText);
+    const isReservationQuery = isMongooseId || isReservationShortId;
 
     try {
-      if (isMongooseId) {
+      if (isReservationQuery) {
         // 1. Fetch Reservation details
         const res = await fetch(`/api/reservations/${scannedText}`);
         const data = await res.json();
@@ -548,7 +550,7 @@ export default function UniversalScannerPage() {
                     {result.status === 'confirmed' && (
                       <button
                         onClick={() => handleUpdateReservationStatus('completed')}
-                        className="w-full py-3.5 bg-emerald-650 hover:bg-emerald-700 text-white font-extrabold text-[10px] uppercase tracking-widest rounded-xl transition-all duration-200 active:scale-[0.98] cursor-pointer shadow-sm shadow-emerald-600/10"
+                        className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[10px] uppercase tracking-widest rounded-xl transition-all duration-200 active:scale-[0.98] cursor-pointer shadow-sm shadow-emerald-600/10"
                       >
                         ✓ Confirm Guest Seating
                       </button>
@@ -621,7 +623,7 @@ export default function UniversalScannerPage() {
                       </span>
                       <span className={`px-2.5 py-1 rounded-full text-[8px] font-black uppercase tracking-widest border ${
                         result.status === 'used' || result.status === 'checked_in'
-                          ? 'bg-emerald-550 border-emerald-200 text-emerald-700'
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                           : 'bg-red-50 border-red-200 text-red-700'
                       }`}>
                         {result.status}

@@ -4,6 +4,7 @@ import dbConnect from '@/lib/mongodb';
 import Ticket from '@/lib/models/Ticket';
 import Event from '@/lib/models/Event';
 import EventBooking from '@/lib/models/EventBooking';
+import { sendWhatsAppMessage } from '../../../../lib/whatsapp';
 
 export async function POST(request) {
   try {
@@ -103,6 +104,22 @@ export async function POST(request) {
         { upsert: true, new: true }
       );
 
+
+
+      // Auto WhatsApp Ticket Broadcast
+      try {
+        if (ticket.customerPhone) {
+          const ticketUrl = `Magnetclubandrestro.com/Tickets/${ticket._id}`;
+          const messageText = `Thank you for booking tickets with Magnet Club & Restro for our event:\n*${event.name}*\n\nDate: ${ticket.bookingDate}\nTime: ${event.time}\nTotal People: ${ticket.numberOfPeople}\n\nShow this E-Ticket QR Code at the entrance to check in:\n${ticketUrl}`;
+          
+          sendWhatsAppMessage(ticket.customerPhone, messageText).catch(waErr => {
+            console.error("WhatsApp Ticket Confirmation send failed (recurring event):", waErr);
+          });
+        }
+      } catch (waErr) {
+        console.error("WhatsApp Ticket Confirmation hook crash prevented:", waErr);
+      }
+
       return NextResponse.json({
         success: true,
         ticket: {
@@ -138,6 +155,22 @@ export async function POST(request) {
       await Event.findByIdAndUpdate(actualEventId, {
         $inc: { currentBookings: numberOfPeople },
       });
+
+
+
+      // Auto WhatsApp Ticket Broadcast
+      try {
+        if (ticket.customerPhone) {
+          const ticketUrl = `Magnetclubandrestro.com/Tickets/${ticket._id}`;
+          const messageText = `Thank you for booking tickets for our event:\n*${event.name}*\n\nDate: ${ticket.bookingDate}\nTime: ${event.time}\nTotal People: ${ticket.numberOfPeople}\n\nShow this E-Ticket QR Code at the entrance to check in:\n${ticketUrl}`;
+          
+          sendWhatsAppMessage(ticket.customerPhone, messageText).catch(waErr => {
+            console.error("WhatsApp Ticket Confirmation send failed (non-recurring event):", waErr);
+          });
+        }
+      } catch (waErr) {
+        console.error("WhatsApp Ticket Confirmation hook crash prevented:", waErr);
+      }
 
       return NextResponse.json({
         success: true,

@@ -790,10 +790,10 @@ export default function CartPage() {
       // Hardcoded restaurant location for Magnet Club & Restro
       const restaurantLocation = {
 
-        // lat: 25.612847,
-        // lng: 85.1186815,
-        lat: 25.625860,
-        lng: 85.113950,
+        lat: 25.6128631,
+        lng: 85.1182031,
+        // lat: 25.625860,
+        // lng: 85.113950,
         radius: 100, // 100 meters radius
         name: "Magnet Club & Restro"
       };

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Ticket from '@/lib/models/Ticket';
+import Event from '@/lib/models/Event';
+import { sendWhatsAppMessage } from '@/lib/whatsapp';
 
 // POST verify ticket (staff)
 export async function POST(request) {
@@ -12,7 +14,15 @@ export async function POST(request) {
       return NextResponse.json({ success: false, error: 'Ticket ID is required' }, { status: 400 });
     }
 
-    const ticket = await Ticket.findOne({ ticketId }).populate('eventId');
+    // Support lookup by either 24-character MongoDB ObjectId or 6-digit short ticketId
+    let query = {};
+    if (ticketId && ticketId.length === 24 && /^[0-9a-fA-F]{24}$/.test(ticketId)) {
+      query = { _id: ticketId };
+    } else {
+      query = { ticketId: ticketId };
+    }
+
+    const ticket = await Ticket.findOne(query).populate('eventId');
 
     if (!ticket) {
       return NextResponse.json({
@@ -61,6 +71,21 @@ export async function POST(request) {
       ticket.checkedInAt = new Date();
       ticket.checkedInBy = 'staff';
       await ticket.save();
+
+      // Auto WhatsApp Ticket Checked In / E-Bill Broadcast Hook
+      try {
+        if (ticket.customerPhone) {
+          const ebillUrl = `Magnetclubandrestro.com/Tickets/${ticket._id}/bill`;
+          const messageText = `Thank you for attending our event in Magnet Club & Restro:\n*${ticket.eventId?.name}*\n\nDate: ${ticket.bookingDate}\nTime: ${ticket.eventId?.time}\nTotal People: ${ticket.numberOfPeople}\n\nHere is your checked-in E-Bill / E-Ticket:\n${ebillUrl}`;
+          
+          // Background non-blocking execution
+          sendWhatsAppMessage(ticket.customerPhone, messageText).catch(waErr => {
+            console.error("WhatsApp Ticket Checked In send failed:", waErr);
+          });
+        }
+      } catch (waErr) {
+        console.error("WhatsApp Ticket Checked In hook error:", waErr);
+      }
 
       return NextResponse.json({
         success: true,

@@ -9,24 +9,22 @@ import {
   Phone, 
   ShieldCheck, 
   AlertCircle, 
-  Filter, 
   RotateCcw, 
   CheckCircle2, 
   XCircle, 
-  PlusCircle, 
   CalendarRange, 
-  IndianRupee,
-  ChevronRight
+  IndianRupee
 } from "lucide-react";
 import "./ReservationsAdmin.css";
 
 // Deterministic ID generator to match client pass ticket
-const getShortId = (mongoId) => {
-  if (!mongoId) return "PL0000";
+const getShortId = (mongoId, bookingType) => {
+  if (!mongoId) return bookingType === "table" ? "TB0000" : "PL0000";
   const lastFourHex = mongoId.slice(-4);
   const num = parseInt(lastFourHex, 16);
   const code = (isNaN(num) ? 0 : num) % 9000 + 1000;
-  return `PL${code}`;
+  const prefix = bookingType === "table" ? "TB" : "PL";
+  return `${prefix}${code}`;
 };
 
 // Robust duration extractor from timeSlot or specialRequests
@@ -43,7 +41,7 @@ const getDuration = (res) => {
 };
 
 export default function AdminReservationsPage() {
-  const [activeTab, setActiveTab] = useState("private_space"); // "table" or "private_space"
+  const [activeTab, setActiveTab] = useState("table"); // "table" or "private_space"
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -167,7 +165,7 @@ export default function AdminReservationsPage() {
       const q = searchQuery.toLowerCase();
       const nameMatch = r.name?.toLowerCase().includes(q);
       const phoneMatch = r.phone?.includes(q);
-      const shortIdMatch = getShortId(r._id).toLowerCase().includes(q);
+      const shortIdMatch = getShortId(r._id, r.bookingType).toLowerCase().includes(q);
       if (!nameMatch && !phoneMatch && !shortIdMatch) return false;
     }
 
@@ -185,14 +183,14 @@ export default function AdminReservationsPage() {
     let bValue = b[sortConfig.key];
     
     if (sortConfig.key === 'id') {
-      aValue = getShortId(a._id);
-      bValue = getShortId(b._id);
+      aValue = getShortId(a._id, a.bookingType);
+      bValue = getShortId(b._id, b.bookingType);
     } else if (sortConfig.key === 'duration') {
       aValue = getDuration(a);
       bValue = getDuration(b);
     } else if (sortConfig.key === 'deposit') {
-      aValue = getDuration(a) * 1000;
-      bValue = getDuration(b) * 1000;
+      aValue = a.bookingType === "table" ? (a.guestsCount * 200) : (getDuration(a) * 1000);
+      bValue = b.bookingType === "table" ? (b.guestsCount * 200) : (getDuration(b) * 1000);
     }
     
     if (typeof aValue === 'string') {
@@ -212,22 +210,28 @@ export default function AdminReservationsPage() {
     const active = spaceList.filter(r => r.status === "confirmed" || r.status === "pending").length;
     const completed = spaceList.filter(r => r.status === "completed").length;
     const cancelled = spaceList.filter(r => r.status === "cancelled").length;
-    
-    // Revenue from deposit of non-cancelled bookings
     const revenue = spaceList
       .filter(r => r.status !== "cancelled")
       .reduce((sum, r) => sum + (getDuration(r) * 1000), 0);
 
-    return {
-      total: spaceList.length,
-      active,
-      completed,
-      cancelled,
-      revenue
-    };
+    return { total: spaceList.length, active, completed, cancelled, revenue };
+  };
+
+  // Calculate statistics for Table tab
+  const getTableStats = () => {
+    const tableList = reservations.filter(r => r.bookingType === "table");
+    const active = tableList.filter(r => r.status === "confirmed" || r.status === "pending").length;
+    const completed = tableList.filter(r => r.status === "completed").length;
+    const cancelled = tableList.filter(r => r.status === "cancelled").length;
+    const revenue = tableList
+      .filter(r => r.status !== "cancelled")
+      .reduce((sum, r) => sum + ((r.guestsCount || 0) * 200), 0);
+
+    return { total: tableList.length, active, completed, cancelled, revenue };
   };
 
   const spaceStats = getPrivateSpaceStats();
+  const tableStats = getTableStats();
 
   return (
     <div className="res-admin-container">
@@ -245,6 +249,7 @@ export default function AdminReservationsPage() {
           onClick={() => {
             setActiveTab("table");
             setStatusFilter("all");
+            setSelectedRowIds([]);
           }}
           className={`res-tab-btn ${activeTab === "table" ? "active" : ""}`}
         >
@@ -254,6 +259,7 @@ export default function AdminReservationsPage() {
           onClick={() => {
             setActiveTab("private_space");
             setStatusFilter("all");
+            setSelectedRowIds([]);
           }}
           className={`res-tab-btn ${activeTab === "private_space" ? "active" : ""}`}
         >
@@ -261,278 +267,326 @@ export default function AdminReservationsPage() {
         </button>
       </div>
 
-      {/* Render Table tab or Private Space tab */}
-      {activeTab === "table" ? (
-        /* TABLE RESERVATIONS PLACEHOLDER */
-        <div className="table-placeholder-card">
-          <div className="hud-corner-tl"></div>
-          <div className="hud-corner-tr"></div>
-          <div className="hud-corner-bl"></div>
-          <div className="hud-corner-br"></div>
-          <div className="table-placeholder-grid"></div>
-          <div className="table-placeholder-glow"></div>
-          
-          <div className="table-placeholder-content">
-            <div className="table-placeholder-radar">
-              <div className="table-placeholder-radar-line"></div>
-              <CalendarRange size={32} className="text-red-500 animate-pulse" />
+      {/* Statistics Cards Grid */}
+      <div className="res-stats-grid">
+        <div className="res-stat-card">
+          <div className="res-stat-header">
+            <div className="res-stat-icon-wrapper">
+              <CalendarRange size={16} />
             </div>
-            
-            <h2 className="table-placeholder-title londrina-shadow-regular">
-              Table Reservation Systems
-            </h2>
-            <p className="table-placeholder-desc">
-              The live table seating arrangement and reservation panel is currently offload status. To administer real-time restaurant orders, direct access the Live Orders Dashboard where active seating tables are managed.
-            </p>
-            
-            <div className="table-placeholder-badge">
-              SYSTEM LEVEL: DEVELOPMENT PENDING
+            <span className="res-stat-label">Total Bookings</span>
+          </div>
+          <span className="res-stat-value">
+            {activeTab === "table" ? tableStats.total : spaceStats.total}
+          </span>
+          <span className="res-stat-desc">All-time reservations registered</span>
+        </div>
+
+        <div className="res-stat-card">
+          <div className="res-stat-header">
+            <div className="res-stat-icon-wrapper">
+              <ShieldCheck size={16} className="text-emerald-500" />
             </div>
+            <span className="res-stat-label">Active Passes</span>
+          </div>
+          <span className="res-stat-value text-emerald-500">
+            {activeTab === "table" ? tableStats.active : spaceStats.active}
+          </span>
+          <span className="res-stat-desc">Confirmed / pending check-in</span>
+        </div>
+
+        <div className="res-stat-card">
+          <div className="res-stat-header">
+            <div className="res-stat-icon-wrapper">
+              <CheckCircle2 size={16} className="text-blue-500" />
+            </div>
+            <span className="res-stat-label">Seated Sessions</span>
+          </div>
+          <span className="res-stat-value text-blue-500">
+            {activeTab === "table" ? tableStats.completed : spaceStats.completed}
+          </span>
+          <span className="res-stat-desc">Checked-in & seated sessions</span>
+        </div>
+
+        <div className="res-stat-card">
+          <div className="res-stat-header">
+            <div className="res-stat-icon-wrapper">
+              <IndianRupee size={16} className="text-amber-500" />
+            </div>
+            <span className="res-stat-label">Cover / Deposit</span>
+          </div>
+          <span className="res-stat-value text-amber-500 font-mono">
+            ₹{activeTab === "table" ? tableStats.revenue.toLocaleString("en-IN") : spaceStats.revenue.toLocaleString("en-IN")}
+          </span>
+          <span className="res-stat-desc">Excluding cancelled bookings</span>
+        </div>
+      </div>
+
+      {/* Filters and Controls panel */}
+      <div className="res-control-panel">
+        <div className="res-filters-row">
+          {/* Search bar */}
+          <div className="res-search-wrapper">
+            <Search size={16} className="res-search-icon" />
+            <input 
+              type="text" 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="SEARCH NAME, PHONE OR ID..."
+              className="res-search-input"
+            />
+          </div>
+
+          {/* Status pills selector */}
+          <div className="res-status-filters">
+            {[
+              { value: "all", label: "ALL" },
+              { value: "confirmed", label: "CONFIRMED" },
+              { value: "pending", label: "PENDING" },
+              { value: "completed", label: "COMPLETED" },
+              { value: "cancelled", label: "CANCELLED" }
+            ].map(pill => (
+              <button
+                key={pill.value}
+                onClick={() => setStatusFilter(pill.value)}
+                className={`res-filter-pill ${statusFilter === pill.value ? "active" : ""}`}
+              >
+                {pill.label}
+              </button>
+            ))}
           </div>
         </div>
+      </div>
+
+      {/* Database Table layout */}
+      {loading ? (
+        <div className="loader-container">
+          <div className="loader"></div>
+        </div>
+      ) : filteredReservations.length === 0 ? (
+        <div className="res-empty-state">
+          <AlertCircle size={48} className="mx-auto text-zinc-600 mb-4" />
+          <p className="res-empty-text font-bold uppercase tracking-wider">
+            No matching reservations found
+          </p>
+        </div>
       ) : (
-        /* PRIVATE SPACE RESERVATION FLOW */
-        <>
-         
-          {/* Filters and Controls panel */}
-          <div className="res-control-panel">
-            <div className="res-filters-row">
-              {/* Search search bar */}
-              <div className="res-search-wrapper">
-                <Search size={16} className="res-search-icon" />
-                <input 
-                  type="text" 
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="SEARCH NAME, PHONE OR ID..."
-                  className="res-search-input"
-                />
+        <div className="res-table-wrapper">
+          {selectedRowIds.length > 0 && (
+            <div className="table-bulk-actions-bar">
+              <span className="bulk-actions-count">{selectedRowIds.length} reservations selected</span>
+              <div className="bulk-actions-btn-group">
+                <button 
+                  onClick={() => handleBulkUpdateStatus("confirmed")} 
+                  className="bulk-action-btn primary-action"
+                  disabled={actionLoading === 'bulk'}
+                >
+                  Bulk Confirm
+                </button>
+                <button 
+                  onClick={() => handleBulkUpdateStatus("completed")} 
+                  className="bulk-action-btn primary-action"
+                  disabled={actionLoading === 'bulk'}
+                >
+                  Bulk Complete
+                </button>
+                <button 
+                  onClick={() => handleBulkUpdateStatus("cancelled")} 
+                  className="bulk-action-btn danger-action"
+                  disabled={actionLoading === 'bulk'}
+                >
+                  Bulk Cancel
+                </button>
+                <button 
+                  onClick={() => setSelectedRowIds([])} 
+                  className="bulk-action-btn secondary-action"
+                >
+                  Cancel
+                </button>
               </div>
-
-              {/* Status pills selector */}
-              <div className="res-status-filters">
-                {[
-                  { value: "all", label: "ALL" },
-                  { value: "confirmed", label: "CONFIRMED" },
-                  { value: "pending", label: "PENDING" },
-                  { value: "completed", label: "COMPLETED" },
-                  { value: "cancelled", label: "CANCELLED" }
-                ].map(pill => (
-                  <button
-                    key={pill.value}
-                    onClick={() => setStatusFilter(pill.value)}
-                    className={`res-filter-pill ${statusFilter === pill.value ? "active" : ""}`}
-                  >
-                    {pill.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Database Table layout */}
-          {loading ? (
-            <div className="loader-container">
-              <div className="loader"></div>
-            </div>
-          ) : filteredReservations.length === 0 ? (
-            <div className="res-empty-state">
-              <AlertCircle size={48} className="mx-auto text-zinc-600 mb-4" />
-              <p className="res-empty-text font-bold uppercase tracking-wider">
-                No matching reservations found
-              </p>
-            </div>
-          ) : (
-            <div className="res-table-wrapper">
-              {selectedRowIds.length > 0 && (
-                <div className="table-bulk-actions-bar">
-                  <span className="bulk-actions-count">{selectedRowIds.length} reservations selected</span>
-                  <div className="bulk-actions-btn-group">
-                    <button 
-                      onClick={() => handleBulkUpdateStatus("confirmed")} 
-                      className="bulk-action-btn primary-action"
-                      disabled={actionLoading === 'bulk'}
-                    >
-                      Bulk Confirm
-                    </button>
-                    <button 
-                      onClick={() => handleBulkUpdateStatus("completed")} 
-                      className="bulk-action-btn primary-action"
-                      disabled={actionLoading === 'bulk'}
-                    >
-                      Bulk Complete
-                    </button>
-                    <button 
-                      onClick={() => handleBulkUpdateStatus("cancelled")} 
-                      className="bulk-action-btn danger-action"
-                      disabled={actionLoading === 'bulk'}
-                    >
-                      Bulk Cancel
-                    </button>
-                    <button 
-                      onClick={() => setSelectedRowIds([])} 
-                      className="bulk-action-btn secondary-action"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <table className="res-table">
-                <thead>
-                  <tr>
-                    <th className="sticky-col checkbox-cell">
-                      <input 
-                        type="checkbox"
-                        checked={sortedReservations.length > 0 && selectedRowIds.length === sortedReservations.length}
-                        onChange={() => toggleSelectAll(sortedReservations)}
-                        className="table-checkbox"
-                      />
-                    </th>
-                    <th onClick={() => requestSort('id')} className="sortable-header">ID {renderSortArrow('id')}</th>
-                    <th>Customer Name & Contact</th>
-                    <th onClick={() => requestSort('date')} className="sortable-header">Date & Time Slot {renderSortArrow('date')}</th>
-                    <th onClick={() => requestSort('duration')} className="sortable-header">Duration {renderSortArrow('duration')}</th>
-                    <th onClick={() => requestSort('deposit')} className="sortable-header">Deposit Amount {renderSortArrow('deposit')}</th>
-                    <th onClick={() => requestSort('status')} className="sortable-header">Status {renderSortArrow('status')}</th>
-                    <th>Tactical Control</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sortedReservations.map(res => {
-                    const shortId = getShortId(res._id);
-                    const duration = getDuration(res);
-                    const isMutating = actionLoading === res._id;
-                    const isSelected = selectedRowIds.includes(res._id);
-
-                    return (
-                      <tr key={res._id} className={isSelected ? 'row-selected' : ''}>
-                        {/* Checkbox selector */}
-                        <td className="sticky-col checkbox-cell">
-                          <input 
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={() => toggleSelectRow(res._id)}
-                            className="table-checkbox"
-                          />
-                        </td>
-
-                        {/* Short ticket ID tag */}
-                        <td>
-                          <span className="res-id-tag">{shortId}</span>
-                        </td>
-
-                        {/* Customer data */}
-                        <td>
-                          <div className="res-customer-info">
-                            <span className="res-customer-name">{res.name}</span>
-                            <span className="res-customer-phone">{res.phone}</span>
-                          </div>
-                        </td>
-
-                        {/* Date & Time slot */}
-                        <td>
-                          <div className="flex flex-col">
-                            <span className="res-date-display font-medium">
-                              {new Date(res.date).toLocaleDateString("en-US", {
-                                weekday: "short",
-                                month: "short",
-                                day: "numeric",
-                                year: "numeric"
-                              })}
-                            </span>
-                            <span className="text-[10px] text-zinc-500 font-mono">
-                              {res.timeSlot?.split(" (")[0] || res.timeSlot}
-                            </span>
-                          </div>
-                        </td>
-
-                        {/* Duration of slot */}
-                        <td>
-                          <span className="font-mono text-[11px] text-zinc-400">
-                            {duration} hr{duration > 1 ? "s" : ""}
-                          </span>
-                        </td>
-
-                        {/* Calculated total amount paid */}
-                        <td>
-                          <span className="font-bold text-emerald-400 font-mono">
-                            ₹{(duration * 1000).toLocaleString("en-IN")}
-                          </span>
-                        </td>
-
-                        {/* Status Label badge */}
-                        <td>
-                          <span className={`status-badge ${res.status}`}>
-                            {res.status}
-                          </span>
-                        </td>
-
-                        {/* Control buttons */}
-                        <td>
-                          <div className="res-actions">
-                            {isMutating ? (
-                              <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest animate-pulse">
-                                Updating...
-                              </span>
-                            ) : (
-                              <>
-                                {/* Confirm Button: Only show if pending */}
-                                {res.status === "pending" && (
-                                  <button
-                                    onClick={() => handleUpdateStatus(res._id, "confirmed")}
-                                    className="res-btn btn-confirm"
-                                    title="Confirm Reservation"
-                                  >
-                                    <ShieldCheck size={11} /> Confirm
-                                  </button>
-                                )}
-
-                                {/* Complete Button: Show if confirmed or pending */}
-                                {(res.status === "confirmed" || res.status === "pending") && (
-                                  <button
-                                    onClick={() => handleUpdateStatus(res._id, "completed")}
-                                    className="res-btn btn-complete"
-                                    title="Complete Session"
-                                  >
-                                    <CheckCircle2 size={11} /> Complete
-                                  </button>
-                                )}
-
-                                {/* Cancel Button: Show if confirmed or pending */}
-                                {(res.status === "confirmed" || res.status === "pending") && (
-                                  <button
-                                    onClick={() => handleUpdateStatus(res._id, "cancelled")}
-                                    className="res-btn btn-cancel"
-                                    title="Cancel Reservation"
-                                  >
-                                    <XCircle size={11} /> Cancel
-                                  </button>
-                                )}
-
-                                {/* Restore Button: Show if cancelled or completed to revert to confirmed */}
-                                {(res.status === "cancelled" || res.status === "completed") && (
-                                  <button
-                                    onClick={() => handleUpdateStatus(res._id, "confirmed")}
-                                    className="res-btn btn-restore"
-                                    title="Restore Status"
-                                  >
-                                    <RotateCcw size={11} /> Restore
-                                  </button>
-                                )}
-                              </>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
             </div>
           )}
-        </>
+
+          <table className="res-table">
+            <thead>
+              <tr>
+                <th className="sticky-col checkbox-cell">
+                  <input 
+                    type="checkbox"
+                    checked={sortedReservations.length > 0 && selectedRowIds.length === sortedReservations.length}
+                    onChange={() => toggleSelectAll(sortedReservations)}
+                    className="table-checkbox"
+                  />
+                </th>
+                <th onClick={() => requestSort('id')} className="sortable-header">ID {renderSortArrow('id')}</th>
+                <th>Customer Name & Contact</th>
+                <th onClick={() => requestSort('date')} className="sortable-header">Date & Time Slot {renderSortArrow('date')}</th>
+                {activeTab === "table" ? (
+                  <>
+                    <th>Seating Zone & Table</th>
+                    <th>Guests</th>
+                  </>
+                ) : (
+                  <th onClick={() => requestSort('duration')} className="sortable-header">Duration {renderSortArrow('duration')}</th>
+                )}
+                <th onClick={() => requestSort('deposit')} className="sortable-header">Cover / Deposit {renderSortArrow('deposit')}</th>
+                <th onClick={() => requestSort('status')} className="sortable-header">Status {renderSortArrow('status')}</th>
+                <th>Tactical Control</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sortedReservations.map(res => {
+                const shortId = getShortId(res._id, res.bookingType);
+                const duration = getDuration(res);
+                const isMutating = actionLoading === res._id;
+                const isSelected = selectedRowIds.includes(res._id);
+                const coverAmount = res.bookingType === "table" ? (res.guestsCount * 200) : (duration * 1000);
+
+                return (
+                  <tr key={res._id} className={isSelected ? 'row-selected' : ''}>
+                    {/* Checkbox selector */}
+                    <td className="sticky-col checkbox-cell">
+                      <input 
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggleSelectRow(res._id)}
+                        className="table-checkbox"
+                      />
+                    </td>
+
+                    {/* Short ticket ID tag */}
+                    <td>
+                      <span className="res-id-tag">{shortId}</span>
+                    </td>
+
+                    {/* Customer data */}
+                    <td>
+                      <div className="res-customer-info">
+                        <span className="res-customer-name">{res.name}</span>
+                        <span className="res-customer-phone">{res.phone}</span>
+                      </div>
+                    </td>
+
+                    {/* Date & Time slot */}
+                    <td>
+                      <div className="flex flex-col">
+                        <span className="res-date-display font-medium">
+                          {new Date(res.date).toLocaleDateString("en-US", {
+                            weekday: "short",
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric"
+                          })}
+                        </span>
+                        <span className="text-[10px] text-zinc-500 font-mono">
+                          {res.timeSlot?.split(" (")[0] || res.timeSlot}
+                        </span>
+                      </div>
+                    </td>
+
+                    {/* Seating Details or Duration column */}
+                    {res.bookingType === "table" ? (
+                      <>
+                        <td>
+                          <div className="flex flex-col">
+                            <span className="font-bold text-zinc-800 uppercase text-[11px]">
+                              {res.zoneName || "Dining Room"}
+                            </span>
+                            <span className="text-[10px] text-zinc-500 font-mono">
+                              Table {res.tableNumber || "Auto"}
+                            </span>
+                          </div>
+                        </td>
+                        <td>
+                          <span className="font-mono text-[11px] text-zinc-600 font-bold">
+                            {res.guestsCount} People
+                          </span>
+                        </td>
+                      </>
+                    ) : (
+                      <td>
+                        <span className="font-mono text-[11px] text-zinc-400">
+                          {duration} hr{duration > 1 ? "s" : ""}
+                        </span>
+                      </td>
+                    )}
+
+                    {/* Calculated total amount paid */}
+                    <td>
+                      <span className="font-bold text-emerald-600 font-mono">
+                        ₹{coverAmount.toLocaleString("en-IN")}
+                      </span>
+                    </td>
+
+                    {/* Status Label badge */}
+                    <td>
+                      <span className={`status-badge ${res.status}`}>
+                        {res.status}
+                      </span>
+                    </td>
+
+                    {/* Control buttons */}
+                    <td>
+                      <div className="res-actions">
+                        {isMutating ? (
+                          <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest animate-pulse">
+                            Updating...
+                          </span>
+                        ) : (
+                          <>
+                            {/* Confirm Button: Only show if pending */}
+                            {res.status === "pending" && (
+                              <button
+                                onClick={() => handleUpdateStatus(res._id, "confirmed")}
+                                className="res-btn btn-confirm"
+                                title="Confirm Reservation"
+                              >
+                                <ShieldCheck size={11} /> Confirm
+                              </button>
+                            )}
+
+                            {/* Complete Button: Show if confirmed or pending */}
+                            {(res.status === "confirmed" || res.status === "pending") && (
+                              <button
+                                onClick={() => handleUpdateStatus(res._id, "completed")}
+                                className="res-btn btn-complete"
+                                title="Complete Session"
+                              >
+                                <CheckCircle2 size={11} /> Seated
+                              </button>
+                            )}
+
+                            {/* Cancel Button: Show if confirmed or pending */}
+                            {(res.status === "confirmed" || res.status === "pending") && (
+                              <button
+                                onClick={() => handleUpdateStatus(res._id, "cancelled")}
+                                className="res-btn btn-cancel"
+                                title="Cancel Reservation"
+                              >
+                                <XCircle size={11} /> Cancel
+                              </button>
+                            )}
+
+                            {/* Restore Button: Show if cancelled or completed to revert to confirmed */}
+                            {(res.status === "cancelled" || res.status === "completed") && (
+                              <button
+                                onClick={() => handleUpdateStatus(res._id, "confirmed")}
+                                className="res-btn btn-restore"
+                                title="Restore Status"
+                              >
+                                <RotateCcw size={11} /> Restore
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

@@ -10,7 +10,26 @@ export async function GET(req, { params }) {
       return Response.json({ success: false, error: 'Missing reservation ID' }, { status: 400 });
     }
 
-    const reservation = await Reservation.findById(id);
+    let reservation = null;
+    const upperId = id.toUpperCase();
+
+    if (upperId.startsWith('TB') || upperId.startsWith('PL')) {
+      const isTable = upperId.startsWith('TB');
+      const bookingType = isTable ? 'table' : 'private_space';
+      const targetCode = parseInt(upperId.slice(2), 10);
+
+      // Fetch all reservations matching this type to resolve the dynamic short ID
+      const reservations = await Reservation.find({ bookingType });
+      reservation = reservations.find(res => {
+        const mongoIdStr = res._id.toString();
+        const lastFourHex = mongoIdStr.slice(-4);
+        const num = parseInt(lastFourHex, 16);
+        const code = (isNaN(num) ? 0 : num) % 9000 + 1000;
+        return code === targetCode;
+      });
+    } else if (id && id.length === 24 && /^[0-9a-fA-F]{24}$/.test(id)) {
+      reservation = await Reservation.findById(id);
+    }
 
     if (!reservation) {
       return Response.json({ success: false, error: 'Reservation not found' }, { status: 404 });

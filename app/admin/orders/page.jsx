@@ -717,12 +717,16 @@ export default function AdminOrdersPage() {
             </table>
           </div>
 
-          <div class="receipt-footer">
-            <div class="payment-badge">
+          <div class="receipt-footer" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin-top: 10px;">
+            <div style="border: 1.5px solid #000; padding: 4px; background: #fff; display: inline-block;">
+              <img src="${window.location.origin}/upi-qr.png" alt="UPI QR" style="width: 100px; height: 100px; display: block;" />
+            </div>
+            <div style="font-size: 10px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase;">SCAN & PAY VIA UPI</div>
+            <div class="payment-badge" style="margin-top: 4px; margin-bottom: 6px;">
               ${order.paymentMethod === 'pay-now' ? 'PREPAID ONLINE' : order.paymentMethod === 'pay-counter' ? 'PAY AT COUNTER' : 'PAY AT TABLE'}
             </div>
-            <p class="thank-you">Thanks & Visit Again..!!</p>
-            <p class="website">Visit our website too<br/>Magnetclubandrestro.com</p>
+            <p class="thank-you" style="margin: 4px 0 2px 0;">Thanks & Visit Again..!!</p>
+            <p class="website" style="margin: 4px 0 2px 0;">Visit our website too<br/>Magnetclubandrestro.com</p>
           </div>
         </body>
       </html>

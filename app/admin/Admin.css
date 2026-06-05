@@ -134,21 +134,29 @@
 
 .admin-brand-logo {
   font-size: 2rem;
-  background: linear-gradient(135deg, #18181b 0%, #71717a 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.05));
+  will-change: transform, filter;
+}
+
+.logo-short, .logo-full {
+  color: var(--gray-900) !important;
+  background: none !important;
+  -webkit-text-fill-color: initial !important;
+  transition: max-width 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, transform 0.25s ease, color 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  will-change: transform, opacity, color;
 }
 
 .admin-brand:hover .admin-brand-logo {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  filter: drop-shadow(0 4px 12px rgba(239, 68, 68, 0.2));
+  filter: drop-shadow(0 4px 12px rgba(239, 68, 68, 0.15));
   transform: scale(1.02);
+}
+
+.admin-brand:hover .logo-short,
+.admin-brand:hover .logo-full {
+  color: var(--admin-accent) !important;
+  background: none !important;
+  -webkit-text-fill-color: initial !important;
 }
 
 .admin-nav-links {
@@ -162,6 +170,7 @@
 }
 
 .admin-nav-link {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -175,12 +184,14 @@
   letter-spacing: 0.1em;
   border-radius: 12px;
   border: 1px solid transparent;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, background-color, border-color, color;
 }
 
 .admin-nav-link .nav-icon {
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   color: var(--admin-text-muted);
+  will-change: transform, color;
 }
 
 .admin-nav-link:hover {
@@ -244,7 +255,7 @@
 
 .admin-content {
   flex: 1;
-  padding: 3rem;
+  padding: 1.5rem;
   overflow-y: auto;
   overflow-x: hidden;
   max-width: 100vw;
@@ -1462,49 +1473,157 @@
   box-sizing: border-box !important;
 }
 
-/* ─── Sidebar Collapsed Mode (Screen width < 1280px) ─── */
-@media (min-width: 769px) and (max-width: 1280px) {
+/* ─── Sidebar Hover-Expand Mode (Desktop Screens) ─── */
+@media (min-width: 769px) {
   :root {
-    --sidebar-width: 64px;
-  }
-  
-  .admin-sidebar {
-    margin: 1.5rem 0 1.5rem 1rem !important;
-    padding: 1.5rem 0 !important;
-    align-items: center !important;
+    --sidebar-width: 76px;
   }
 
-  .admin-brand,
-  .admin-brand-hud,
-  .sidebar-status-footer,
-  .nav-group-title,
-  .nav-label-text {
-    display: none !important;
+  .admin-sidebar-desktop {
+    width: var(--sidebar-width) !important;
+    transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease, box-shadow 0.3s ease !important;
   }
 
-  .nav-group-section {
-    width: 100% !important;
-    align-items: center !important;
+  .admin-sidebar-desktop .nav-label-text,
+  .admin-sidebar-desktop .status-text {
+    opacity: 0 !important;
+    max-width: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    display: inline-block !important;
+    transition: opacity 0.2s ease, max-width 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
   }
 
-  .nav-group-items {
-    width: 100% !important;
-    align-items: center !important;
+  .admin-sidebar-desktop .nav-group-title {
+    opacity: 0 !important;
+    margin-bottom: 0.2rem !important;
+    height: 14px !important;
+    padding: 0 1.25rem !important;
+    overflow: hidden !important;
+    transition: opacity 0.35s ease !important;
   }
 
-  .admin-nav-link {
+  .admin-sidebar-desktop .admin-brand {
+    padding: 0 !important;
+    width: auto !important;
+    margin-left: 22px !important;
+    margin-right: auto !important;
+    overflow: visible !important;
+    white-space: nowrap !important;
+    transition: margin-left 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  .logo-short, .logo-full {
+    display: inline-block;
+    vertical-align: middle;
+    transition: max-width 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .admin-sidebar-desktop .logo-short {
+    max-width: 50px;
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .admin-sidebar-desktop .logo-full {
+    max-width: 0;
+    opacity: 0;
+    transform: scale(0.8);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .admin-sidebar-desktop .admin-nav-link {
+    position: relative !important;
+    justify-content: flex-start !important;
+    padding: 0.8rem 8px !important;
+    gap: 0 !important;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  .admin-sidebar-desktop .sidebar-status-footer {
     justify-content: center !important;
-    padding: 0.8rem !important;
-    width: 44px !important;
-    height: 44px !important;
-    border-radius: 50% !important;
+    padding: 12px 0 !important;
+    transition: all 0.35s ease !important;
   }
 
-  .admin-nav-badge {
+  .admin-sidebar-desktop .admin-nav-badge {
     position: absolute !important;
     top: 2px !important;
     right: 2px !important;
-    padding: 1px 4px !important;
     font-size: 8px !important;
+    font-weight: 800 !important;
+    padding: 2px 5px !important;
+    min-width: 14px !important;
+    border-radius: 8px !important;
+    text-align: center !important;
+    line-height: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.25s ease !important;
+  }
+
+  /* Expanded State on Hover */
+  .admin-sidebar-desktop:hover {
+    width: 240px !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important;
+  }
+
+  .admin-sidebar-desktop:hover .nav-label-text,
+  .admin-sidebar-desktop:hover .status-text {
+    opacity: 1 !important;
+    max-width: 200px !important;
+  }
+
+  .admin-sidebar-desktop:hover .nav-group-title {
+    opacity: 1 !important;
+    margin-bottom: 0.2rem !important;
+    height: 14px !important;
+    padding: 0 1.25rem !important;
+  }
+
+  .admin-sidebar-desktop:hover .admin-brand {
+    width: auto !important;
+    margin-left: 22px !important;
+  }
+
+  .admin-sidebar-desktop:hover .logo-short {
+    max-width: 0;
+    opacity: 0;
+    transform: scale(0.8);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .admin-sidebar-desktop:hover .logo-full {
+    max-width: 200px;
+    opacity: 1;
+    transform: scale(1);
+    overflow: visible;
+  }
+
+  .admin-sidebar-desktop:hover .admin-nav-link {
+    justify-content: flex-start !important;
+    padding: 0.8rem 8px !important;
+    gap: 14px !important;
+  }
+
+  .admin-sidebar-desktop:hover .sidebar-status-footer {
+    justify-content: flex-start !important;
+    padding: 12px 1.5rem !important;
+  }
+
+  .admin-sidebar-desktop:hover .admin-nav-badge {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    font-size: 8px !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 2px 6px !important;
+    min-width: 14px !important;
+    border-radius: 8px !important;
   }
 }

@@ -23,7 +23,9 @@ import {
   Sparkles,
   QrCode,
   Plus,
-  X
+  X,
+  ChevronUp,
+  ChevronDown
 } from "lucide-react";
 import "./Orders.css";
 
@@ -49,6 +51,7 @@ export default function AdminOrdersPage() {
   const [categories, setCategories] = useState([]);
   const [orderingTable, setOrderingTable] = useState(null);
   const [adminCart, setAdminCart] = useState([]);
+  const [showTaxDetails, setShowTaxDetails] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
   const [menuSearchTerm, setMenuSearchTerm] = useState('');
   
@@ -104,7 +107,17 @@ export default function AdminOrdersPage() {
         fetch('/api/menu?all=true').then(r => r.json()),
         fetch('/api/categories').then(r => r.json()),
       ]);
-      if (tablesRes.success) setTables(tablesRes.data);
+      if (tablesRes.success) {
+        const sortedTables = [...tablesRes.data].sort((a, b) => {
+          const numA = parseInt(a.tableNumber, 10);
+          const numB = parseInt(b.tableNumber, 10);
+          if (isNaN(numA) && isNaN(numB)) return String(a.tableNumber).localeCompare(String(b.tableNumber));
+          if (isNaN(numA)) return 1;
+          if (isNaN(numB)) return -1;
+          return numA - numB;
+        });
+        setTables(sortedTables);
+      }
       if (menuRes.success) setMenuItems(menuRes.data);
       if (catsRes.success) {
         const sortedCats = [...catsRes.data].sort((a, b) => a.name.localeCompare(b.name));
@@ -186,7 +199,34 @@ export default function AdminOrdersPage() {
 
   // Update order status via REST PATCH endpoint
   const updateStatus = async (orderId, newStatus) => {
-    setUpdatingId(orderId);
+    const originalOrders = [...orders];
+    const originalOrder = orders.find(o => o._id === orderId);
+    if (!originalOrder) return;
+    const originalStatus = originalOrder.status;
+
+    let timeoutId = null;
+
+    // Optimistic UI updates
+    if (newStatus === "completed") {
+      setAnimatingCompletedId(orderId);
+      
+      const activeOrders = orders.filter(
+        o => o.status !== "completed" && o._id !== orderId
+      );
+      let nextSelectedId = null;
+      if (activeOrders.length > 0) {
+        nextSelectedId = activeOrders[0]._id;
+      }
+      
+      timeoutId = setTimeout(() => {
+        setOrders(prev => prev.map(o => o._id === orderId ? { ...o, status: newStatus } : o));
+        setSelectedOrderId(nextSelectedId);
+        setAnimatingCompletedId(null);
+      }, 1300);
+    } else {
+      setOrders(prev => prev.map(o => o._id === orderId ? { ...o, status: newStatus } : o));
+    }
+
     try {
       const res = await fetch(`/api/orders/${orderId}`, {
         method: "PATCH",
@@ -194,34 +234,21 @@ export default function AdminOrdersPage() {
         body: JSON.stringify({ status: newStatus }),
       });
       const data = await res.json();
-      if (data.success) {
+      if (!data.success) {
+        console.error("Error updating status in background:", data.error);
+        if (timeoutId) clearTimeout(timeoutId);
+        setOrders(originalOrders);
         if (newStatus === "completed") {
-          // Play checkmark animation inside the detail panel
-          setAnimatingCompletedId(orderId);
-          
-          // Auto-select the next active order in the background
-          const activeOrders = orders.filter(
-            o => o.status !== "completed" && o._id !== orderId
-          );
-          let nextSelectedId = null;
-          if (activeOrders.length > 0) {
-            nextSelectedId = activeOrders[0]._id;
-          }
-          
-          // Wait 1.3 seconds for the satisfying animation to finish
-          setTimeout(() => {
-            setOrders(orders.map(o => o._id === orderId ? { ...o, status: newStatus } : o));
-            setSelectedOrderId(nextSelectedId);
-            setAnimatingCompletedId(null);
-          }, 1300);
-        } else {
-          setOrders(orders.map(o => o._id === orderId ? { ...o, status: newStatus } : o));
+          setAnimatingCompletedId(null);
         }
       }
     } catch (error) {
-      console.error("Error updating status:", error);
-    } finally {
-      setUpdatingId(null);
+      console.error("Error updating status in background:", error);
+      if (timeoutId) clearTimeout(timeoutId);
+      setOrders(originalOrders);
+      if (newStatus === "completed") {
+        setAnimatingCompletedId(null);
+      }
     }
   };
 
@@ -855,12 +882,13 @@ export default function AdminOrdersPage() {
     });
   };
 
-  const handlePlaceAdminOrder = async () => {
+  const handlePlaceAdminOrder = async (shouldPrintKOT = false) => {
     if (adminCart.length === 0 || !orderingTable) return;
     
     setUpdatingId('place-order');
     try {
       const activeOrder = activeOrderByTable(orderingTable.tableNumber);
+      let placedOrder = null;
       
       if (activeOrder) {
         // Merge items into the existing active order
@@ -905,6 +933,7 @@ export default function AdminOrdersPage() {
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to update order');
+        placedOrder = data.data;
       } else {
         // Place a fresh new order
         const total = adminCart.reduce((sum, i) => sum + i.price * i.quantity, 0);
@@ -918,7 +947,7 @@ export default function AdminOrdersPage() {
           })),
           total: total,
           paymentMethod: 'pay-counter',
-          notes: 'Admin placed order',
+          notes: '',
           customerPhone: '+919999999999',
         };
         
@@ -929,11 +958,16 @@ export default function AdminOrdersPage() {
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to place order');
+        placedOrder = data.data;
       }
       
       setAdminCart([]);
       setOrderingTable(null);
       await fetchOrders();
+      
+      if (shouldPrintKOT && placedOrder) {
+        printKOT(placedOrder);
+      }
     } catch (err) {
       console.error(err);
       alert(err.message || 'Could not process order');
@@ -961,16 +995,16 @@ export default function AdminOrdersPage() {
         {/* ─── LEFT COLUMN: Master Live Orders Queue List ─── */}
         <div className="flex flex-col h-full overflow-hidden">
           {/* Filters console */}
-          <div className="bg-[var(--admin-bg-surface)] border border-[var(--admin-border)] p-4 rounded-t-2xl border-b-0 space-y-4">
-            <div className="flex bg-zinc-100 p-1 rounded-xl border border-zinc-200/60">
+          <div className="bg-[var(--admin-bg-surface)] border border-[var(--admin-border)] p-5 rounded-t-2xl border-b-0 space-y-4">
+            <div className="flex bg-zinc-100 p-1.5 rounded-xl border border-zinc-200/60">
               {["active", "completed", "all"].map(tab => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`flex-1 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all duration-200 ${
+                  className={`flex-1 py-3.5 rounded-lg text-xs font-black uppercase tracking-widest transition-all duration-200 ${
                     activeTab === tab 
-                      ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200/50' 
-                      : 'text-zinc-400 hover:text-zinc-700'
+                      ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200/50 font-black' 
+                      : 'text-zinc-450 hover:text-zinc-800'
                   }`}
                 >
                   {tab}
@@ -979,13 +1013,13 @@ export default function AdminOrdersPage() {
             </div>
             
             <div className="relative">
-              <Search size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
+              <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
               <input 
                 type="text" 
                 placeholder="Search table, sequence..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-white border border-zinc-200 rounded-lg pl-9 pr-4 py-2 text-xs focus:outline-none focus:border-zinc-400 transition-all text-zinc-800 placeholder-zinc-400 shadow-sm"
+                className="w-full bg-white border border-zinc-200 rounded-xl pl-12 pr-4 py-3.5 text-sm font-bold focus:outline-none focus:border-zinc-400 transition-all text-zinc-800 placeholder-zinc-400 shadow-sm"
               />
             </div>
           </div>
@@ -1019,25 +1053,25 @@ export default function AdminOrdersPage() {
                   <div className="flex justify-between items-start">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
+                        <span className="text-sm font-extrabold text-zinc-900 uppercase tracking-wider">
                           #{order.orderNumber || order._id.slice(-6).toUpperCase()}
                         </span>
                         {isDelayed && (
-                          <span className="bg-red-50 text-red-600 border border-red-100 text-[8px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">
+                          <span className="bg-red-50 text-red-655 border border-red-150 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded">
                             Delayed
                           </span>
                         )}
                       </div>
-                      <span className="text-[10px] text-zinc-500 block mt-1 font-medium">
+                      <span className="text-xs text-zinc-655 block mt-1.5 font-bold uppercase tracking-wide">
                         {formatTableDisplay(order.tableId)} • {order.items.length} items
                       </span>
                     </div>
 
                     <div className="text-right">
-                      <span className="text-[10px] text-zinc-500 font-medium block">
+                      <span className="text-xs text-zinc-500 font-bold block">
                         {minutesElapsed <= 0 ? 'Just now' : `${minutesElapsed}m ago`}
                       </span>
-                      <span className={`inline-block text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border mt-1.5 ${
+                      <span className={`inline-block text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded border mt-1.5 ${
                         order.paymentMethod === 'pay-now' 
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-100' 
                           : 'bg-amber-50 text-amber-700 border-amber-100'
@@ -1048,13 +1082,13 @@ export default function AdminOrdersPage() {
                   </div>
 
                   {/* Tiny Item Summary Preview */}
-                  <p className="text-[10px] text-zinc-500 line-clamp-1 border-t border-zinc-100 pt-2 font-medium">
+                  <p className="text-xs text-zinc-655 line-clamp-1 border-t border-zinc-100 pt-2.5 font-semibold">
                     {order.items.map(i => `${i.quantity}x ${i.name}`).join(", ")}
                   </p>
 
                   {/* Prep Status Color Badge */}
-                  <div className="flex justify-between items-center mt-1">
-                    <span className={`text-[8px] font-bold uppercase tracking-widest px-2 py-0.5 rounded border ${
+                  <div className="flex justify-between items-center mt-1.5">
+                    <span className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded border ${
                       (order.status === 'pending' || order.status === 'received') ? 'bg-amber-50 text-amber-700 border-amber-100' :
                       order.status === 'preparing' ? 'bg-blue-50 text-blue-700 border-blue-100' :
                       order.status === 'completed' ? 'bg-zinc-100 text-zinc-500 border-zinc-200' :
@@ -1062,7 +1096,7 @@ export default function AdminOrdersPage() {
                     }`}>
                       {order.status === 'received' ? 'Received' : order.status}
                     </span>
-                    <span className="text-xs font-bold text-zinc-800">₹{order.total}</span>
+                    <span className="text-base font-black text-zinc-900">₹{(order.total * 1.05).toFixed(2)}</span>
                   </div>
                 </div>
               );
@@ -1112,44 +1146,45 @@ export default function AdminOrdersPage() {
                         }}
                         className={`kds-table-card ${isActive ? 'is-active' : ''}`}
                       >
-                        <div className="flex justify-between items-center w-full">
-                          <div className="flex items-center gap-1.5">
-                            <span className={`status-indicator ${isActive ? 'occupied' : 'idle'}`}></span>
-                            <span className="text-[12px] text-zinc-900 uppercase tracking-wider font-bold">{formatTableDisplay(table.tableNumber)}</span>
+                        <div className="flex justify-center items-center w-full">
+                          <div className="flex items-center gap-2">
+                            {isActive && <span className="status-indicator occupied"></span>}
+                            <span className="text-xl text-zinc-900 uppercase tracking-wider font-extrabold">{formatTableDisplay(table.tableNumber)}</span>
                           </div>
-                          <span className="text-[10px] text-zinc-400 font-medium">
-                            {isActive ? 'Occupied' : 'Idle'}
-                          </span>
                         </div>
 
-                        <div className="mt-3.5 flex flex-col justify-end grow">
-                          {isActive ? (
-                            <div className="space-y-2">
+                        {isActive && (
+                          <div className="mt-4 flex flex-col justify-end grow">
+                            <div className="space-y-2.5">
                               <div className="flex justify-between items-baseline">
-                                <span className="text-[9px] text-zinc-400 font-mono">#{activeOrder.orderNumber || activeOrder._id.slice(-6).toUpperCase()}</span>
-                                <span className="text-[13px] font-bold text-zinc-800">₹{activeOrder.total}</span>
+                                <span className="text-xs text-zinc-500 font-mono font-bold">#{activeOrder.orderNumber || activeOrder._id.slice(-6).toUpperCase()}</span>
+                                <span className="text-xl font-extrabold text-zinc-800">₹{(activeOrder.total * 1.05).toFixed(2)}</span>
                               </div>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation(); // Avoid opening the order inspector
-                                  setOrderingTable(table);
-                                  setAdminCart([]);
-                                  setExpandedCategory(null);
-                                  setSelectedOrderId(null);
-                                }}
-                                className="w-full py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-[9px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1 shadow-sm mt-1"
-                              >
-                                <Plus size={10} strokeWidth={2.5} />
-                                <span>Add Item</span>
-                              </button>
+                              <div className="flex items-center gap-2 mt-1 w-full">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation(); // Avoid opening the order inspector
+                                    printKOT(activeOrder);
+                                  }}
+                                  className="flex-1 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-850 text-white text-[11px] font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                                >
+                                  <Printer size={13} strokeWidth={2.5} />
+                                  <span>KOT</span>
+                                </button>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation(); // Avoid opening the order inspector
+                                    printBill(activeOrder);
+                                  }}
+                                  className="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/10"
+                                >
+                                  <Printer size={13} strokeWidth={2.5} />
+                                  <span>Bill</span>
+                                </button>
+                              </div>
                             </div>
-                          ) : (
-                            <div className="flex justify-between items-center text-[10px] text-zinc-400 font-medium">
-                              <span>Available</span>
-                              <span className="text-[10px] font-semibold text-zinc-500">{table.seatingCapacity} Seats</span>
-                            </div>
-                          )}
-                        </div>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
@@ -1178,40 +1213,40 @@ export default function AdminOrdersPage() {
               <div className="flex flex-col h-full justify-between overflow-hidden">
                 
                 {/* ─── Fixed Header ─── */}
-                <div className="shrink-0 mb-4">
-                  <button 
-                    className="text-zinc-500 hover:text-zinc-800 text-[9px] uppercase tracking-widest font-black mb-4 flex items-center gap-1.5 transition-all"
-                    onClick={() => { setOrderingTable(null); setAdminCart([]); }}
-                  >
-                    ← Cancel Selection
-                  </button>
-
+                <div className="shrink-0 mb-5">
                   <div className="flex justify-between items-center pb-4 border-b border-zinc-200">
                     <div>
-                      <h2 className="text-xl font-bold uppercase tracking-wide text-[var(--admin-text-primary)]">
+                      <h2 className="text-3xl font-black uppercase tracking-wider text-[var(--admin-text-primary)]">
                         {formatTableDisplay(cachedOrderingTable.tableNumber)}
                       </h2>
                     </div>
+                    <button 
+                      onClick={() => { setOrderingTable(null); setAdminCart([]); }}
+                      className="flex items-center justify-center w-10 h-10 rounded-xl border border-red-500 bg-red-50 hover:bg-red-500 hover:text-white text-red-500 transition-all duration-200 shadow-sm"
+                      title="Cancel Selection"
+                    >
+                      <X size={20} />
+                    </button>
                   </div>
                 </div>
 
                 {/* ─── Menu Search Bar ─── */}
-                <div className="shrink-0 mb-4">
+                <div className="shrink-0 mb-5">
                   <div className="relative">
-                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
+                    <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
                     <input
                       type="text"
                       placeholder="Search menu items..."
                       value={menuSearchTerm}
                       onChange={(e) => setMenuSearchTerm(e.target.value)}
-                      className="w-full bg-zinc-50 border border-zinc-200 rounded-xl pl-9 pr-9 py-2.5 text-xs focus:outline-none focus:border-zinc-400 focus:bg-white transition-all text-zinc-800 placeholder-zinc-400 shadow-sm font-medium tracking-wide"
+                      className="w-full bg-zinc-50 border border-zinc-200 rounded-xl pl-11 pr-11 py-3 text-sm focus:outline-none focus:border-zinc-450 focus:bg-white transition-all text-zinc-800 placeholder-zinc-400 shadow-sm font-extrabold tracking-wide"
                     />
                     {menuSearchTerm && (
                       <button
                         onClick={() => setMenuSearchTerm('')}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 transition-colors"
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 transition-colors"
                       >
-                        <X size={14} />
+                        <X size={18} />
                       </button>
                     )}
                   </div>
@@ -1234,48 +1269,48 @@ export default function AdminOrdersPage() {
                             <div 
                               key={item._id} 
                               onClick={() => handleAddToCart(item)}
-                              className={`p-3.5 flex items-center justify-between gap-4 transition-all cursor-pointer ${
+                              className={`p-4 flex items-center justify-between gap-4 transition-all cursor-pointer ${
                                 cartItem 
-                                  ? 'bg-emerald-50/20 hover:bg-emerald-50/30 border-l-2 border-l-emerald-500' 
-                                  : 'hover:bg-zinc-50/50 border-l-2 border-l-transparent'
+                                  ? 'bg-emerald-50/20 hover:bg-emerald-50/30 border-l-4 border-l-emerald-500' 
+                                  : 'hover:bg-zinc-50/50 border-l-4 border-l-transparent'
                               }`}
                             >
                               <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-[12px] font-bold text-zinc-800 uppercase tracking-tight block truncate">
+                                <div className="flex items-center gap-2.5">
+                                  <span className="text-[17px] font-black text-zinc-900 uppercase tracking-tight block truncate">
                                     {item.name}
                                   </span>
-                                  <span className="text-[7.5px] bg-zinc-100 text-zinc-500 px-1.5 py-0.5 rounded font-semibold uppercase tracking-wider shrink-0">
+                                  <span className="text-[10px] bg-zinc-100 text-zinc-650 px-2 py-0.5 rounded font-black uppercase tracking-wider shrink-0">
                                     {item.category}
                                   </span>
                                 </div>
-                                {item.description && (
-                                  <p className="text-[9.5px] text-zinc-500 line-clamp-2 mt-0.5 font-normal leading-relaxed">
-                                    {item.description}
-                                  </p>
-                                )}
                               </div>
 
-                              <div className="flex items-center gap-3.5 shrink-0 select-none" onClick={(e) => e.stopPropagation()}>
-                                <span className="text-[11.5px] font-mono font-bold text-zinc-900">
-                                  ₹{item.price}
-                                </span>
+                              <div className="flex items-center gap-4 shrink-0 select-none" onClick={(e) => e.stopPropagation()}>
+                                <div className="text-right">
+                                  <span className="text-[16px] font-mono font-black text-zinc-950 block">
+                                    ₹{(item.price * 1.05).toFixed(2)}
+                                  </span>
+                                  <span className="text-[9px] text-zinc-500 font-bold block uppercase tracking-wide">
+                                    Real: ₹{item.price}
+                                  </span>
+                                </div>
                                 
                                 {cartItem ? (
-                                  <div className="flex items-center gap-1 bg-zinc-900 text-white rounded-lg p-0.5 shadow-md">
+                                  <div className="flex items-center gap-1.5 bg-zinc-900 text-white rounded-xl p-1 shadow-md">
                                     <button
                                       onClick={() => handleUpdateQuantity(item._id, -1)}
-                                      className="w-5 h-5 rounded-md hover:bg-zinc-850 text-white font-bold text-xs flex items-center justify-center transition-all"
+                                      className="w-7 h-7 rounded-lg hover:bg-zinc-800 text-white font-extrabold text-sm flex items-center justify-center transition-all"
                                       title="Reduce"
                                     >
                                       -
                                     </button>
-                                    <span className="px-1.5 text-[9.5px] font-black tracking-wide">
+                                    <span className="px-2 text-[13px] font-black tracking-wide">
                                       {cartItem.quantity}
                                     </span>
                                     <button
                                       onClick={() => handleAddToCart(item)}
-                                      className="w-5 h-5 rounded-md hover:bg-zinc-850 text-white font-bold text-xs flex items-center justify-center transition-all"
+                                      className="w-7 h-7 rounded-lg hover:bg-zinc-800 text-white font-extrabold text-sm flex items-center justify-center transition-all"
                                       title="Add more"
                                     >
                                       +
@@ -1284,7 +1319,7 @@ export default function AdminOrdersPage() {
                                 ) : (
                                   <button
                                     onClick={() => handleAddToCart(item)}
-                                    className="px-3 py-1 rounded-lg border border-zinc-250 hover:border-zinc-800 text-zinc-700 hover:text-zinc-900 text-[10px] font-bold uppercase tracking-wider transition-all bg-white hover:bg-zinc-50 shadow-sm"
+                                    className="px-4.5 py-2 rounded-xl border-2 border-zinc-900 hover:bg-zinc-900 hover:text-white text-zinc-900 text-[12px] font-black uppercase tracking-widest transition-all bg-white shadow-sm"
                                   >
                                     Add
                                   </button>
@@ -1316,19 +1351,19 @@ export default function AdminOrdersPage() {
                           <div key={cat._id} className="border border-zinc-150 rounded-xl overflow-hidden bg-white shadow-sm transition-all duration-200">
                             <button
                               onClick={() => setExpandedCategory(isExpanded ? null : cat.name)}
-                              className={`w-full px-4 py-3 flex items-center justify-between text-left transition-all ${
+                              className={`w-full px-5 py-4 flex items-center justify-between text-left transition-all ${
                                 isExpanded 
                                   ? 'bg-zinc-50/60 border-b border-zinc-150 border-l-4 border-l-zinc-900' 
                                   : 'hover:bg-zinc-50/40 border-l-4 border-l-transparent'
                               }`}
                             >
                               <div className="flex items-center gap-2.5">
-                                <span className="text-[12px] font-extrabold text-zinc-800 uppercase tracking-wider">{cat.name}</span>
-                                <span className="text-[9px] bg-zinc-100 text-zinc-650 px-2 py-0.5 rounded-full font-bold">
+                                <span className="text-[16px] font-black text-zinc-900 uppercase tracking-wider">{cat.name}</span>
+                                <span className="text-[12px] bg-zinc-100 text-zinc-650 px-3 py-1 rounded-full font-black">
                                   {categoryItems.length} {categoryItems.length === 1 ? 'item' : 'items'}
                                 </span>
                               </div>
-                              <span className="text-zinc-400 text-xs transition-transform duration-200">
+                              <span className="text-zinc-500 text-sm font-bold transition-transform duration-200">
                                 {isExpanded ? '▲' : '▼'}
                               </span>
                             </button>
@@ -1341,45 +1376,45 @@ export default function AdminOrdersPage() {
                                     <div 
                                       key={item._id} 
                                       onClick={() => handleAddToCart(item)}
-                                      className={`p-3.5 flex items-center justify-between gap-4 transition-all cursor-pointer ${
+                                      className={`p-4 flex items-center justify-between gap-4 transition-all cursor-pointer ${
                                         cartItem 
-                                          ? 'bg-emerald-50/20 hover:bg-emerald-50/30 border-l-2 border-l-emerald-500' 
-                                          : 'hover:bg-zinc-50/50 border-l-2 border-l-transparent'
+                                          ? 'bg-emerald-50/20 hover:bg-emerald-50/30 border-l-4 border-l-emerald-500' 
+                                          : 'hover:bg-zinc-50/50 border-l-4 border-l-transparent'
                                       }`}
                                     >
                                       <div className="min-w-0 flex-1">
-                                        <div className="flex items-center gap-2">
-                                          <span className="text-[12px] font-bold text-zinc-800 uppercase tracking-tight block truncate">
+                                        <div className="flex items-center gap-2.5">
+                                          <span className="text-[16px] font-extrabold text-zinc-900 uppercase tracking-tight block truncate">
                                             {item.name}
                                           </span>
                                         </div>
-                                        {item.description && (
-                                          <p className="text-[9.5px] text-zinc-500 line-clamp-2 mt-0.5 font-normal leading-relaxed">
-                                            {item.description}
-                                          </p>
-                                        )}
                                       </div>
 
-                                      <div className="flex items-center gap-3.5 shrink-0 select-none" onClick={(e) => e.stopPropagation()}>
-                                        <span className="text-[11.5px] font-mono font-bold text-zinc-900">
-                                          ₹{item.price}
-                                        </span>
+                                      <div className="flex items-center gap-4 shrink-0 select-none" onClick={(e) => e.stopPropagation()}>
+                                        <div className="text-right">
+                                          <span className="text-[16px] font-mono font-black text-zinc-950 block">
+                                            ₹{(item.price * 1.05).toFixed(2)}
+                                          </span>
+                                          <span className="text-[9px] text-zinc-500 font-bold block uppercase tracking-wide">
+                                            Real: ₹{item.price}
+                                          </span>
+                                        </div>
                                         
                                         {cartItem ? (
-                                          <div className="flex items-center gap-1 bg-zinc-900 text-white rounded-lg p-0.5 shadow-md">
+                                          <div className="flex items-center gap-1.5 bg-zinc-900 text-white rounded-xl p-1 shadow-md">
                                             <button
                                               onClick={() => handleUpdateQuantity(item._id, -1)}
-                                              className="w-5 h-5 rounded-md hover:bg-zinc-850 text-white font-bold text-xs flex items-center justify-center transition-all"
+                                              className="w-7 h-7 rounded-lg hover:bg-zinc-800 text-white font-extrabold text-sm flex items-center justify-center transition-all"
                                               title="Reduce"
                                             >
                                               -
                                             </button>
-                                            <span className="px-1.5 text-[9.5px] font-black tracking-wide">
+                                            <span className="px-2 text-[13px] font-black tracking-wide">
                                               {cartItem.quantity}
                                             </span>
                                             <button
                                               onClick={() => handleAddToCart(item)}
-                                              className="w-5 h-5 rounded-md hover:bg-zinc-850 text-white font-bold text-xs flex items-center justify-center transition-all"
+                                              className="w-7 h-7 rounded-lg hover:bg-zinc-800 text-white font-extrabold text-sm flex items-center justify-center transition-all"
                                               title="Add more"
                                             >
                                               +
@@ -1388,7 +1423,7 @@ export default function AdminOrdersPage() {
                                         ) : (
                                           <button
                                             onClick={() => handleAddToCart(item)}
-                                            className="px-3 py-1 rounded-lg border border-zinc-250 hover:border-zinc-800 text-zinc-700 hover:text-zinc-900 text-[10px] font-bold uppercase tracking-wider transition-all bg-white hover:bg-zinc-50 shadow-sm"
+                                            className="px-4.5 py-2.5 rounded-xl border-2 border-zinc-900 hover:bg-zinc-900 hover:text-white text-zinc-900 text-[12px] font-black uppercase tracking-widest transition-all bg-white shadow-sm"
                                           >
                                             Add
                                           </button>
@@ -1413,48 +1448,94 @@ export default function AdminOrdersPage() {
 
                 {/* ─── Fixed Footer ─── */}
                 {adminCart.length > 0 && (
-                  <div className="shrink-0 pt-4 border-t border-zinc-200 bg-[var(--admin-bg-surface)] space-y-4">
-                    {/* Horizontal Items Review Queue */}
-                    <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
-                      {adminCart.map(item => (
-                        <div key={item.menuItemId} className="flex items-center gap-1.5 bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-1 shrink-0">
-                          <span className="text-[9px] font-bold text-zinc-700 truncate max-w-[80px]">
-                            {item.name}
-                          </span>
-                          <span className="text-[8px] bg-zinc-900 text-white px-1.5 py-0.5 rounded font-bold">
-                            {item.quantity}x
-                          </span>
+                  <div className="shrink-0 pt-4 border-t border-zinc-200 bg-[var(--admin-bg-surface)]">
+
+                    {/* Collapsible Tax Breakdown Details */}
+                    {showTaxDetails && (
+                      <div className="border-2 border-zinc-200 bg-zinc-50/50 rounded-xl p-4.5 space-y-3.5 text-xs shadow-sm animate-[slideDown_0.2s_ease-out]">
+                        <div className="flex justify-between items-center text-sm text-zinc-500">
+                          <span className="font-bold">Items Selected</span>
+                          <span className="font-black text-[var(--admin-text-primary)]">{adminCart.reduce((sum, i) => sum + i.quantity, 0)} items</span>
                         </div>
-                      ))}
-                    </div>
-
-                    <div className="flex justify-between items-center">
-                      <div>
-                        <span className="text-[8px] text-zinc-500 uppercase tracking-widest font-bold">Total Items</span>
-                        <p className="text-xs font-bold text-[var(--admin-text-primary)] mt-0.5">{adminCart.reduce((sum, i) => sum + i.quantity, 0)} Items Selected</p>
+                        <div className="flex justify-between items-center text-sm text-zinc-500">
+                          <span className="font-bold">Subtotal (Base Price)</span>
+                          <span className="font-black text-[var(--admin-text-primary)]">₹{adminCart.reduce((sum, i) => sum + i.price * i.quantity, 0).toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between items-center text-sm text-zinc-500">
+                          <span className="font-bold">CGST (2.5%)</span>
+                          <span className="font-black text-[var(--admin-text-primary)]">₹{(adminCart.reduce((sum, i) => sum + i.price * i.quantity, 0) * 0.025).toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between items-center text-sm text-zinc-500">
+                          <span className="font-bold">SGST (2.5%)</span>
+                          <span className="font-black text-[var(--admin-text-primary)]">₹{(adminCart.reduce((sum, i) => sum + i.price * i.quantity, 0) * 0.025).toFixed(2)}</span>
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <span className="text-[8px] text-zinc-500 uppercase tracking-widest font-bold">Subtotal Amount</span>
-                        <p className="text-lg font-black text-[var(--admin-text-primary)] mt-0.5">₹{adminCart.reduce((sum, i) => sum + i.price * i.quantity, 0)}</p>
+                    )}
+
+                    {/* Single-line Primary Action Flex Bar */}
+                    <div className="flex items-stretch justify-between gap-4">
+                      {/* Horizontal Items Review Queue inside the same flex (Takes 60% width) */}
+                      <div className="w-[60%] flex gap-2 overflow-x-auto px-4 bg-zinc-55 border border-zinc-200 rounded-xl items-center scrollbar-none select-none min-w-0">
+                        {adminCart.map(item => (
+                          <div key={item.menuItemId} className="flex items-center gap-2 bg-white border border-zinc-250 rounded-lg px-2.5 py-1.5 shrink-0 shadow-sm">
+                            <span className="text-[11px] font-black text-zinc-850 truncate max-w-[100px]">
+                              {item.name}
+                            </span>
+                            <span className="text-[9px] bg-zinc-900 text-white px-1.5 py-0.5 rounded font-black">
+                              {item.quantity}x
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Controls Sub-flex Container (Takes 40% width) */}
+                      <div className="w-[40%] flex items-stretch gap-4">
+                        <button
+                          onClick={() => handlePlaceAdminOrder(false)}
+                          disabled={updatingId === 'place-order'}
+                          className="flex-1 py-4 bg-zinc-900 hover:bg-zinc-800 text-white text-[13px] font-black uppercase tracking-widest rounded-xl transition-all shadow-lg flex items-center justify-center gap-2"
+                        >
+                          {updatingId === 'place-order' ? (
+                            <div className="w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin"></div>
+                          ) : (
+                            <Plus size={18} strokeWidth={2.5} />
+                          )}
+                          <span>
+                            {cachedOrderingTable && activeOrderByTable(cachedOrderingTable.tableNumber)
+                              ? 'Add'
+                              : 'Place'}
+                          </span>
+                        </button>
+
+                        <button
+                          onClick={() => handlePlaceAdminOrder(true)}
+                          disabled={updatingId === 'place-order'}
+                          className="flex-1 py-4 bg-emerald-600 hover:bg-emerald-500 text-white text-[13px] font-black uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-emerald-600/10 flex items-center justify-center gap-2"
+                        >
+                          {updatingId === 'place-order' ? (
+                            <div className="w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin"></div>
+                          ) : (
+                            <Printer size={18} strokeWidth={2.5} />
+                          )}
+                          <span>
+                            KOT
+                          </span>
+                        </button>
+
+                        <div 
+                          onClick={() => setShowTaxDetails(!showTaxDetails)}
+                          className="flex-1 flex items-center justify-between cursor-pointer py-4 px-4 bg-zinc-55 border border-zinc-200 rounded-xl transition-all select-none shadow-sm"
+                        >
+                          <div className="text-left">
+                            <span className="text-[9px] text-zinc-500 uppercase tracking-widest font-black block">Total</span>
+                            <span className="text-[13px] font-black text-[var(--admin-text-primary)] font-mono block">
+                              ₹{(adminCart.reduce((sum, i) => sum + i.price * i.quantity, 0) * 1.05).toFixed(2)}
+                            </span>
+                          </div>
+                          {showTaxDetails ? <ChevronDown size={14} className="text-zinc-500 shrink-0" /> : <ChevronUp size={14} className="text-zinc-500 shrink-0" />}
+                        </div>
                       </div>
                     </div>
-
-                    <button
-                      onClick={handlePlaceAdminOrder}
-                      disabled={updatingId === 'place-order'}
-                      className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-emerald-600/10 flex items-center justify-center gap-2"
-                    >
-                      {updatingId === 'place-order' ? (
-                        <div className="w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin"></div>
-                      ) : (
-                        <Plus size={14} strokeWidth={2.5} />
-                      )}
-                      <span>
-                        {cachedOrderingTable && activeOrderByTable(cachedOrderingTable.tableNumber)
-                          ? 'Add to Existing Order'
-                          : 'Continue & Place Order'}
-                      </span>
-                    </button>
                   </div>
                 )}
 
@@ -1490,36 +1571,36 @@ export default function AdminOrdersPage() {
                   {/* Back to tables HUD & Visual Close button */}
                   <div className="flex justify-between items-center mb-4">
                     <button 
-                      className="py-1.5 px-3 rounded-lg bg-[var(--admin-bg-void)] border border-[var(--admin-border)] hover:bg-zinc-200 text-zinc-600 hover:text-zinc-900 text-[9px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all"
+                      className="py-2.5 px-4 rounded-lg bg-[var(--admin-bg-void)] border border-[var(--admin-border)] hover:bg-red-200 text-red-650 hover:text-red-900 text-xs font-black uppercase tracking-wider flex items-center gap-2 transition-all shadow-sm"
                       onClick={() => setSelectedOrderId(null)}
                     >
                       ← Back to Seating Grid
                     </button>
                     <button 
-                      className="p-2 rounded-lg bg-[var(--admin-bg-void)] border border-[var(--admin-border)] hover:bg-zinc-200 text-zinc-500 hover:text-zinc-900 transition-all flex items-center justify-center"
+                      className="p-2.5 rounded-lg bg-[var(--admin-bg-void)] border border-[var(--admin-border)] hover:bg-red-200 text-red-600 hover:text-red-900 transition-all flex items-center justify-center shadow-sm"
                       onClick={() => setSelectedOrderId(null)}
                       title="Close Inspector"
                     >
-                      <X size={14} />
+                      <X size={18} strokeWidth={3} />
                     </button>
                   </div>
 
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-[var(--admin-border)]">
                     <div>
                       <div className="flex items-center gap-3">
-                        <h2 className="text-xl font-bold uppercase tracking-wide text-[var(--admin-text-primary)]">
+                        <h2 className="text-3xl font-black uppercase tracking-wide text-[var(--admin-text-primary)]">
                           {formatTableDisplay(cachedOrder.tableId)}
                         </h2>
-                        <span className="bg-zinc-100 border border-zinc-200 text-zinc-600 text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-md shadow-sm">
+                        <span className="bg-zinc-100 border border-zinc-200 text-zinc-700 text-xs font-black uppercase tracking-widest px-3 py-1.5 rounded-md shadow-sm">
                           #{cachedOrder.orderNumber || cachedOrder._id.slice(-6).toUpperCase()}
                         </span>
                       </div>
-                      <p className="text-[10px] text-zinc-500 mt-1 uppercase tracking-widest">
+                      <p className="text-xs font-black text-zinc-500 mt-1.5 uppercase tracking-widest">
                         Received at {new Date(cachedOrder.createdAt).toLocaleTimeString()}
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                    <div className="flex items-center gap-2.5 w-full sm:w-auto">
                       {cachedOrder.status !== "completed" && cachedOrder.status !== "cancelled" && (
                         <button 
                           onClick={() => {
@@ -1531,26 +1612,26 @@ export default function AdminOrdersPage() {
                               setSelectedOrderId(null);
                             }
                           }}
-                          className="flex-1 sm:flex-none py-1.5 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-all text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-1 shadow-md shadow-emerald-600/10"
+                          className="flex-1 sm:flex-none py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition-all text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-emerald-600/10"
                         >
-                          <Plus size={11} strokeWidth={2.5} />
+                          <Plus size={14} strokeWidth={3} />
                           <span>Add Item</span>
                         </button>
                       )}
                       
                       <button 
                         onClick={() => printKOT(cachedOrder)}
-                        className="flex-1 sm:flex-none py-1.5 px-3.5 rounded-lg bg-white border border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 transition-all text-[10px] font-semibold uppercase tracking-wider text-zinc-700 flex items-center justify-center gap-1.5 shadow-sm"
+                        className="flex-1 sm:flex-none py-3 px-6 rounded-xl bg-white border border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 transition-all text-sm font-black uppercase tracking-wider text-zinc-755 flex items-center justify-center gap-2 shadow-sm"
                       >
-                        <Printer size={11} className="text-zinc-500" />
+                        <Printer size={16} strokeWidth={2.5} className="text-zinc-500" />
                         <span>KOT</span>
                       </button>
                       
                       <button 
                         onClick={() => printBill(cachedOrder)}
-                        className="flex-1 sm:flex-none py-1.5 px-3.5 rounded-lg bg-white border border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 transition-all text-[10px] font-semibold uppercase tracking-wider text-zinc-700 flex items-center justify-center gap-1.5 shadow-sm"
+                        className="flex-1 sm:flex-none py-3 px-6 rounded-xl bg-white border border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 transition-all text-sm font-black uppercase tracking-wider text-zinc-755 flex items-center justify-center gap-2 shadow-sm"
                       >
-                        <Printer size={11} className="text-zinc-500" />
+                        <Printer size={16} strokeWidth={2.5} className="text-zinc-500" />
                         <span>Invoice</span>
                       </button>
                     </div>
@@ -1562,10 +1643,10 @@ export default function AdminOrdersPage() {
                   {/* Order Cancelled Red HUD Banner */}
                   {cachedOrder.status === "cancelled" && (
                     <div className="p-4 rounded-xl bg-red-50/50 border border-red-200 text-red-700 flex items-start gap-3 shadow-sm">
-                      <AlertTriangle size={15} className="mt-0.5 shrink-0 text-red-600" />
+                      <AlertTriangle size={18} strokeWidth={2.5} className="mt-0.5 shrink-0 text-red-600" />
                       <div>
-                        <p className="text-[9px] font-bold uppercase tracking-widest mb-0.5">ORDER HAS BEEN CANCELLED</p>
-                        <p className="text-[10px] font-medium leading-relaxed">This ticket has been marked cancelled. No further kitchen actions are required. Inform customer to talk to Frontdesk.</p>
+                        <p className="text-xs font-black uppercase tracking-widest mb-0.5">ORDER HAS BEEN CANCELLED</p>
+                        <p className="text-xs font-black leading-relaxed">This ticket has been marked cancelled. No further kitchen actions are required. Inform customer to talk to Frontdesk.</p>
                       </div>
                     </div>
                   )}
@@ -1578,7 +1659,7 @@ export default function AdminOrdersPage() {
                         <div 
                           className="stepper-line-fill" 
                           style={{ 
-                            width: `calc(${(getTimelineIndex(cachedOrder.status) / 3) * 100}% - ${(getTimelineIndex(cachedOrder.status) / 3) * 32}px)` 
+                            width: `calc(${(getTimelineIndex(cachedOrder.status) / 3) * 100}% - ${(getTimelineIndex(cachedOrder.status) / 3) * 44}px)` 
                           }}
                         ></div>
                         
@@ -1595,9 +1676,9 @@ export default function AdminOrdersPage() {
                           return (
                             <div key={idx} className="flex flex-col items-center relative z-10 w-24">
                               <div className={`step-node ${isCompleted ? 'completed' : isActive ? 'active' : ''}`}>
-                                {isCompleted ? <Check size={14} /> : <span className="text-[10px] font-bold">{idx + 1}</span>}
+                                {isCompleted ? <Check size={18} strokeWidth={3} /> : <span className="text-xs font-black">{idx + 1}</span>}
                               </div>
-                              <span className={`step-label text-[8px] font-bold uppercase tracking-widest mt-2 block ${
+                              <span className={`step-label text-[10px] font-black uppercase tracking-widest mt-2 block ${
                                 isActive ? 'text-zinc-900' : isCompleted ? 'text-zinc-800' : 'text-zinc-400'
                               }`}>
                                 {step.label}
@@ -1612,10 +1693,10 @@ export default function AdminOrdersPage() {
                   {/* Customer Notes / Requests */}
                   {cachedOrder.notes && (
                     <div className="p-4 rounded-xl bg-amber-50 border border-amber-200/60 text-amber-800 flex items-start gap-3 shadow-sm">
-                      <AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-600" />
+                      <AlertTriangle size={18} strokeWidth={2.5} className="mt-0.5 shrink-0 text-amber-600" />
                       <div>
-                        <p className="text-[9px] font-bold uppercase tracking-widest mb-0.5 text-amber-800">Special Preparations Required</p>
-                        <p className="text-[10px] font-semibold leading-relaxed text-zinc-700">"{cachedOrder.notes}"</p>
+                        <p className="text-xs font-black uppercase tracking-widest mb-0.5 text-amber-800">Special Preparations Required</p>
+                        <p className="text-sm font-black leading-relaxed text-zinc-700">"{cachedOrder.notes}"</p>
                       </div>
                     </div>
                   )}
@@ -1623,8 +1704,8 @@ export default function AdminOrdersPage() {
                   {/* KITCHEN CHECKLIST ITEMS */}
                   <div className="space-y-3">
                     <div className="flex justify-between items-center">
-                      <p className="text-[10px] tracking-[0.2em] text-zinc-500 uppercase font-bold">Kitchen Checklist</p>
-                      <span className="text-[9px] text-[var(--admin-text-secondary)] bg-[var(--admin-bg-void)] border border-[var(--admin-border)] px-2 py-0.5 rounded font-bold uppercase tracking-wider">
+                      <p className="text-xs tracking-[0.25em] text-zinc-500 uppercase font-black">Kitchen Checklist</p>
+                      <span className="text-[11px] text-[var(--admin-text-secondary)] bg-[var(--admin-bg-void)] border border-[var(--admin-border)] px-2.5 py-1 rounded font-black uppercase tracking-wider">
                         Interactive
                       </span>
                     </div>
@@ -1642,27 +1723,27 @@ export default function AdminOrdersPage() {
                           >
                             {/* Tactile quantity block acting as checklist toggle */}
                             {isItemChecked ? (
-                              <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-900 flex items-center justify-center shrink-0 text-white font-bold transition-all">
-                                <Check size={14} strokeWidth={3} />
+                              <div className="w-14 h-14 rounded-xl bg-zinc-900 border border-zinc-900 flex items-center justify-center shrink-0 text-white font-bold transition-all">
+                                <Check size={22} strokeWidth={3.5} />
                               </div>
                             ) : (
-                              <div className="w-8 h-8 rounded-lg bg-zinc-50 border border-zinc-200 flex items-center justify-center shrink-0 text-zinc-500 font-bold text-[10px] transition-all shadow-sm">
+                              <div className="w-14 h-14 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-center shrink-0 text-zinc-700 font-black text-sm transition-all shadow-sm">
                                 {item.quantity}x
                               </div>
                             )}
 
                             <div className="flex-1 flex justify-between items-center">
                               <div>
-                                <p className="text-xs font-bold text-[var(--admin-text-primary)] uppercase tracking-tight">
+                                <p className="text-base font-black text-[var(--admin-text-primary)] uppercase tracking-tight">
                                   {item.name}
                                 </p>
-                                <p className="text-[9px] text-zinc-500 font-medium mt-0.5">
+                                <p className="text-xs text-zinc-500 font-black mt-0.5">
                                   ₹{item.price} each
                                 </p>
                               </div>
                               
                               <div className="text-right">
-                                <span className="text-xs font-bold text-[var(--admin-text-primary)] block">
+                                <span className="text-base font-black text-[var(--admin-text-primary)] block">
                                   ₹{item.price * item.quantity}
                                 </span>
                               </div>
@@ -1677,9 +1758,23 @@ export default function AdminOrdersPage() {
                 {/* ─── Fixed POS Action Footer ─── */}
                 <div className="shrink-0 pt-4 border-t border-[var(--admin-border)] bg-[var(--admin-bg-surface)]">
                   {/* Billing totals */}
-                  <div className="flex justify-between items-center pb-4 border-b border-zinc-100">
-                    <span className="text-sm font-bold uppercase tracking-[0.2em] text-[var(--admin-text-primary)]">Total</span>
-                    <span className="text-xl font-bold tracking-tight text-[var(--admin-text-primary)]">₹{cachedOrder.total}</span>
+                  <div className="py-3 space-y-2 border-b border-zinc-100 mb-4">
+                    <div className="flex justify-between items-center text-sm font-extrabold text-zinc-650">
+                      <span>Subtotal (Base Price)</span>
+                      <span className="font-black text-sm font-mono text-[var(--admin-text-primary)]">₹{cachedOrder.total.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-sm font-extrabold text-zinc-650">
+                      <span>CGST (2.5%)</span>
+                      <span className="font-black text-sm font-mono text-[var(--admin-text-primary)]">₹{(cachedOrder.total * 0.025).toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-sm font-extrabold text-zinc-650">
+                      <span>SGST (2.5%)</span>
+                      <span className="font-black text-sm font-mono text-[var(--admin-text-primary)]">₹{(cachedOrder.total * 0.025).toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between items-center pt-2 border-t border-zinc-100 border-dashed">
+                      <span className="text-base font-black uppercase tracking-[0.25em] text-[var(--admin-text-primary)]">Total (with Tax)</span>
+                      <span className="text-2xl font-black font-mono tracking-tight text-[var(--admin-text-primary)]">₹{(cachedOrder.total * 1.05).toFixed(2)}</span>
+                    </div>
                   </div>
 
                   {/* Action Controls Console */}
@@ -1687,12 +1782,12 @@ export default function AdminOrdersPage() {
                     
                     {/* Dynamic payment badge */}
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-[var(--admin-bg-void)] border border-[var(--admin-border)] flex items-center justify-center text-[var(--admin-text-secondary)]">
-                        {cachedOrder.paymentMethod === 'pay-now' ? <Coins size={14} /> : <Receipt size={14} />}
+                      <div className="w-10 h-10 rounded-xl bg-[var(--admin-bg-void)] border border-[var(--admin-border)] flex items-center justify-center text-[var(--admin-text-secondary)] shadow-sm">
+                        {cachedOrder.paymentMethod === 'pay-now' ? <Coins size={18} strokeWidth={2.5} /> : <Receipt size={18} strokeWidth={2.5} />}
                       </div>
                       <div>
-                        <p className="text-[8px] text-zinc-500 uppercase tracking-widest font-bold">Billing Status</p>
-                        <p className="text-[10px] font-bold uppercase text-[var(--admin-text-primary)] tracking-wider mt-0.5">
+                        <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-black">Billing Status</p>
+                        <p className="text-xs font-black uppercase text-[var(--admin-text-primary)] tracking-wider mt-0.5">
                           {cachedOrder.paymentMethod === 'pay-now' ? 'PREPAID ONLINE' : 'PAY TO WAITER'}
                         </p>
                       </div>
@@ -1704,7 +1799,7 @@ export default function AdminOrdersPage() {
                         <button
                           onClick={() => updateStatus(cachedOrder._id, "cancelled")}
                           disabled={updatingId === cachedOrder._id}
-                          className="py-2.5 px-5 rounded-xl font-bold uppercase tracking-wider text-xs border border-red-500/30 text-red-500 hover:bg-red-50/10 transition-all flex items-center justify-center gap-2"
+                          className="py-4 px-8 rounded-xl font-black uppercase tracking-widest text-sm border border-red-500/30 text-red-500 hover:bg-red-50/10 transition-all flex items-center justify-center gap-2"
                         >
                           <span>Cancel Order</span>
                         </button>
@@ -1714,14 +1809,14 @@ export default function AdminOrdersPage() {
                         <button
                           onClick={() => updateStatus(cachedOrder._id, getNextStatusInfo(cachedOrder.status).status)}
                           disabled={updatingId === cachedOrder._id}
-                          className={`py-2.5 px-5 rounded-xl font-bold uppercase tracking-wider text-xs shadow-lg transition-all flex items-center justify-center gap-2 ${
+                          className={`py-4 px-8 rounded-xl font-black uppercase tracking-widest text-sm shadow-lg transition-all flex items-center justify-center gap-2 ${
                             getNextStatusInfo(cachedOrder.status).color
                           }`}
                         >
                           {updatingId === cachedOrder._id ? (
-                            <div className="w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin"></div>
+                            <div className="w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin"></div>
                           ) : (
-                            getNextStatusInfo(cachedOrder.status).status === 'preparing' ? <ChefHat size={14} /> : <CheckCircle2 size={14} />
+                            getNextStatusInfo(cachedOrder.status).status === 'preparing' ? <ChefHat size={18} strokeWidth={2.5} /> : <CheckCircle2 size={18} strokeWidth={2.5} />
                           )}
                           <span>{getNextStatusInfo(cachedOrder.status).label}</span>
                         </button>

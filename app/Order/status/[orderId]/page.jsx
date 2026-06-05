@@ -198,14 +198,28 @@ export default function OrderStatusPage({ params }) {
             ))}
           </div>
           <div className="bill-divider" />
-          <div className="bill-total-row">
-            <span>Total</span>
-            <span className="bill-total-amount">₹{order.total}</span>
+          <div className="bill-total-row" style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#a1a1aa' }}>
+              <span>Subtotal (Real Price)</span>
+              <span>₹{order.total.toFixed(2)}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#a1a1aa' }}>
+              <span>CGST (2.5%)</span>
+              <span>₹{(order.total * 0.025).toFixed(2)}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#a1a1aa' }}>
+              <span>SGST (2.5%)</span>
+              <span>₹{(order.total * 0.025).toFixed(2)}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.95rem', fontWeight: 'bold', borderTop: '1px dashed rgba(255,255,255,0.1)', paddingTop: '0.5rem', color: '#ffffff' }}>
+              <span>Total Paid (with Tax)</span>
+              <span className="bill-total-amount">₹{(order.total * 1.05).toFixed(2)}</span>
+            </div>
           </div>
           {order.paymentMethod && (
-            <div className="bill-payment-row">
+            <div className="bill-payment-row" style={{ marginTop: '0.5rem' }}>
               <span>Payment</span>
-              <span>{order.paymentMethod === 'pay-counter' ? 'Pay at Counter' : 'Pay at Table'}</span>
+              <span>{order.paymentMethod === 'pay-counter' ? 'Pay at Counter' : order.paymentMethod === 'pay-table' ? 'Pay at Table' : 'Pay Online'}</span>
             </div>
           )}
           {order.notes && (

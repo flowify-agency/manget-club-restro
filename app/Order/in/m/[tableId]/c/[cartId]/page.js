@@ -381,8 +381,12 @@ export default function CartPage() {
   }, []);
 
   const subtotal = cartTotal + customizationTotal;
-  const depositToUse = couponApplied ? Math.min(subtotal + tipAmount, depositBalance) : 0;
-  const finalTotal = Math.max(0, subtotal + tipAmount - depositToUse);
+  const cgst = Math.round((subtotal * 0.025) * 100) / 100;
+  const sgst = Math.round((subtotal * 0.025) * 100) / 100;
+  const taxAmount = cgst + sgst;
+  const totalWithTax = subtotal + taxAmount;
+  const depositToUse = couponApplied ? Math.min(totalWithTax + tipAmount, depositBalance) : 0;
+  const finalTotal = Math.max(0, totalWithTax + tipAmount - depositToUse);
 
   // Check if user already has credit from localStorage
   const hasStoredCredit = false;
@@ -573,7 +577,7 @@ export default function CartPage() {
         quantity: item.quantity,
         image: item.image
       })),
-      total: finalTotal,
+      total: subtotal,
       paymentMethod,
       notes: orderNotes,
       customerPhone: phoneForDeposit,
@@ -900,7 +904,7 @@ export default function CartPage() {
                 quantity: item.quantity,
                 image: item.image
               })),
-              total: finalTotal,
+              total: subtotal,
               paymentMethod: 'pay-now',
               notes: notes || `Payment: ${response.razorpay_payment_id}`,
               customerSessionId: sessionId,
@@ -954,7 +958,7 @@ export default function CartPage() {
           quantity: item.quantity,
           image: item.image
         })),
-        total: finalTotal,
+        total: subtotal,
         paymentMethod,
         notes: notes || "",
         customerSessionId: sessionId,
@@ -1527,6 +1531,20 @@ export default function CartPage() {
                     <span className="text-black font-medium flex items-baseline gap-0.5">
                       <span>₹</span>
                       <OdometerNumber value={(cartTotal || 0).toFixed(0)} />
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-zinc-500">
+                    <span className="text-zinc-500">CGST (2.5%)</span>
+                    <span className="text-black font-medium flex items-baseline gap-0.5">
+                      <span>₹</span>
+                      <span>{cgst.toFixed(2)}</span>
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-zinc-500">
+                    <span className="text-zinc-500">SGST (2.5%)</span>
+                    <span className="text-black font-medium flex items-baseline gap-0.5">
+                      <span>₹</span>
+                      <span>{sgst.toFixed(2)}</span>
                     </span>
                   </div>
                   {customizationTotal > 0 && (

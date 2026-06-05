@@ -18,7 +18,8 @@ import {
   Package,
   MoreHorizontal,
   X,
-  MessageSquare
+  MessageSquare,
+  Ticket
 } from 'lucide-react';
 import './Admin.css';
 
@@ -44,6 +45,7 @@ export default function AdminLayout({ children }) {
   // Overflow items (shown in "More" drawer)
   const overflowNav = [
     { label: 'Events', href: '/admin/events', icon: CalendarSearch },
+    { label: 'Tickets', href: '/admin/tickets', icon: Ticket },
     { label: 'Reservations', href: '/admin/reservations', icon: BookMarked },
     { label: 'Product Insights', href: '/admin/analytics', icon: LayoutDashboard },
     { label: 'WhatsApp', href: '/admin/whatsapp', icon: MessageSquare },
@@ -70,6 +72,7 @@ export default function AdminLayout({ children }) {
       title: 'Logistics',
       items: [
         { label: 'Events', href: '/admin/events', icon: CalendarSearch },
+        { label: 'Tickets', href: '/admin/tickets', icon: Ticket },
         { label: 'Reservations', href: '/admin/reservations', icon: BookMarked },
       ]
     },
@@ -211,7 +214,8 @@ export default function AdminLayout({ children }) {
       <nav className="admin-sidebar admin-sidebar-desktop">
         <div className="admin-brand">
           <span className="londrina-shadow-regular tracking-widest block admin-brand-logo">
-            MAGNET
+            <span className="logo-short text-black">M</span>
+            <span className="logo-full text-black">MAGNET</span>
           </span>
         </div>
         

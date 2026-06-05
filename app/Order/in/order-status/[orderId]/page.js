@@ -376,8 +376,16 @@ export default function OrderStatusPage() {
 
           <div className="mt-8 pt-6 border-t border-zinc-100 space-y-3">
             <div className="flex justify-between items-center text-zinc-500 text-xs">
-              <p>Subtotal</p>
-              <p>₹{order.total}</p>
+              <p>Subtotal (Real Price)</p>
+              <p>₹{order.total.toFixed(2)}</p>
+            </div>
+            <div className="flex justify-between items-center text-zinc-500 text-xs">
+              <p>CGST (2.5%)</p>
+              <p>₹{(order.total * 0.025).toFixed(2)}</p>
+            </div>
+            <div className="flex justify-between items-center text-zinc-500 text-xs">
+              <p>SGST (2.5%)</p>
+              <p>₹{(order.total * 0.025).toFixed(2)}</p>
             </div>
             {order.notes && (
               <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-100 italic">
@@ -387,9 +395,9 @@ export default function OrderStatusPage() {
                 </p>
               </div>
             )}
-            <div className="flex justify-between items-center pt-2">
-              <p className="text-sm font-bold uppercase tracking-widest">Total Paid</p>
-              <p className="text-xl font-bold tracking-tighter">₹{order.total}</p>
+            <div className="flex justify-between items-center pt-2 border-t border-zinc-100 border-dashed">
+              <p className="text-sm font-bold uppercase tracking-widest">Total Paid (with Tax)</p>
+              <p className="text-xl font-bold tracking-tighter">₹{(order.total * 1.05).toFixed(2)}</p>
             </div>
           </div>
         </div>

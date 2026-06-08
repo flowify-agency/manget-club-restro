@@ -48,6 +48,7 @@ export default function AdminLayout({ children }) {
     { label: 'Tickets', href: '/admin/tickets', icon: Ticket },
     { label: 'Reservations', href: '/admin/reservations', icon: BookMarked },
     { label: 'Product Insights', href: '/admin/analytics', icon: LayoutDashboard },
+    { label: 'Staff Mgmt', href: '/admin/staff', icon: Users },
     { label: 'WhatsApp', href: '/admin/whatsapp', icon: MessageSquare },
   ];
 
@@ -65,6 +66,7 @@ export default function AdminLayout({ children }) {
       items: [
         { label: 'Menu Mgmt', href: '/admin/menu', icon: Logs },
         { label: 'Raw Items', href: '/admin/raw-items', icon: ListChevronsUpDown },
+        { label: 'Staff Mgmt', href: '/admin/staff', icon: Users },
         { label: 'Product Insights', href: '/admin/analytics', icon: LayoutDashboard },
       ]
     },

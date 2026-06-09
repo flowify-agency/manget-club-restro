@@ -31,7 +31,7 @@ export default function Page() {
             <WhatIsMagnetSection />
             <FeaturedDishesSection />
             <FeaturesSection />
-            <AmbianceGallery />
+            {/* <AmbianceGallery /> */}
             <ReviewsSection />
 
             {/* SEO Content Section */}

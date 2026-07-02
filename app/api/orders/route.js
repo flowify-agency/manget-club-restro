@@ -1,6 +1,7 @@
 import dbConnect from '@/lib/mongodb';
 import Order from '@/lib/models/Order';
 import MenuItem from '@/lib/models/MenuItem';
+import Customer from '@/lib/models/Customer';
 import { NextResponse } from 'next/server';
 import { sendWhatsAppMessage } from '../../../lib/whatsapp';
 
@@ -41,6 +42,15 @@ export async function POST(req) {
     const body = await req.json();
     const order = new Order(body);
     await order.save();
+
+    // Subtract credit balance if deposit is used
+    if (order.depositUsed > 0 && order.customerPhone) {
+      const cleanPhone = order.customerPhone.replace('+91', '').trim();
+      await Customer.findOneAndUpdate(
+        { phone: cleanPhone },
+        { $inc: { creditBalance: -order.depositUsed } }
+      );
+    }
 
     // Deep Analytics Purchase Tracking Hook
     try {

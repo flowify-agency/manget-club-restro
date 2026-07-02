@@ -261,6 +261,10 @@
   color: #10b829;
 }
 
+.event-card-actions .action-link:hover {
+  color: #ef4444;
+}
+
 .event-card-actions .action-duplicate:hover {
   color: #eab308;
 }

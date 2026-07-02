@@ -581,6 +581,7 @@ export default function CartPage() {
       paymentMethod,
       notes: orderNotes,
       customerPhone: phoneForDeposit,
+      depositUsed: depositToUse,
     }).then((id) => {
       orderId = id;
       clearCart();
@@ -642,54 +643,32 @@ export default function CartPage() {
   };
 
   const handleApplyCoupon = async (passedPhone) => {
-    const phoneToUse = passedPhone || couponPhone;
+    const phoneToUse = (typeof passedPhone === 'string' ? passedPhone : '') || couponPhone;
     if (phoneToUse.length !== 10) {
       setCouponError("Enter 10 digit number");
       return;
     }
     setCouponError("");
     try {
-      // 1. Fetch reservations for this phone number
-      const response = await fetch(`/api/reservations?phone=${phoneToUse}`);
+      // Fetch customer balance for this phone number
+      const response = await fetch(`/api/customers?phone=${phoneToUse}`);
       const data = await response.json();
       
       if (!data.success) {
-        setCouponError(data.error || "Failed to fetch reservations");
+        setCouponError(data.error || "Failed to fetch customer account");
         return;
       }
       
-      // 2. Filter for non-cancelled reservations
-      let activeReservations = (data.reservations || []).filter(r => r.status !== 'cancelled');
+      const balance = data.balance || 0;
       
-      // Developer / Test mock override for phone number 9876543210
-      if (phoneToUse === "9876543210") {
-        activeReservations = [{
-          bookingType: 'table',
-          guestsCount: 2, // 2 * ₹200 = ₹400 credit
-          status: 'confirmed',
-          phone: '9876543210'
-        }];
-      }
-      
-      if (activeReservations.length === 0) {
-        setCouponError("No active table reservation found for this phone number.");
+      if (balance === 0) {
+        setCouponError("No active food cover credits or ticket balances found for this phone number.");
         setDepositBalance(0);
         setPhoneToCheck("");
         return;
       }
       
-      // 3. Find the latest table reservation
-      const latestTableRes = activeReservations.find(r => r.bookingType === 'table');
-      if (!latestTableRes) {
-        setCouponError("No active table reservation found for this phone number.");
-        setDepositBalance(0);
-        setPhoneToCheck("");
-        return;
-      }
-      
-      // Calculate credit as guestsCount * 200
-      const credit = latestTableRes.guestsCount * 200;
-      setDepositBalance(credit);
+      setDepositBalance(balance);
       setPhoneToCheck(phoneToUse);
       setCouponApplied(true);
       setShowCouponInput(false);
@@ -697,8 +676,8 @@ export default function CartPage() {
       // Auto-set the phone number input state orderPhone to the verified number once credit is resolved
       setOrderPhone(phoneToUse);
     } catch (err) {
-      console.error("Error applying reservation coupon:", err);
-      setCouponError("Failed to verify reservation. Try again.");
+      console.error("Error applying customer credit:", err);
+      setCouponError("Failed to verify customer balance. Try again.");
     }
   };
 
@@ -714,6 +693,13 @@ export default function CartPage() {
       }
     }
   }, [couponApplied, depositBalance]);
+
+  // Auto-apply coupon when couponPhone reaches 10 digits
+  useEffect(() => {
+    if (couponPhone.length === 10 && phoneToCheck !== couponPhone) {
+      handleApplyCoupon(couponPhone);
+    }
+  }, [couponPhone, phoneToCheck]);
 
   // Auto-Apply Coupon Hook on mount
   useEffect(() => {
@@ -787,6 +773,17 @@ export default function CartPage() {
 
   // Location verification function
   const verifyLocation = async () => {
+    if (typeof window !== 'undefined' && (
+      window.location.hostname === 'localhost' || 
+      window.location.hostname === '127.0.5.1' || 
+      window.location.hostname === '127.0.0.1' || 
+      process.env.NODE_ENV === 'development'
+    )) {
+      console.log('Development environment detected — bypassing location verification');
+      setLocationStatus('verified');
+      return true;
+    }
+
     setLocationStatus('checking');
     setLocationError('');
 

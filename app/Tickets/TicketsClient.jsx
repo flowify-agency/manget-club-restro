@@ -3,7 +3,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import Script from 'next/script';
+import { ChevronLeft } from 'lucide-react';
 import BorderGlow from '../components/BorderGlow';
 import './Tickets.css';
 
@@ -59,18 +61,7 @@ function EventCard({ event, i, formatDate, onBook }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay: i * 0.1 }}
     >
-      <BorderGlow
-        className="event-card"
-        edgeSensitivity={40}
-        glowColor="349 84 54"
-        backgroundColor="transparent"
-        borderRadius={0}
-        glowRadius={30}
-        glowIntensity={1.5}
-        coneSpread={20}
-        animated={true}
-        colors={['#D72638', '#5227FF', '#111']}
-      >
+     
         <div className="event-card-cover" style={{ position: 'relative' }}>
           {images.length > 0 ? (
             images.map((img, idx) => (
@@ -118,8 +109,8 @@ function EventCard({ event, i, formatDate, onBook }) {
           )}
           <div className="event-card-footer">
             <div className="event-card-price" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-              <div>₹{event.pricePerPerson} <span style={{ fontSize: '0.65rem' }}>/ STAG (₹300 Food Cover)</span></div>
-              <div>FREE <span style={{ fontSize: '0.65rem' }}>/ GIRLS</span></div>
+              <div>₹{event.pricePerPerson} <span style={{ fontSize: '0.65rem' }}>STAG (₹300 Food Cover)</span></div>
+              <div>FREE <span style={{ fontSize: '0.65rem' }}>GIRLS</span></div>
             </div>
             <div className={`event-card-spots ${spotsLeft < 20 ? 'low' : ''}`}>
               {isSoldOut ? 'SOLD OUT' : `${spotsLeft} spots left`}
@@ -133,20 +124,21 @@ function EventCard({ event, i, formatDate, onBook }) {
             {isSoldOut ? 'Sold Out' : 'Book Now'}
           </button>
         </div>
-      </BorderGlow>
     </motion.div>
   );
 }
 
-export default function TicketsClient() {
+export default function TicketsClient({ searchParams }) {
   const router = useRouter();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const [formData, setFormData] = useState({ name: '', email: '', phone: '' });
+  const [formData, setFormData] = useState({ phone: '' });
   const [maleCount, setMaleCount] = useState(1);
   const [femaleCount, setFemaleCount] = useState(0);
   const [paying, setPaying] = useState(false);
+  const [shakeForm, setShakeForm] = useState(false);
+  const [formError, setFormError] = useState('');
 
   const [selectedDate, setSelectedDate] = useState(null);
   const [monthDays, setMonthDays] = useState([]);
@@ -220,6 +212,25 @@ export default function TicketsClient() {
       const data = await res.json();
       if (data.success) {
         setEvents(data.events);
+        
+        const autoEventId = searchParams?.book || searchParams?.event;
+        if (autoEventId) {
+          const matched = data.events.find(e => e._id === autoEventId);
+          if (matched) {
+            setSelectedEvent(matched);
+          } else {
+            // Fetch single event directly
+            try {
+              const singleRes = await fetch(`/api/events/${autoEventId}`);
+              const singleData = await singleRes.json();
+              if (singleData.success && singleData.event) {
+                setSelectedEvent(singleData.event);
+              }
+            } catch (singleErr) {
+              console.error('Failed to fetch single event:', singleErr);
+            }
+          }
+        }
       }
     } catch (err) {
       console.error('Failed to fetch events:', err);
@@ -230,13 +241,36 @@ export default function TicketsClient() {
 
   const handleInputChange = (e) => {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    if (formError) setFormError('');
   };
 
   const totalPeople = maleCount + femaleCount;
-  const isFormValid = formData.name.trim() !== '' && formData.phone.trim() !== '' && totalPeople > 0;
+  const isFormValid = formData.phone.trim() !== '' && totalPeople > 0;
 
   const handlePayment = useCallback(async () => {
-    if (!selectedEvent || !isFormValid || paying) return;
+    if (!selectedEvent || paying) return;
+
+    // Validate inputs
+    if (!formData.phone || formData.phone.trim() === '') {
+      setFormError('Phone number is required');
+      setShakeForm(true);
+      setTimeout(() => setShakeForm(false), 500);
+      return;
+    }
+    if (formData.phone.trim().length < 10) {
+      setFormError('Please enter a valid 10-digit phone number');
+      setShakeForm(true);
+      setTimeout(() => setShakeForm(false), 500);
+      return;
+    }
+    if (totalPeople === 0) {
+      setFormError('Please select at least one ticket (Stag or Girl)');
+      setShakeForm(true);
+      setTimeout(() => setShakeForm(false), 500);
+      return;
+    }
+
+    setFormError('');
     setPaying(true);
 
     try {
@@ -255,8 +289,8 @@ export default function TicketsClient() {
                 razorpay_payment_id: 'free_entry_' + Date.now(),
                 razorpay_signature: 'free_entry',
                 eventId: selectedEvent._id,
-                customerName: formData.name,
-                customerEmail: formData.email,
+                customerName: 'Customer',
+                customerEmail: '',
                 customerPhone: formData.phone,
                 numberOfPeople: totalPeople,
                 maleCount,
@@ -311,8 +345,8 @@ export default function TicketsClient() {
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
                 eventId: selectedEvent._id,
-                customerName: formData.name,
-                customerEmail: formData.email,
+                customerName: 'Customer',
+                customerEmail: '',
                 customerPhone: formData.phone,
                 numberOfPeople: totalPeople,
                 maleCount,
@@ -333,8 +367,8 @@ export default function TicketsClient() {
           setPaying(false);
         },
         prefill: {
-          name: formData.name,
-          email: formData.email,
+          name: 'Customer',
+          email: '',
           contact: formData.phone,
         },
         theme: {
@@ -355,54 +389,45 @@ export default function TicketsClient() {
       alert('Failed to initiate payment. Please try again.');
       setPaying(false);
     }
-  }, [selectedEvent, formData, maleCount, femaleCount, paying, isFormValid, router]);
+  }, [selectedEvent, formData, maleCount, femaleCount, paying, router]);
 
   return (
     <>
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
 
       <div className="tickets-page">
+        <Link href="/" className="absolute top-8 left-8 flex items-center gap-1 text-white hover:text-gold transition-all duration-300 z-[9999] font-heading text-lg font-bold uppercase tracking-wider cursor-pointer pointer-events-auto" aria-label="Back">
+          <ChevronLeft size={36} strokeWidth={3.5} />
+          <span>Back</span>
+        </Link>
         {/* Content Wrapper */}
-        <div style={{ position: 'relative', zIndex: 1 }}>
+        <div 
+          style={{ position: 'relative', zIndex: 1 }} 
+          className={selectedEvent ? 'blur-background-active' : 'transition-filter'}
+        >
 
-        {/* Hero */}
-        <div className="h tickets-hero">
-          <video 
-            autoPlay 
-            loop 
-            muted 
-            playsInline 
-            className="tickets-hero-video"
-          >
-            <source src="/videos/video-left.mp4" type="video/mp4" />
-          </video>
-          <div className="tickets-hero-grid" />
+        {/* Sleek Event Header Section */}
+        <div className="tickets-header-section pt-32 pb-8 text-center px-4 relative">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[300px] h-[150px] bg-red-800/10 blur-[80px] pointer-events-none rounded-full" />
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
+            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="tickets-hero-sub">
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
-                <span style={{ width: 32, height: 1, background: 'rgba(215,38,56,0.4)', display: 'inline-block' }} />
-                Upcoming Experiences
-                <span style={{ width: 32, height: 1, background: 'rgba(215,38,56,0.4)', display: 'inline-block' }} />
-              </span>
-            </div>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', textTransform: 'uppercase', letterSpacing: '0.4em', color: 'var(--color-text-muted)', fontSize: '0.75rem', fontFamily: 'var(--font-heading)' }}>
+              <span style={{ width: 24, height: 1, background: 'rgba(215,38,56,0.4)', display: 'inline-block' }} />
+              Upcoming Experiences
+              <span style={{ width: 24, height: 1, background: 'rgba(215,38,56,0.4)', display: 'inline-block' }} />
+            </span>
+            <h1 className="tickets-title londrina-shadow-regular text-gold-gradient text-5xl md:text-7xl mt-2 uppercase tracking-wide">
+              EVENTS
+            </h1>
           </motion.div>
-          <motion.h1
-            className="tickets-hero-title londrina-shadow-regular text-gold-gradient"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          >
-            EVENTS
-          </motion.h1>
         </div>
 
         {/* Monthly Calendar Grid */}
         {!loading && events.length > 0 && (
-          <div className="max-w-[1200px] mx-auto px-8 mt-12 mb-6">
+          <div className="max-w-[1200px] mx-auto px-8 mt-6 mb-6">
             <p className="text-[10px] tracking-[0.2em] text-zinc-500 uppercase font-bold mb-4 text-center">
               Select Experience Date — {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase()}
             </p>
@@ -491,6 +516,8 @@ export default function TicketsClient() {
           )}
         </div>
 
+        </div>
+
         {/* Booking Modal */}
         <AnimatePresence>
           {selectedEvent && (
@@ -499,6 +526,7 @@ export default function TicketsClient() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: 0.6, ease: 'easeInOut' }}
             >
               <motion.div
                 className="booking-backdrop"
@@ -506,105 +534,104 @@ export default function TicketsClient() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
+                transition={{ duration: 0.6, ease: 'easeInOut' }}
               />
               <motion.div
                 className="booking-modal"
-                initial={{ opacity: 0, scale: 0.9, y: 30 }}
+                initial={{ opacity: 0, scale: 0.85, y: 40 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+                exit={{ opacity: 0, scale: 0.85, y: 40 }}
+                transition={{ type: 'spring', damping: 30, stiffness: 120 }}
                 style={{ width: '100%', maxWidth: '520px', zIndex: 1 }}
               >
-  
-                <button className="booking-close" onClick={() => !paying && setSelectedEvent(null)}>×</button>
+              
+                  <div className="booking-modal-inner">
+                    <button className="booking-close" onClick={() => !paying && setSelectedEvent(null)}>×</button>
 
-                <h2 className="booking-event-name text-gold-gradient">{selectedEvent.name}</h2>
-                <p className="booking-event-meta">
-                  {formatDate(selectedEvent.date).full} · {selectedEvent.time}
-                </p>
+                    <h2 className="booking-event-name text-gold-gradient">{selectedEvent.name}</h2>
+                    <p className="booking-event-meta">
+                      {formatDate(selectedEvent.date).full} · {selectedEvent.time}
+                    </p>
 
-                <div className="booking-form">
-                  <div className="form-group">
-                    <label>Full Name</label>
-                    <input
-                      type="text"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      placeholder="Enter your name"
-                      disabled={paying}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Phone Number</label>
-                    <input
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      placeholder="Enter your phone number"
-                      disabled={paying}
-                    />
-                  </div>
-
-                  <div className="form-group" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                    <div>
-                      <label>Stags (Male)</label>
-                      <div className="people-counter">
-                        <button
-                          onClick={() => setMaleCount(p => Math.max(0, p - 1))}
-                          disabled={maleCount <= 0 || paying}
-                        >−</button>
-                        <span className="count">{maleCount}</span>
-                        <button
-                          onClick={() => setMaleCount(p => Math.min(20, p + 1))}
-                          disabled={maleCount >= 20 || paying || totalPeople >= (selectedEvent.maxCapacity - selectedEvent.currentBookings)}
-                        >+</button>
+                    <div className={`booking-form ${shakeForm ? 'shake-form' : ''}`}>
+                      <div className="form-group">
+                        <label>Phone Number</label>
+                        <input
+                          type="tel"
+                          name="phone"
+                          value={formData.phone}
+                          onChange={(e) => { handleInputChange(e); setFormError(''); }}
+                          placeholder="Enter your phone number"
+                          disabled={paying}
+                        />
                       </div>
-                    </div>
-                    <div>
-                      <label>Girls (Female) - FREE</label>
-                      <div className="people-counter">
-                        <button
-                          onClick={() => setFemaleCount(p => Math.max(0, p - 1))}
-                          disabled={femaleCount <= 0 || paying}
-                        >−</button>
-                        <span className="count">{femaleCount}</span>
-                        <button
-                          onClick={() => setFemaleCount(p => Math.min(20, p + 1))}
-                          disabled={femaleCount >= 20 || paying || totalPeople >= (selectedEvent.maxCapacity - selectedEvent.currentBookings)}
-                        >+</button>
+
+                      <div className="form-group" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                        <div>
+                          <label>Stags (Male)</label>
+                          <div className="people-counter">
+                            <button
+                              onClick={() => { setMaleCount(p => Math.max(0, p - 1)); setFormError(''); }}
+                              disabled={maleCount <= 0 || paying}
+                            >−</button>
+                            <span className="count">{maleCount}</span>
+                            <button
+                              onClick={() => { setMaleCount(p => Math.min(20, p + 1)); setFormError(''); }}
+                              disabled={maleCount >= 20 || paying || totalPeople >= (selectedEvent.maxCapacity - selectedEvent.currentBookings)}
+                            >+</button>
+                          </div>
+                        </div>
+                        <div>
+                          <label>Girls (Female) — Free</label>
+                          <div className="people-counter">
+                            <button
+                              onClick={() => { setFemaleCount(p => Math.max(0, p - 1)); setFormError(''); }}
+                              disabled={femaleCount <= 0 || paying}
+                            >−</button>
+                            <span className="count">{femaleCount}</span>
+                            <button
+                              onClick={() => { setFemaleCount(p => Math.min(20, p + 1)); setFormError(''); }}
+                              disabled={femaleCount >= 20 || paying || totalPeople >= (selectedEvent.maxCapacity - selectedEvent.currentBookings)}
+                            >+</button>
+                          </div>
+                        </div>
                       </div>
+
+                      {selectedEvent.pricePerPerson * maleCount > 0 && (
+                        <div className="booking-total">
+                          <span className="booking-total-label">Total Amount</span>
+                          <span className="booking-total-amount">₹{(selectedEvent.pricePerPerson * maleCount).toLocaleString('en-IN')}</span>
+                        </div>
+                      )}
+
+                      {formError && (
+                        <div className="form-validation-error">
+                          {formError}
+                        </div>
+                      )}
+
+                      <p style={{ fontSize: '0.8rem', color: '#ff6b35', textAlign: 'center', margin: '0.5rem 0', fontFamily: 'var(--font-heading)', letterSpacing: '0.05em' }}>
+                        ⚠️ Note: We have strict bouncers at the entry. Please ensure the exact number of Stag and Girl tickets match the people you are bringing.
+                      </p>
+
+                      <button
+                        className="pay-btn"
+                        onClick={handlePayment}
+                        disabled={paying}
+                      >
+                        <span>
+                          {paying 
+                            ? 'Processing...' 
+                            : (selectedEvent.pricePerPerson * maleCount === 0 ? 'Get Free Ticket' : 'Pay Now')}
+                        </span>
+                      </button>
                     </div>
                   </div>
-
-                  <div className="booking-total">
-                    <span className="booking-total-label">Total Amount</span>
-                    <span className="booking-total-amount">₹{(selectedEvent.pricePerPerson * maleCount).toLocaleString('en-IN')}</span>
-                  </div>
-
-                  <p style={{ fontSize: '0.8rem', color: '#ff6b35', textAlign: 'center', margin: '0.5rem 0', fontFamily: 'var(--font-heading)', letterSpacing: '0.05em' }}>
-                    ⚠️ Note: We have strict bouncers at the entry. Please ensure the exact number of Stag and Girl tickets match the people you are bringing.
-                  </p>
-
-                  <button
-                    className="pay-btn"
-                    onClick={handlePayment}
-                    disabled={!isFormValid || paying}
-                  >
-                    <span>
-                      {paying 
-                        ? 'Processing...' 
-                        : (selectedEvent.pricePerPerson * maleCount === 0 ? 'Get Free Ticket' : 'Pay Now')}
-                    </span>
-                  </button>
-                </div>
+              
               </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
-        </div>
       </div>
     </>
   );

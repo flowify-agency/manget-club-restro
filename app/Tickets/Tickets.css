@@ -791,3 +791,26 @@
 .calendar-day-cell.has-event.selected::after {
   background-color: white;
 }
+
+/* Shake animation for invalid form */
+.shake-form {
+  animation: form-shake 0.5s ease-in-out;
+}
+
+@keyframes form-shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-6px); }
+  20%, 40%, 60%, 80% { transform: translateX(6px); }
+}
+
+/* Error text styling */
+.form-validation-error {
+  color: #D72638;
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-align: center;
+  margin-top: 0.75rem;
+  text-transform: uppercase;
+}

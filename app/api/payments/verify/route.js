@@ -4,6 +4,7 @@ import dbConnect from '@/lib/mongodb';
 import Ticket from '@/lib/models/Ticket';
 import Event from '@/lib/models/Event';
 import EventBooking from '@/lib/models/EventBooking';
+import Customer from '@/lib/models/Customer';
 import { sendWhatsAppMessage } from '../../../../lib/whatsapp';
 
 export async function POST(request) {
@@ -104,6 +105,19 @@ export async function POST(request) {
         { upsert: true, new: true }
       );
 
+      // Upsert customer credits (₹300 per male)
+      if (ticket.customerPhone) {
+        const addedCredit = (Number(ticket.maleCount) || 0) * 300;
+        if (addedCredit > 0) {
+          const cleanPhone = ticket.customerPhone.replace('+91', '').trim();
+          await Customer.findOneAndUpdate(
+            { phone: cleanPhone },
+            { $inc: { creditBalance: addedCredit } },
+            { upsert: true, new: true }
+          );
+        }
+      }
+
 
 
       // Auto WhatsApp Ticket Broadcast
@@ -155,6 +169,19 @@ export async function POST(request) {
       await Event.findByIdAndUpdate(actualEventId, {
         $inc: { currentBookings: numberOfPeople },
       });
+
+      // Upsert customer credits (₹300 per male)
+      if (ticket.customerPhone) {
+        const addedCredit = (Number(ticket.maleCount) || 0) * 300;
+        if (addedCredit > 0) {
+          const cleanPhone = ticket.customerPhone.replace('+91', '').trim();
+          await Customer.findOneAndUpdate(
+            { phone: cleanPhone },
+            { $inc: { creditBalance: addedCredit } },
+            { upsert: true, new: true }
+          );
+        }
+      }
 
 
 

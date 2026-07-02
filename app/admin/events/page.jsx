@@ -18,7 +18,8 @@ import {
   EyeOff, 
   Image as ImageIcon,
   Check,
-  X
+  X,
+  Link2
 } from 'lucide-react';
 import './AdminEvents.css';
 
@@ -46,6 +47,46 @@ export default function AdminEventsPage() {
   const [uploading, setUploading] = useState(false);
   const [isRepeated, setIsRepeated] = useState(false);
   const [repeatedConfig, setRepeatedConfig] = useState({ days: [], weeks: 4, time: '6:00 PM - 11:00 PM' });
+
+  const handleCopyBookingLink = (eventId) => {
+    if (!eventId) return;
+    const url = `${window.location.origin}/Tickets?book=${eventId}`;
+    
+    const fallbackCopy = (text) => {
+      try {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.top = "0";
+        textArea.style.left = "0";
+        textArea.style.opacity = "0";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        const successful = document.execCommand('copy');
+        document.body.removeChild(textArea);
+        if (successful) {
+          alert("Booking link copied to clipboard!\n" + text);
+        } else {
+          alert("Please copy this link manually: " + text);
+        }
+      } catch (err) {
+        alert("Please copy this link manually: " + text);
+      }
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url)
+        .then(() => {
+          alert("Booking link copied to clipboard!\n" + url);
+        })
+        .catch(() => {
+          fallbackCopy(url);
+        });
+    } else {
+      fallbackCopy(url);
+    }
+  };
 
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
@@ -456,6 +497,9 @@ export default function AdminEventsPage() {
                       title={event.isActive ? "Deactivate" : "Activate"}
                     >
                       {event.isActive ? <EyeOff size={14} /> : <Eye size={14} />}
+                    </button>
+                    <button className="action-link" onClick={() => handleCopyBookingLink(event._id)} title="Copy Booking Link">
+                      <Link2 size={14} />
                     </button>
                     <button className="action-edit" onClick={() => openEditForm(event)} title="Edit Event">
                       <Edit3 size={14} />

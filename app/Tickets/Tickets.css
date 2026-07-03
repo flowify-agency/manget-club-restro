@@ -9,6 +9,15 @@
   overflow-x: hidden;
 }
 
+.transition-filter {
+  transition: filter 0.5s ease-in-out;
+}
+
+.blur-background-active {
+  filter: blur(12px);
+  transition: filter 0.5s ease-in-out;
+}
+
 /* ─── Hero Header ─── */
 .tickets-hero {
   position: relative;
@@ -266,8 +275,8 @@
 .booking-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(8px);
+  background: rgba(3, 3, 3, 0.98);
+  backdrop-filter: blur(25px);
 }
 
 .booking-modal {
@@ -297,8 +306,8 @@
   top: 1rem;
   right: 1rem;
   background: none;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--color-text-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -324,7 +333,7 @@
 
 .booking-event-meta {
   font-size: 0.8rem;
-  color: var(--color-text-muted);
+  color: #ffffff;
   margin-bottom: 2rem;
   letter-spacing: 0.1em;
 }
@@ -345,7 +354,7 @@
   font-size: 0.7rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
+  color: #ffffff;
   font-family: var(--font-heading);
 }
 
@@ -355,7 +364,7 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 0;
   padding: 14px 16px;
-  color: var(--color-text-primary);
+  color: #ffffff;
   font-family: var(--font-body);
   font-size: 0.95rem;
   transition: all 0.3s ease;
@@ -370,7 +379,7 @@
 }
 
 .form-group input::placeholder {
-  color: var(--color-text-muted);
+  color: rgba(255, 255, 255, 0.5);
 }
 
 /* People Counter */
@@ -411,6 +420,7 @@
   font-weight: 700;
   min-width: 40px;
   text-align: center;
+  color: #ffffff;
 }
 
 /* Total Bar */
@@ -429,7 +439,7 @@
   font-size: 0.8rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--color-text-secondary);
+  color: #ffffff;
   font-family: var(--font-heading);
 }
 

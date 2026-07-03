@@ -1,6 +1,7 @@
 import TicketsClient from './TicketsClient';
 import dbConnect from '@/lib/mongodb';
 import Event from '@/lib/models/Event';
+import EventBooking from '@/lib/models/EventBooking';
 
 export async function generateMetadata({ searchParams }) {
   const resolvedParams = await searchParams;
@@ -68,5 +69,69 @@ export async function generateMetadata({ searchParams }) {
 
 export default async function TicketsPage({ searchParams }) {
   const resolvedParams = await searchParams;
-  return <TicketsClient searchParams={resolvedParams} />;
+  let initialEvents = [];
+
+  try {
+    await dbConnect();
+    // Query event data on the server side for SSR and SEO
+    const rawEvents = await Event.find({ isActive: true });
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const eventsList = [];
+
+    for (const event of rawEvents) {
+      if (!event.isRecurring) {
+        if (event.date && new Date(event.date) >= today) {
+          eventsList.push(event.toObject());
+        }
+      } else {
+        const start = new Date(event.startDate || today);
+        if (start < today) {
+          start.setTime(today.getTime());
+        }
+        
+        const horizonDays = 30;
+        const maxHorizon = new Date(today.getTime() + horizonDays * 24 * 60 * 60 * 1000);
+        const end = event.endDate ? new Date(event.endDate) : maxHorizon;
+        const limit = end < maxHorizon ? end : maxHorizon;
+
+        const bookings = await EventBooking.find({
+          eventId: event._id,
+          date: { $gte: start.toISOString().split('T')[0], $lte: limit.toISOString().split('T')[0] }
+        });
+        
+        const bookingMap = {};
+        bookings.forEach(b => {
+          bookingMap[b.date] = b.bookingsCount;
+        });
+
+        const current = new Date(start);
+        while (current <= limit) {
+          const dayOfWeek = current.getDay();
+          if (event.recurringDays.includes(dayOfWeek)) {
+            const dateStr = current.toISOString().split('T')[0];
+            const bookingsCount = bookingMap[dateStr] || 0;
+
+            const occurrence = event.toObject();
+            occurrence._id = `${event._id}_${dateStr}`;
+            occurrence.date = new Date(current);
+            occurrence.currentBookings = bookingsCount;
+            occurrence.isRecurringOccurrence = true;
+            occurrence.parentEventId = event._id.toString();
+
+            eventsList.push(occurrence);
+          }
+          current.setDate(current.getDate() + 1);
+        }
+      }
+    }
+
+    eventsList.sort((a, b) => new Date(a.date) - new Date(b.date));
+    initialEvents = JSON.parse(JSON.stringify(eventsList));
+  } catch (err) {
+    console.error('Error fetching initial events on server:', err);
+  }
+
+  return <TicketsClient initialEvents={initialEvents} searchParams={resolvedParams} />;
 }

@@ -128,10 +128,10 @@ function EventCard({ event, i, formatDate, onBook }) {
   );
 }
 
-export default function TicketsClient({ searchParams }) {
+export default function TicketsClient({ initialEvents = [], searchParams }) {
   const router = useRouter();
-  const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [events, setEvents] = useState(initialEvents);
+  const [loading, setLoading] = useState(initialEvents.length === 0);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [formData, setFormData] = useState({ phone: '' });
   const [maleCount, setMaleCount] = useState(1);
@@ -203,8 +203,27 @@ export default function TicketsClient({ searchParams }) {
   };
 
   useEffect(() => {
+    // If we have initial events and an auto-book query parameter, select it immediately
+    const autoEventId = searchParams?.book || searchParams?.event;
+    if (autoEventId && initialEvents.length > 0) {
+      const matched = initialEvents.find(e => e._id === autoEventId);
+      if (matched) {
+        setSelectedEvent(matched);
+      }
+    }
     fetchEvents();
-  }, []);
+  }, [initialEvents, searchParams]);
+
+  useEffect(() => {
+    if (selectedEvent) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [selectedEvent]);
 
   const fetchEvents = async () => {
     try {
